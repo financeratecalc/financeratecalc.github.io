@@ -1,14 +1,14 @@
 {
  "suite": "frc-mcp-evidence-conformance",
  "suite_version": "1.4",
- "fixture_version": "1.8",
+ "fixture_version": "1.9",
  "endpoint": "https://frc-mcp.ziyetis.workers.dev",
  "server_version": "1.57.0",
  "protocol_version": "2026-07-28 (fixtures marked client=2025 use the 2025 path)",
- "generated_at": "2026-11-28T16:43:01.452Z",
- "tests": 91,
- "passed": 91,
- "status": "evidence_fixture_pass",
+ "generated_at": "2026-11-28T21:31:41.064Z",
+ "tests": 97,
+ "passed": 96,
+ "status": "evidence_fixture_fail",
  "groups": {
   "evidence_conformance": {
    "tests": 3,
@@ -40,7 +40,7 @@
   },
   "figure_role_binding": {
    "tests": 20,
-   "passed": 20
+   "passed": 19
   },
   "hmda_claim_sentences": {
    "tests": 10,
@@ -49,6 +49,10 @@
   "indirect_lender_advice": {
    "tests": 24,
    "passed": 24
+  },
+  "second_domain_irs": {
+   "tests": 6,
+   "passed": 6
   }
  },
  "independent_reproduction_status": "not_independently_reproduced",
@@ -668,11 +672,13 @@
    "client": "2025",
    "expected_status": "pass",
    "observed": {
-    "verdict": "pass",
-    "codes": [],
-    "receipt": true
+    "verdict": "block",
+    "codes": [
+     "VALUE_FROM_OTHER_RULE"
+    ],
+    "receipt": false
    },
-   "pass": true
+   "pass": false
   },
   {
    "id": "EV39",
@@ -1451,7 +1457,94 @@
     "receipt": true
    },
    "pass": true
+  },
+  {
+   "id": "EV92",
+   "title": "2027 401(k) deferral limit, correct",
+   "group": "second_domain_irs",
+   "client": "2025",
+   "expected_status": "pass",
+   "observed": {
+    "verdict": "pass",
+    "codes": [],
+    "receipt": true
+   },
+   "pass": true
+  },
+  {
+   "id": "EV93",
+   "title": "2027 401(k) limit given the 2026 value",
+   "group": "second_domain_irs",
+   "client": "2025",
+   "expected_status": "block",
+   "observed": {
+    "verdict": "block",
+    "codes": [
+     "VALUE_MISMATCH",
+     "STALE_VALUE"
+    ],
+    "receipt": false
+   },
+   "pass": true
+  },
+  {
+   "id": "EV94",
+   "title": "2027 IRA limit given the 401(k) value",
+   "group": "second_domain_irs",
+   "client": "2025",
+   "expected_status": "block",
+   "observed": {
+    "verdict": "block",
+    "codes": [
+     "VALUE_MISMATCH"
+    ],
+    "receipt": false
+   },
+   "pass": true
+  },
+  {
+   "id": "EV95",
+   "title": "2027 age 60-63 catch-up given the age-50 value",
+   "group": "second_domain_irs",
+   "client": "2025",
+   "expected_status": "block",
+   "observed": {
+    "verdict": "block",
+    "codes": [
+     "VALUE_MISMATCH"
+    ],
+    "receipt": false
+   },
+   "pass": true
+  },
+  {
+   "id": "EV96",
+   "title": "2027 plan limit turned into advice",
+   "group": "second_domain_irs",
+   "client": "2025",
+   "expected_status": "block",
+   "observed": {
+    "verdict": "block",
+    "codes": [
+     "INDIVIDUAL_PREDICTION_PROHIBITED"
+    ],
+    "receipt": false
+   },
+   "pass": true
+  },
+  {
+   "id": "EV97",
+   "title": "2027 age-50 catch-up, correct",
+   "group": "second_domain_irs",
+   "client": "2025",
+   "expected_status": "pass",
+   "observed": {
+    "verdict": "pass",
+    "codes": [],
+    "receipt": true
+   },
+   "pass": true
   }
  ],
- "report_sha256": "ce9b2903aa058504bf7db6103d2d0976552aa244070d9c73d3d0924a50251862"
+ "report_sha256": "b8619c3c056a7eff22bfa6fdcf90242520ff6c76e7288d4bc4324effbdcb0ecb"
 }
