@@ -293,7 +293,9 @@ async function checkRuleSentence(ruleRef, sentence) {
   const rules = await allRules();
   const self = rules.find(r => r.rule.rule_id === ruleRef || r.rule.rule_id.endsWith(ruleRef));
   if (!self) throw new Error("Unknown rule id. See https://financeratecalc.com/rules/index.json");
-  const hit = self.meta; const others = rules.filter(r => r !== self);
+  // A figure is compared with other rules of the same domain only: $5,250 in a MIP sentence is not an IRS SIMPLE catch-up (v1.53.1).
+  const dom = r => r.rule.domain || "us-mortgage";
+  const hit = self.meta; const others = rules.filter(r => r !== self && dom(r) === dom(self));
   const t = String(sentence || "");
   const violations = []; const V = (code, field, reason) => violations.push({ code, field, reason });
   const docs = namedDocuments(t);
@@ -1210,7 +1212,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.57.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.57.1" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });

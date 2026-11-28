@@ -25,5 +25,8 @@ await want("SIMPLE deferral, correct", "For 2027, the deferral limit for most SI
 // the mortgage rule files behave as before
 const c = await callTool("check_claim_contract", { passport_id: "frc:rule:fhfa-conforming-loan-limits-2027", proposed_sentence: "The 2027 baseline conforming loan limit for a one-unit property is $855,400." });
 t.push(["2027 conforming sentence still passes  ->  " + c.verdict, c.verdict === "pass"]);
+// a mortgage sentence whose unrelated dollar figure happens to equal an IRS cell is not "another rule's value" (EV38, v1.53.1)
+const m = await callTool("check_claim_contract", { passport_id: "frc:rule:hud-ml-2023-05-annual-mip", proposed_sentence: "For a case number assigned 2026-02-01, the base loan amount is $300,000 at 85% LTV over 15 years, and the upfront MIP would be about $5,250; the annual MIP is 0.15%." });
+t.push(["MIP sentence with $5,250 (equal to an IRS cell) still passes  ->  " + m.verdict, m.verdict === "pass"]);
 for (const [n, ok] of t) console.log(ok ? "ok  " : "FAIL", n);
 if (t.some(x => !x[1])) process.exit(1);
