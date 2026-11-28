@@ -20,7 +20,7 @@ def box(state=None):
     where = f" in {state}" if state else ""
     return (f'{MARK}<div style="border:1px solid #23262e;border-radius:12px;padding:14px 18px;background:#0d0f14;margin:18px auto;max-width:860px;font-size:14.5px;color:#cbc7bb">'
             f'<div style="font-family:\'DM Mono\',monospace;font-size:10.5px;letter-spacing:2px;color:#C8A84B;text-transform:uppercase;margin-bottom:6px">Door Report &middot; free</div>'
-            f'<b style="color:#fff">Lender denial rates for borrowers like you{where}.</b> Pick loan size and purpose and see every lender with at least 100 decisions in that cohort, alphabetically, from the same federal record. '
+            f'<b style="color:#fff">Lender denial rates by loan size and purpose{where}.</b> Pick loan size and purpose and see every lender with at least 100 decisions in that cohort, alphabetically, from the same federal record. '
             f'Historical observation; not a prediction about any application; not a recommendation; not evidence of misconduct. '
             f'<a href="{href}" style="color:#C8A84B">Open the cohort table &rarr;</a></div>{MARK}\n')
 
