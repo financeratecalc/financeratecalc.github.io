@@ -71,11 +71,11 @@ An agency published the figure; we compute nothing. The receipt binds the number
 
 ## We publish our own errors
 
-A receipt is only worth something if the publisher admits when a number changes. The log has 43 dated entries; several were found because an AI system quoted a stale copy of ours exactly.
+A receipt is only worth something if the publisher admits when a number changes. The log has 44 dated entries; several were found because an AI system quoted a stale copy of ours exactly.
 
+- 2026-11-28 Our own error, found 2026-11-28 in a page-by-page review: the Overlay Friction Index, published since May 2026 on 29 pages and 23 data…
 - 2026-11-28 Our own error, found 2026-11-28 by a second round of advice sentences: the gate still passed ten of twelve, and the wider search found…
 - 2026-11-28 Our own error, found 2026-11-28 by an outside review of the fix below: the sentence gate passed every one of twelve indirect forms of…
-- 2026-11-28 Our own error, found 2026-11-28 by a new check that compares every copy of a page’s figure: three more statistics pages said one thing on…
 
 [Read the corrections log](https://financeratecalc.com/corrections.html) · [feed for machines](https://financeratecalc.com/corrections.json)
 
