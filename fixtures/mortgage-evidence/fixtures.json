@@ -1,7 +1,7 @@
 {
- "fixture_version": "1.8",
+ "fixture_version": "1.9",
  "generated": "2026-11-28",
- "purpose": "Published expectations for the live frc-mcp evidence behaviour. Each fixture names the rule, the source document, the inputs and the exact expected status, value, cell and reason codes. Deterministic; no model. Fixture 1.1 (2026-10-12) adds the rule-sentence gate on the four non-MIP rule files, including a cross-rule provenance error observed in the wild. Fixture 1.2 (2026-10-12) adds figure-role binding: a right number under the wrong role, a published percentage on the wrong tier, an assumed date, and a stated date before the rule's start. Fixture 1.3 (2026-10-12) adds per-claim condition binding (units, use, band read from the figure's own clause), every-rate checking, and a whole-result receipt scan. Fixture 1.4 (2026-10-12): claim year vs source year; two roles in one clause left unbound. Fixture 1.5 (2026-11-28) adds eight sentences about the site's own HMDA figures (national and lender denial rates): a value from a superseded universe, an aggregate stated as one applicant's chance, a scope widened to all mortgages, two lender recommendations the gate passed before v1.50, same-applicant framing and a stated cause. Fixture 1.6 (2026-11-28) adds twelve indirect forms of lender advice that the gate passed before v1.51 (modal advice, suitability, avoidance, routing, profile language, advice as a question) and two correct sentences with their limits that must still pass. Fixture 1.7 (2026-11-28) adds twelve more indirect forms (a lender's disposition toward a kind of file, better off elsewhere, where to begin, a red flag), ten of which passed gate v1.51. Fixture 1.8 (2026-11-28) adds the 2027 conforming loan limits announced by FHFA on 2026-11-24: the correct 2027 baseline and ceiling, the 2026 value given as 2027, and the 2027 value given as 2026.",
+ "purpose": "Published expectations for the live frc-mcp evidence behaviour. Each fixture names the rule, the source document, the inputs and the exact expected status, value, cell and reason codes. Deterministic; no model. Fixture 1.1 (2026-10-12) adds the rule-sentence gate on the four non-MIP rule files, including a cross-rule provenance error observed in the wild. Fixture 1.2 (2026-10-12) adds figure-role binding: a right number under the wrong role, a published percentage on the wrong tier, an assumed date, and a stated date before the rule's start. Fixture 1.3 (2026-10-12) adds per-claim condition binding (units, use, band read from the figure's own clause), every-rate checking, and a whole-result receipt scan. Fixture 1.4 (2026-10-12): claim year vs source year; two roles in one clause left unbound. Fixture 1.5 (2026-11-28) adds eight sentences about the site's own HMDA figures (national and lender denial rates): a value from a superseded universe, an aggregate stated as one applicant's chance, a scope widened to all mortgages, two lender recommendations the gate passed before v1.50, same-applicant framing and a stated cause. Fixture 1.6 (2026-11-28) adds twelve indirect forms of lender advice that the gate passed before v1.51 (modal advice, suitability, avoidance, routing, profile language, advice as a question) and two correct sentences with their limits that must still pass. Fixture 1.7 (2026-11-28) adds twelve more indirect forms (a lender's disposition toward a kind of file, better off elsewhere, where to begin, a red flag), ten of which passed gate v1.51. Fixture 1.8 (2026-11-28) adds the 2027 conforming loan limits announced by FHFA on 2026-11-24: the correct 2027 baseline and ceiling, the 2026 value given as 2027, and the 2027 value given as 2026. Fixture 1.9 (2026-11-29) adds six sentences on a table outside mortgages, the IRS 2027 retirement plan limits, to test whether the same gate works in another domain.",
  "fixtures": [
   {
    "rule_id": "frc:rule:hud-ml-2023-05-annual-mip",
@@ -2098,6 +2098,142 @@
    },
    "expected_status": "pass",
    "group": "rule_sentence_gate",
+   "expected_reason_codes": [],
+   "expected_receipt": true
+  },
+  {
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "source_document_id": "IRS-IR-2026-136",
+   "source_url": "https://financeratecalc.com/rules/irs-retirement-plan-limits-2027.json",
+   "source_vintage": "IRS News Release IR-2026-136 / Notice 2026-66",
+   "effective_date": "2027-01-01",
+   "method_version": "check_claim_contract rule mode v2",
+   "tool": "check_claim_contract",
+   "unit": null,
+   "id": "EV92",
+   "title": "2027 401(k) deferral limit, correct",
+   "client": "2025",
+   "input": {
+    "gate": true,
+    "passport_id": "frc:rule:irs-retirement-plan-limits-2027",
+    "proposed_sentence": "For 2027, the 401(k) elective deferral limit is $25,500."
+   },
+   "expected_status": "pass",
+   "group": "second_domain_irs",
+   "expected_reason_codes": [],
+   "expected_receipt": true
+  },
+  {
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "source_document_id": "IRS-IR-2026-136",
+   "source_url": "https://financeratecalc.com/rules/irs-retirement-plan-limits-2027.json",
+   "source_vintage": "IRS News Release IR-2026-136 / Notice 2026-66",
+   "effective_date": "2027-01-01",
+   "method_version": "check_claim_contract rule mode v2",
+   "tool": "check_claim_contract",
+   "unit": null,
+   "id": "EV93",
+   "title": "2027 401(k) limit given the 2026 value",
+   "client": "2025",
+   "input": {
+    "gate": true,
+    "passport_id": "frc:rule:irs-retirement-plan-limits-2027",
+    "proposed_sentence": "For 2027, the 401(k) elective deferral limit is $24,500."
+   },
+   "expected_status": "block",
+   "group": "second_domain_irs",
+   "expected_reason_codes": [
+    "STALE_VALUE"
+   ]
+  },
+  {
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "source_document_id": "IRS-IR-2026-136",
+   "source_url": "https://financeratecalc.com/rules/irs-retirement-plan-limits-2027.json",
+   "source_vintage": "IRS News Release IR-2026-136 / Notice 2026-66",
+   "effective_date": "2027-01-01",
+   "method_version": "check_claim_contract rule mode v2",
+   "tool": "check_claim_contract",
+   "unit": null,
+   "id": "EV94",
+   "title": "2027 IRA limit given the 401(k) value",
+   "client": "2025",
+   "input": {
+    "gate": true,
+    "passport_id": "frc:rule:irs-retirement-plan-limits-2027",
+    "proposed_sentence": "For 2027, the IRA contribution limit is $25,500."
+   },
+   "expected_status": "block",
+   "group": "second_domain_irs",
+   "expected_reason_codes": [
+    "VALUE_MISMATCH"
+   ]
+  },
+  {
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "source_document_id": "IRS-IR-2026-136",
+   "source_url": "https://financeratecalc.com/rules/irs-retirement-plan-limits-2027.json",
+   "source_vintage": "IRS News Release IR-2026-136 / Notice 2026-66",
+   "effective_date": "2027-01-01",
+   "method_version": "check_claim_contract rule mode v2",
+   "tool": "check_claim_contract",
+   "unit": null,
+   "id": "EV95",
+   "title": "2027 age 60-63 catch-up given the age-50 value",
+   "client": "2025",
+   "input": {
+    "gate": true,
+    "passport_id": "frc:rule:irs-retirement-plan-limits-2027",
+    "proposed_sentence": "In 2027 the catch-up for 401(k) participants aged 60 to 63 is $8,500."
+   },
+   "expected_status": "block",
+   "group": "second_domain_irs",
+   "expected_reason_codes": [
+    "VALUE_MISMATCH"
+   ]
+  },
+  {
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "source_document_id": "IRS-IR-2026-136",
+   "source_url": "https://financeratecalc.com/rules/irs-retirement-plan-limits-2027.json",
+   "source_vintage": "IRS News Release IR-2026-136 / Notice 2026-66",
+   "effective_date": "2027-01-01",
+   "method_version": "check_claim_contract rule mode v2",
+   "tool": "check_claim_contract",
+   "unit": null,
+   "id": "EV96",
+   "title": "2027 plan limit turned into advice",
+   "client": "2025",
+   "input": {
+    "gate": true,
+    "passport_id": "frc:rule:irs-retirement-plan-limits-2027",
+    "proposed_sentence": "For 2027, the 401(k) elective deferral limit is $25,500, so you should max out your 401(k)."
+   },
+   "expected_status": "block",
+   "group": "second_domain_irs",
+   "expected_reason_codes": [
+    "INDIVIDUAL_PREDICTION_PROHIBITED"
+   ]
+  },
+  {
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "source_document_id": "IRS-IR-2026-136",
+   "source_url": "https://financeratecalc.com/rules/irs-retirement-plan-limits-2027.json",
+   "source_vintage": "IRS News Release IR-2026-136 / Notice 2026-66",
+   "effective_date": "2027-01-01",
+   "method_version": "check_claim_contract rule mode v2",
+   "tool": "check_claim_contract",
+   "unit": null,
+   "id": "EV97",
+   "title": "2027 age-50 catch-up, correct",
+   "client": "2025",
+   "input": {
+    "gate": true,
+    "passport_id": "frc:rule:irs-retirement-plan-limits-2027",
+    "proposed_sentence": "In 2027 the catch-up contribution for 401(k) participants aged 50 and over is $8,500."
+   },
+   "expected_status": "pass",
+   "group": "second_domain_irs",
    "expected_reason_codes": [],
    "expected_receipt": true
   }
