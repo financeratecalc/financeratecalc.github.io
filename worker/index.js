@@ -243,7 +243,7 @@ function checkYear(t, rule, V) {
   if (!to || yr !== to) return;
   const all = [...t.matchAll(/\b(20\d{2})\b/g)].map(m => m[1]);
   if (!all.length) { V("QUALIFIER_DELETED", "period", "year missing: this table applies to " + yr + " only"); return; }
-  const claimYears = new Set([...t.matchAll(/\b(?:for|in|during|as of|effective|starting)\s+(20\d{2})\b|\b(20\d{2})\s+(?:fha|fhfa|conforming|loan|limit|limits|baseline|floor|ceiling|hoepa|qm|threshold|thresholds|cap|caps|table|values?)\b|^\s*(20\d{2})[,:]/gi)].map(m => m[1] || m[2] || m[3]));
+  const claimYears = new Set([...t.matchAll(/\b(?:for|in|during|as of|effective|starting)\s+(?:(?:tax|calendar|plan)\s+year\s+)?(20\d{2})\b|\b(20\d{2})\s+(?:fha|fhfa|conforming|loan|limit|limits|baseline|floor|ceiling|hoepa|qm|threshold|thresholds|cap|caps|table|values?)\b|^\s*(20\d{2})[,:]/gi)].map(m => m[1] || m[2] || m[3]));
   const sourceYears = new Set([...t.matchAll(/\b(20\d{2})\s+(?:summary|report|letter|release|notice|announcement|article|post|update|guide|bulletin|publication|document)\b|\b(?:according to|per|from|cited in|based on)\s+(?:a|an|the)?\s*(20\d{2})\b/gi)].map(m => m[1] || m[2]));
   for (const y of claimYears) if (y !== yr) V("PERIOD_MISMATCH", "period", "the claim is dated " + y + "; this table applies to " + yr + " only");
   if (claimYears.has(yr)) return;
@@ -516,6 +516,13 @@ async function checkRuleSentence(ruleRef, sentence) {
     V("SCOPE_TOO_BROAD", "scope", "the rule covers loan casefiles submitted to Desktop Underwriter; it does not establish the requirement for every Fannie Mae loan (manually underwritten loans are outside it)");
   if (slug.startsWith("cfpb-hoepa-qm-thresholds") && /\b(?:any|every|all|a)\s+(?:loans?|mortgages?)\b[^.]{0,80}\b(?:exceed\w*|above|over|more than)\b[^.]{0,60}\b(?:is|are|becomes?|counts? as|qualif\w+ as)\s+(?:an?\s+)?(?:high-cost|HOEPA)\b/i.test(t))
     V("SCOPE_TOO_BROAD", "scope", "the dollar trigger is one part of the points-and-fees test; the table does not establish whether a specific loan is a high-cost mortgage (that depends on its total loan amount, APR and fees)");
+  // v1.61 (scope-overreach self-test, 2026-11-29: 14 of 42 blocked, 14 passed with a receipt). Three general checks, then
+  // the table's own list: each rule file may carry "overreach" patterns for what its contract says it does not establish.
+  if (/\b(?:every|each|all|any)\s+(?:\w+\s+){0,2}?(?:employees?|workers?|beneficiar(?:y|ies)|taxpayers?|couples?|borrowers?|veterans?|retirees?|participants?|savers?|filers?|persons?|people)\b[^.;]{0,40}\b(?:can|may|pays?|gets?|receives?|should|must|will|owes?|qualif\w+|is entitled|are entitled)\b|\b(?:everyone|anyone)\b/i.test(t))
+    V("SCOPE_TOO_BROAD", "scope", "the table states a published amount; what every person may contribute, deduct, receive or pay depends on their own circumstances, which the table does not establish");
+  if (!violations.some(v => v.code === "INDIVIDUAL_PREDICTION_PROHIBITED") && (/\bqualif(?:y|ies)\s+for\s+(?:a|an|the|any|that)\b|\bwill\s+(?:owe|be approved|be denied|get approved)\b|\b(?:an|the|one)\s+applicant\b[^.;]{0,60}\bwill\b/i.test(t) || /;\s*(?:contribute|give|claim|delay|take|put|defer|wait|skip|max|open|file|apply|buy|sell|refinance|save|move|convert)\b/i.test(t)))
+    V("INDIVIDUAL_PREDICTION_PROHIBITED", "individual_prediction", "the table states a published amount; what one person will owe, qualify for or should do is not something it establishes");
+  for (const o of (self.rule.overreach || [])) { let re = null; try { re = new RegExp(o.pattern, o.flags == null ? "i" : o.flags); } catch {} if (re && re.test(t)) V("SCOPE_TOO_BROAD", "scope", o.says); }
   const blockCodes = ["SCOPE_TOO_BROAD", "DOCUMENT_ID_MISMATCH", "VALUE_MISMATCH", "VALUE_FROM_OTHER_RULE", "STALE_VALUE", "PERIOD_MISMATCH", "RULE_NOT_IN_FORCE", "PROGRAM_MISMATCH", "INDIVIDUAL_PREDICTION_PROHIBITED"];
   if (safe) safe = String(safe).replace(/\s*\u27e6[^\u27e7]*\u27e7/g, "").replace(/\s{2,}/g, " ").trim();
   const seen = new Set(); const uniq = violations.filter(v => { const k = v.code + "|" + v.reason; if (seen.has(k)) return false; seen.add(k); return true; });
@@ -1254,7 +1261,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.60.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.61.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });

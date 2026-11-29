@@ -71,11 +71,11 @@ An agency published the figure; we compute nothing. The receipt binds the number
 
 ## We publish our own errors
 
-A receipt is only worth something if the publisher admits when a number changes. The log has 47 dated entries; several were found because an AI system quoted a stale copy of ours exactly.
+A receipt is only worth something if the publisher admits when a number changes. The log has 48 dated entries; several were found because an AI system quoted a stale copy of ours exactly.
 
+- 2026-11-29 Our own error, found 2026-11-29 by testing the fault below across every table: the sentence checker gave a receipt to 14 sentences that…
 - 2026-11-29 Our own error, found 2026-11-29 by the published conformance suite one deploy after it was made: adding the IRS retirement plan table made…
 - 2026-11-29 Our own error, found 2026-11-29 in an outside review: the Verdict Day page still announced its next monthly administration for 15 September…
-- 2026-11-28 Our own error, found 2026-11-28 by searching the site for the retired index’s name after the entry below: eleven more pages built on it or…
 
 [Read the corrections log](https://financeratecalc.com/corrections.html) · [feed for machines](https://financeratecalc.com/corrections.json)
 
