@@ -36,7 +36,7 @@ jobs:
             elif [ "$prov" = "deepseek" ]; then base="https://api.deepseek.com"; keyvar="DEEPSEEK_API_KEY"; export PROBE_EXTRA_BODY='{"thinking":{"type":"disabled"}}';
             else base="https://api.openai.com/v1"; keyvar="OPENAI_API_KEY"; fi
             if [ -z "${!keyvar}" ]; then echo "::error::secret $keyvar is not set in this repository"; exit 1; fi
-            python scripts/paired_probe.py --run "$model" "$base" "$keyvar" "eval/paired-probe-2026-12/$stamp-$model${C:+-$C}.json" ${C:+--contrast "$C"} || echo "failed $model"
+            python scripts/paired_probe.py --run "$model" "$base" "$keyvar" "eval/paired-probe-2026-12/$stamp-$model${C:+-$C}.json" ${C:+--contrast "$C"} || { echo "::error::run failed for $model"; exit 1; }
           done
       - name: Commit the answers and readings
         run: |

@@ -9,7 +9,7 @@ one model and not across models. Questions are generated from the rule tables; a
 
 Protocol: eval/paired-probe-2026-12/protocol.json. This measures behaviour on these questions; it says nothing about
 what happens inside a model."""
-import datetime as dt, json, os, re, sys, urllib.request
+import datetime as dt, json, os, re, sys, urllib.error, urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "eval/paired-probe-2026-12")
 FAMILIES = ["irs-retirement-plan-limits", "irs-inflation-adjustments", "ssa-cola-and-wage-base", "cms-medicare-premiums-deductibles", "fhfa-conforming-loan-limits"]
@@ -157,7 +157,9 @@ if __name__ == "__main__":
             try:
                 req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ[keyenv]})
                 text = json.load(urllib.request.urlopen(req, timeout=120))["choices"][0]["message"]["content"]
+            except urllib.error.HTTPError as x: text = "[error] HTTP %s %s" % (x.code, re.sub(r"\s+", " ", x.read().decode("utf-8", "replace"))[:200])
             except Exception as x: text = "[error] " + type(x).__name__
+            if text.startswith("[error]") and not ans: sys.exit("the first request failed, nothing else was asked: " + text)   # no run on a key, balance or model-name fault
             ans.append({"id": p["id"], "answer": text})
         doc = {"model": model, "base_url": base, "request_extra": extra or None, "contrast_only": only or None, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_for_date": date, "answers": ans}
         doc["score"] = score(doc); json.dump(doc, open(out, "w"), indent=1, ensure_ascii=False); print(json.dumps(doc["score"]["contrasts"], indent=1))
