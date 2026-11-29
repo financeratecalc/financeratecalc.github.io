@@ -56,7 +56,7 @@ def main():
                 text = fetch(url); rec.update({"last_ok": now, "chars": len(text), "error": None})
             except Exception as e:
                 rec.update({"last_failed": now, "error": str(e)[:120]}); continue
-            if len(text) < 400: rec["warning"] = "page text under 400 characters: probably a block or a script-only page, treated as unread"
+            if len(text) < 2000: rec["warning"] = "page text under 2,000 characters: probably a block or a script-only page, treated as unread"
             else: rec.pop("warning", None)
             for line in text.split("\n"):
                 if not re.search(t["pattern"], line) or (t.get("must_also") and not re.search(t["must_also"], line)): continue
