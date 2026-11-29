@@ -59,4 +59,4 @@ Rule: one follow-up per publisher, ten days after the first email, then closed. 
 | Date | Where | What | Status |
 |---|---|---|---|
 | 2026-11-29 | U.S. Census Bureau data API MCP repository, Discussions #152 (https://github.com/uscensusbureau/us-census-bureau-data-api-mcp/discussions/152) | Outside feedback invited at the NISS-FCSM webinar: fixed-rule validation of quoted figures, receipts for revised figures, the January reset protocol | posted, no reply yet |
-| 2026-11-29 | Konrad Gruszka (SCITT list participant), private | 19 held-out sentences written by him; raw output of the one run published at commit f0d991852 | revealed 2026-11-29: 16 of 19, all three disagreements faults of the checker; fixed in 1.60.0 after the score was published |
+| 2026-11-29 | Konrad Gruszka (b7n0de; SCITT list participant), private | 19 held-out sentences written by him; raw output of the one run published at commit f0d991852 | revealed 2026-11-29: 16 of 19, all three disagreements faults of the checker; fixed in 1.60.0 after the score was published |
