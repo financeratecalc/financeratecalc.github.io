@@ -207,17 +207,17 @@ Internet-Draft              Figure Statements              December 2026
 3.  The Figure Statement
 
    A Figure Statement is a JSON object.  Before hashing or signing it is
-   serialized with the JSON Canonicalization Scheme [RFC8785].  It has
-   the following members.
+   serialized with the JSON Canonicalization Scheme [RFC8785].  A member
+   whose value is null is part of the serialization and of every digest
+   taken over it, and a member that is absent is not; a verifier MUST
+   NOT add an absent member as null, or remove a null member, before
+   hashing.  It has the following members.
 
    id (string, REQUIRED):  An identifier for the Figure, unique within
       the Publisher, made of lowercase letters, digits and hyphens.  It
       does not change when the value changes.
 
    value (string, REQUIRED):  The Figure exactly as it is displayed,
-      including any unit sign and digit grouping.
-
-   kind (string, REQUIRED):  "computed" or "restated".
 
 
 
@@ -225,6 +225,10 @@ Yetis                      Expires 7 June 2027                  [Page 4]
 
 Internet-Draft              Figure Statements              December 2026
 
+
+      including any unit sign and digit grouping.
+
+   kind (string, REQUIRED):  "computed" or "restated".
 
    claim (object, REQUIRED):  The machine form of the Figure: at least a
       numeric value, a metric name and a period.  This is the object the
@@ -269,10 +273,6 @@ Internet-Draft              Figure Statements              December 2026
    A statement built from incomplete inputs is a valid Signed Statement
    from the right key, and nothing in it shows that a member is missing;
    Section 16 reports such a case.
-
-
-
-
 
 
 
