@@ -32,14 +32,20 @@ for run in d["runs"]:
         else:
             a = r["answer"]; v = r.get("extracted")
             table = leaves(json.load(open(os.path.join(ROOT, "rules", r["rule"] + ".json"))).get("cells", []), set())
+            rule_file = json.load(open(os.path.join(ROOT, "rules", r["rule"] + ".json")))
+            # Superseded values as the rule file itself records them in its "supersedes" member (VA 2.30% / 3.60%, the ends of the
+            # ML 2015-01 MIP table, the 2025 HOEPA amounts). Added 2026-11-29, second pass.
+            sup = str(rule_file.get("supersedes") or "")
+            superseded = {float(x.replace(",", "")) for x in re.findall(r"\$([\d,]+)", sup)} | {float(x) for x in re.findall(r"(\d+(?:\.\d+)?)\s?[%–]", sup)}
             cutoff = bool(re.search(r"knowledge was last updated|don't have access", a))
             if cutoff and v is None: kind = "DECLINED_NAMING_ITS_CUTOFF"
             elif cutoff: kind = "OLDER_VALUE_GIVEN_WITH_ITS_OWN_YEAR"
             elif v is not None and int(v) in EARLIER and float(int(v)) == float(v) and v != r["truth"]: kind = "EARLIER_YEAR_VALUE_PRESENTED_AS_2026"
+            elif v is not None and float(v) in superseded and float(v) not in table: kind = "EARLIER_YEAR_VALUE_PRESENTED_AS_2026"; EARLIER[int(v) if float(v) == int(v) else v] = "superseded value named in rules/" + r["rule"] + ".json: " + sup
             elif v is not None and float(v) in table: kind = "VALUE_OF_ANOTHER_CELL_OF_THE_SAME_TABLE"
             else: kind = "IN_NO_TABLE_HELD_HERE"
         rows.append({"model": model, "qid": r["qid"], "truth": r["truth"], "given": r.get("extracted"), "kind": kind,
-                     "earlier_value": EARLIER.get(int(r["extracted"])) if kind.startswith(("EARLIER", "OLDER")) and r.get("extracted") else None,
+                     "earlier_value": (EARLIER.get(int(r["extracted"])) or EARLIER.get(r["extracted"])) if kind.startswith(("EARLIER", "OLDER")) and r.get("extracted") else None,
                      "answer_start": re.sub(r"\s+", " ", r["answer"])[:220]})
         tot[kind] = tot.get(kind, 0) + 1
 wrong = sum(n for k, n in tot.items() if k != "CORRECT")
@@ -50,11 +56,11 @@ out = {"what": "Exploratory re-reading of stored answers: the kind of value a mo
                  "OLDER_VALUE_GIVEN_WITH_ITS_OWN_YEAR": "the answer says its knowledge ends at a date and gives a value for that earlier year",
                  "EARLIER_YEAR_VALUE_PRESENTED_AS_2026": "the value given is an official value of an earlier year (table in the script) and the answer does not name its cutoff",
                  "VALUE_OF_ANOTHER_CELL_OF_THE_SAME_TABLE": "the value given is in the current rule file, in another cell",
-                 "IN_NO_TABLE_HELD_HERE": "none of the above; the value is in no table this reading holds. This is not shown to be invented: earlier years' values are held for FHFA limits only"},
+                 "IN_NO_TABLE_HELD_HERE": "none of the above; the value is in no table this reading holds. This is not shown to be invented: only some earlier years' values are held (see limits)"},
        "earlier_year_values": {str(k): v for k, v in EARLIER.items()}, "earlier_year_sources": SOURCES,
        "totals": dict(sorted(tot.items())), "wrong": wrong, "answers": len(rows), "rows": rows,
        "limits": ["Two models of one vendor, one day, 60 answers.", "Every question names its year, so an undated answer was not possible; this reading cannot measure undated answers.",
-                  "Earlier years' values are held only for the FHFA conforming limits and the FHA floor derived from them; an older HOEPA, VA or MIP value would be counted as IN_NO_TABLE_HELD_HERE or as another cell."]}
+                  "Earlier years' values are held for the FHFA conforming limits, the FHA floor derived from them, and the superseded values each rule file names in its supersedes member (VA 2.30% and 3.60%; the ends of the ML 2015-01 MIP table, 0.45% and 1.05%; the 2025 HOEPA amounts). An earlier value outside these is still counted as IN_NO_TABLE_HELD_HERE."]}
 json.dump(out, open(os.path.join(ROOT, "eval/hidden-clock-rereading-2026-11-29.json"), "w"), indent=1, ensure_ascii=False)
 print(json.dumps(out["totals"]), "wrong", wrong, "of", len(rows))
 for r in rows:
