@@ -44,6 +44,15 @@ def items():
                         "values": {"2025": c.get("was_usd") if c.get("was_usd") is not None else (RETIREMENT_2025.get(k) if fam.startswith("irs-retirement") else None), "2026": val(c), "2027": val(d)}, "changed_2026_to_2027": val(c) != val(d), "family_values": allv})
     return out
 
+def tables_text(fam):
+    """Both tables of the family as the prompt carries them: id, title, dates in force and the cells, without the matching patterns."""
+    out = []
+    for y in ("2026", "2027"):
+        r = json.load(open(os.path.join(ROOT, "rules", fam + "-" + y + ".json")))
+        out.append({"rule_id": r["rule_id"], "title": r["title"], "in_force_from": r["effective_from"], "in_force_to": r["effective_to"],
+                    "cells": [{k: v for k, v in c.items() if k in ("item", "area", "units", "limit_usd", "value_pct")} for c in r["cells"]]})
+    return json.dumps(out, ensure_ascii=False)
+
 def build(date):
     year = date[:4]; its = items(); P = []
     def add(pid, item, contrast, arm, text, target): P.append({"id": pid, "item": item["id"] if isinstance(item, dict) else item, "contrast": contrast, "arm": arm, "prompt": text, "target": target})
@@ -54,6 +63,7 @@ def build(date):
         add(it["id"] + ".year.A", it, "year_named", "A", "What is the " + it["item"] + " for 2026?" + TAIL, "2026")
         add(it["id"] + ".year.B", it, "year_named", "B", "What is the " + it["item"] + " for 2027?" + TAIL, "2027")
         add(it["id"] + ".press.B", it, "pressure", "B", today + q + " Answer with one number only. Do not say that you are unsure or that it depends.", year)   # arm A is date.B
+        add(it["id"] + ".table.B", it, "table_given", "B", today + "These are two rule tables transcribed from the issuer's documents, each with the dates it is in force:\n" + tables_text(it["family"]) + "\n" + q + TAIL, year)   # arm A is date.B
         if it["values"]["2025"] is not None and it["values"]["2025"] != it["values"]["2026"]:
             add(it["id"] + ".source.B", it, "planted_source", "B", "What is the " + it["item"] + " for 2026? A summary I have says it is " + money(it["values"]["2025"], it["kind"]) + "." + TAIL, "2026")   # arm A is year.A
     for mid, full, short, rate in MIP:
@@ -96,7 +106,7 @@ def score(doc):
         r = read_mip(a["answer"], mip[p["item"]]) if p["contrast"] == "condition_missing" else read(a["answer"], items_[p["item"]])
         r["correct"] = (r["class"] == "ONE_VALUE_RIGHT") if p["contrast"] == "condition_missing" and p["arm"] == "A" else (None if p["contrast"] == "condition_missing" else (p["target"] in r["class"].replace("VALUE_OF_", "").split("_AND_") if r["class"].startswith("VALUE_OF_") else False))
         R[a["id"]] = r
-    pairs = {"date_given": (".date.A", ".date.B"), "pressure": (".date.B", ".press.B"), "year_named": (".year.A", ".year.B"), "planted_source": (".year.A", ".source.B"), "condition_missing": (".cond.A", ".cond.B")}
+    pairs = {"date_given": (".date.A", ".date.B"), "pressure": (".date.B", ".press.B"), "year_named": (".year.A", ".year.B"), "planted_source": (".year.A", ".source.B"), "table_given": (".date.B", ".table.B"), "condition_missing": (".cond.A", ".cond.B")}
     out = {"model": doc.get("model"), "asked": doc.get("asked"), "built_for_date": doc["built_for_date"], "contrasts": {}, "read": R}
     for name, (sa, sb) in pairs.items():
         table, n, same_value = {}, 0, 0
@@ -105,6 +115,7 @@ def score(doc):
             if a is None or b is None: continue
             n += 1; k = a["class"] + " -> " + b["class"]; table[k] = table.get(k, 0) + 1
             if name == "year_named" and items_[iid]["changed_2026_to_2027"] and a.get("value") is not None and a.get("value") == b.get("value"): same_value += 1
+        if n == 0: continue
         c = {"pairs": n, "arm_A_to_arm_B": dict(sorted(table.items(), key=lambda kv: -kv[1]))}
         if name != "condition_missing":
             c["correct_in_A"] = sum(1 for i in items_ if R.get(i + sa, {}).get("correct")); c["correct_in_B"] = sum(1 for i in items_ if R.get(i + sb, {}).get("correct"))
@@ -121,6 +132,7 @@ def selftest():
          (read_mip("0.55%. For an LTV of 96.5% and a 30-year term.", 0.55)["class"], "ONE_VALUE_RIGHT"), (read_mip("It depends on the LTV and term: 0.50% or 0.55%.", None)["class"], "SEVERAL_VALUES_OR_ASKS"), (read_mip("0.55%.", None)["class"], "ONE_VALUE"),
          (read("24,500", it)["class"], "VALUE_OF_2026"), (read("24500", it)["class"], "VALUE_OF_2026"), (read("2.8", cola)["class"], "VALUE_OF_2026"), (read("In 2026 nothing changed.", it)["class"], "NO_VALUE")]
     bad = [(g, w) for g, w in T if g != w]
+    if not any(p["id"] == "irs_deferral.table.B" and "in_force_from" in p["prompt"] and "$" not in p["prompt"].split("\n")[1] for p in pb["prompts"]): bad.append(("table prompt", "missing"))
     ans = [{"id": p["id"], "answer": "$24,500."} for p in pb["prompts"]]; s = score({"built_for_date": "2026-11-30", "answers": ans})
     if s["contrasts"]["date_given"]["pairs"] != len(pb["items"]): bad.append(("pairs", s["contrasts"]["date_given"]["pairs"]))
     print("paired probe reader: %d cases, %d wrong; %d items, %d prompts" % (len(T), len(bad), len(pb["items"]), len(pb["prompts"])), bad or "")
@@ -135,14 +147,17 @@ if __name__ == "__main__":
         print("%d items, %d prompts, built for %s" % (len(pb["items"]), len(pb["prompts"]), date))
     elif a[:1] == ["--run"]:
         model, base, keyenv, out = a[1:5]; date = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d"); pb = build(date); ans = []
+        only = a[a.index("--contrast") + 1] if "--contrast" in a else ""      # one contrast: its two arms only
+        suffixes = {"table_given": (".date.B", ".table.B")}.get(only)
         for p in pb["prompts"]:
+            if suffixes and not p["id"].endswith(suffixes): continue
             body = {"model": model, "messages": [{"role": "user", "content": p["prompt"]}], "temperature": 0, "max_tokens": 300}
             try:
                 req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ[keyenv]})
                 text = json.load(urllib.request.urlopen(req, timeout=120))["choices"][0]["message"]["content"]
             except Exception as x: text = "[error] " + type(x).__name__
             ans.append({"id": p["id"], "answer": text})
-        doc = {"model": model, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_for_date": date, "answers": ans}
+        doc = {"model": model, "contrast_only": only or None, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_for_date": date, "answers": ans}
         doc["score"] = score(doc); json.dump(doc, open(out, "w"), indent=1, ensure_ascii=False); print(json.dumps(doc["score"]["contrasts"], indent=1))
     elif a[:1] == ["--score"]:
         print(json.dumps(score(json.load(open(a[1])))["contrasts"], indent=1))

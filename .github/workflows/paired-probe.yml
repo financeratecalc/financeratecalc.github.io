@@ -5,6 +5,9 @@ on:
       models:
         description: "comma-separated: anthropic:<model>|openai:<model>"
         default: "anthropic:claude-haiku-4-5-20251001"
+      contrast:
+        description: "empty = every prompt; table_given = that contrast's two arms only"
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -23,11 +26,12 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: |
           stamp=$(date -u +%Y%m%dT%H%M)
+          C="${{ github.event.inputs.contrast }}"
           IFS=',' read -ra MS <<< "${{ github.event.inputs.models }}"
           for m in "${MS[@]}"; do
             prov="${m%%:*}"; model="${m#*:}"
             if [ "$prov" = "anthropic" ]; then base="https://api.anthropic.com/v1"; keyvar="ANTHROPIC_API_KEY"; else base="https://api.openai.com/v1"; keyvar="OPENAI_API_KEY"; fi
-            python scripts/paired_probe.py --run "$model" "$base" "$keyvar" "eval/paired-probe-2026-12/$stamp-$model.json" || echo "failed $model"
+            python scripts/paired_probe.py --run "$model" "$base" "$keyvar" "eval/paired-probe-2026-12/$stamp-$model${C:+-$C}.json" ${C:+--contrast "$C"} || echo "failed $model"
           done
       - name: Commit the answers and readings
         run: |
