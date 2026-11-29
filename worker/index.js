@@ -376,7 +376,11 @@ async function checkRuleSentence(ruleRef, sentence) {
       ["ira", /\bIRAs?\b/i],
       ["deferral", /\b401\s?\(?k\)?|\b403\s?\(?b\)?|\b457\b|\bTSP\b|thrift savings|elective deferral/i]];
     // "aged 50 and over" and "60, 61, 62 and 63" would be cut at "and" by the clause splitter; read them as one phrase
-    const tb = t.replace(/\b(50|fifty)\s+(?:and|or)\s+(over|older|above)\b/gi, "$1-plus").replace(/\b60,\s*61,\s*62,?\s*(?:and|&)\s*63\b/gi, "60-63");
+    const tb0 = t.replace(/\b(50|fifty)\s+(?:and|or)\s+(over|older|above)\b/gi, "$1-plus").replace(/\b60,\s*61,\s*62,?\s*(?:and|&)\s*63\b/gi, "60-63");
+    // a catch-up in a later clause of a sentence that names only IRAs (or only SIMPLE plans) is that plan's catch-up (v1.53.2)
+    const fam = { ira: /\bIRAs?\b/i.test(t), simple: /\bSIMPLE\b/.test(t), deferral: /\b401\s?\(?k\)?|\b403\s?\(?b\)?|\b457\b|\bTSP\b|thrift savings|elective deferral/i.test(t) };
+    const only = fam.ira && !fam.simple && !fam.deferral ? "IRA" : fam.simple && !fam.ira && !fam.deferral ? "SIMPLE" : null;
+    const tb = only ? tb0.replace(/\bcatch-?up\b/gi, only + " catch-up") : tb0;
     const b = bindFigures(tb, roles, "usd");
     const byRole = r => self.rule.cells.find(x => x.role === r);
     for (const f of b.bound) {
@@ -392,7 +396,7 @@ async function checkRuleSentence(ruleRef, sentence) {
   } else if (slug === "cfpb-hoepa-qm-thresholds-2026") {
     checkYear(t, self.rule, V);
     const roles = [["hoepa_amount", /\b(hoepa|high[- ]cost mortgage)\b[^;.]{0,80}\b(total loan amount|loan amount threshold|loan threshold)\b|\b(total loan amount|loan amount threshold|loan threshold)\b[^;.]{0,80}\b(hoepa|high[- ]cost)\b/i], ["hoepa_fee", /\b(hoepa|high[- ]cost mortgage)\b[^;.]{0,80}\b(points[- ]and[- ]fees|dollar trigger|fee trigger)\b|\b(points[- ]and[- ]fees|dollar trigger|fee trigger)\b[^;.]{0,80}\b(hoepa|high[- ]cost)\b/i]];
-    const qm = /\b(qualified mortgage|QM)\b/.test(t);
+    const qm = /\b(qualified[- ]mortgages?|QM)\b/i.test(t);
     if (qm) {
       // QM tier: the loan-amount bound in the sentence picks the tier cell by direction ("or more" = lower bound, "less than" = upper bound);
       // the cap stated in the same sentence is then compared with that cell's cap. Bound and cap are separate claims.
@@ -400,14 +404,18 @@ async function checkRuleSentence(ruleRef, sentence) {
       const bounds = [...t.matchAll(/\$\s?(\d{1,3}(?:,\d{3})+|\d{4,9})\s?(or more|and up|or higher|or above|and above|\+)|\b(at least|from|above|over|more than|>=?)\s?\$\s?(\d{1,3}(?:,\d{3})+|\d{4,9})|\b(less than|under|below|up to|<)\s?\$\s?(\d{1,3}(?:,\d{3})+|\d{4,9})|\$\s?(\d{1,3}(?:,\d{3})+|\d{4,9})\s?(to|-|–|and)\s?(less than\s?)?\$\s?(\d{1,3}(?:,\d{3})+|\d{4,9})/gi)];
       const tierCells = self.rule.cells.filter(x => /^QM/.test(x.item)).map(x => { const nums = [...x.item.matchAll(/\$\s?([\d,]+)/g)].map(m => Number(m[1].replace(/,/g, ""))); return { cell: x, lower: /^QM cap, <|^QM cap, \$[\d,]+ to/.test(x.item) ? (/to/.test(x.item) ? nums[0] : null) : nums[0], upper: /to < \$|^QM cap, < \$/.test(x.item) ? nums[nums.length - 1] : null }; });
       let tier = null;
-      for (const m of bounds) {
+      // v1.53.2: one loan amount ("a qualified mortgage of $100,000", "a $100,000 loan") picks the tier whose range holds it
+      const point = t.match(/\b(?:loans?|mortgages?)\s+(?:amount\s+)?of\s+\$\s?(\d{1,3}(?:,\d{3})+|\d{4,9})\b|\$\s?(\d{1,3}(?:,\d{3})+|\d{4,9})\s+(?:qualified mortgage|QM|loan|mortgage)\b/i);
+      const pointN = point ? Number((point[1] || point[2]).replace(/,/g, "")) : null;
+      if (pointN != null) tier = tierCells.find(x => (x.lower == null || pointN >= x.lower) && (x.upper == null || pointN < x.upper)) || null;
+      for (const m of (tier ? [] : bounds)) {
         if (m[1]) { const n = Number(m[1].replace(/,/g, "")); tier = tierCells.find(x => x.lower === n && x.upper === null); if (!tier) V("VALUE_MISMATCH", "tier", fmtUsd(n) + " 'or more' is not the lower bound of a tier; tiers: " + tierCells.map(x => x.cell.item).join(" | ")); }
         else if (m[4]) { const n = Number(m[4].replace(/,/g, "")); tier = tierCells.find(x => x.lower === n); if (!tier) V("VALUE_MISMATCH", "tier", fmtUsd(n) + " is not the lower bound of a tier"); }
         else if (m[6]) { const n = Number(m[6].replace(/,/g, "")); tier = tierCells.find(x => x.upper === n && x.lower === null); if (!tier) tier = tierCells.find(x => x.upper === n); if (!tier) V("VALUE_MISMATCH", "tier", fmtUsd(n) + " is not the upper bound of a tier"); }
         else if (m[7]) { const lo = Number(m[7].replace(/,/g, "")), hi = Number(m[10].replace(/,/g, "")); tier = tierCells.find(x => x.lower === lo && x.upper === hi); if (!tier) V("VALUE_MISMATCH", "tier", fmtUsd(lo) + " to " + fmtUsd(hi) + " is not a published tier"); }
         if (tier) break;
       }
-      const boundNums = bounds.flatMap(m => [m[1], m[4], m[6], m[7], m[10]].filter(Boolean).map(x => Number(x.replace(/,/g, ""))));
+      const boundNums = pointN != null && tier ? [pointN] : bounds.flatMap(m => [m[1], m[4], m[6], m[7], m[10]].filter(Boolean).map(x => Number(x.replace(/,/g, ""))));
       if (tier) { cell = tier.cell; const wantPct = tier.cell.cap ? Number(String(tier.cell.cap).match(/(\d+(?:\.\d+)?)\s?%/)[1]) : null; const wantUsd = tier.cell.cap_usd || null;
         const caps = sn.pct, capUsd = sn.usd.filter(n => !boundNums.includes(n));
         if (wantPct != null) { for (const p of caps) if (p !== wantPct) V("VALUE_MISMATCH", "value", p + "% is bound to the tier '" + tier.cell.item + "'; that cell's cap is " + wantPct + "%" + (self.numbers.pct.has(p) ? " (" + p + "% is the cap of '" + self.numbers.pct.get(p) + "')" : "")); for (const n of capUsd) V("VALUE_MISMATCH", "value", fmtUsd(n) + " is stated as the cap for '" + tier.cell.item + "'; that cell's cap is a percentage, " + wantPct + "%"); if (caps.includes(wantPct)) bindings.push({ figure: wantPct + "%", role: "cap", cell: tier.cell.item }); }
@@ -415,7 +423,7 @@ async function checkRuleSentence(ruleRef, sentence) {
         safe = "For loans consummated in 2026, the qualified-mortgage points-and-fees cap for '" + tier.cell.item.replace(/^QM cap, /, "a total loan amount ") + "' is " + (tier.cell.cap || fmtUsd(tier.cell.cap_usd)) + " (CFPB, 90 FR, docket 2025-22773).";
         if (!caps.length && !capUsd.length) V("QUALIFIER_DELETED", "value", "tier identified but no cap stated");
       } else if (!violations.some(v => v.field === "tier")) V("QUALIFIER_DELETED", "qualifiers", "QM points-and-fees caps depend on the total loan amount tier; state the tier (e.g. 'loans of $137,958 or more')");
-      figures = classifyFigures(t, self, others, V, { strictUsd: true, strictPct: true });
+      figures = classifyFigures(t, self, others, V, { strictUsd: true, strictPct: true, ignoreUsd: pointN != null && tier ? [pointN] : [] });
     } else {
       const b = bindFigures(t, roles, "usd");
       const expect = role => role === "hoepa_amount" ? self.rule.cells[0] : self.rule.cells[1];
@@ -475,6 +483,10 @@ async function checkRuleSentence(ruleRef, sentence) {
     if (/\b(you|your|yours)\b|\b(will|can) (qualify|be approved|get approved)\b|\bguarantee/i.test(t)) V("INDIVIDUAL_PREDICTION_PROHIBITED", "individual_prediction", "the rule says nothing about whether any applicant will be approved");
     safe = "For Fannie Mae loans submitted to Desktop Underwriter, the 620 minimum credit score requirement was removed for loan casefiles created on or after 16 November 2025 (Selling Guide Announcement SEL-2025-09); lenders and mortgage insurers may set their own minimums.";
   } else figures = classifyFigures(t, self, others, V, { strictUsd: true, strictPct: true });
+  // v1.53.2 (held-out set, 2026-11-29): advice to the reader blocks in every rule table, not only where a handler looks for it
+  // ("... is 0.5%, so you should refinance now"; "... which makes a 401(k) the best plan to choose").
+  if (!violations.some(v => v.code === "INDIVIDUAL_PREDICTION_PROHIBITED") && (/\byou\s+(?:should|ought to|need to|had better|might want to|would be wise to)\b|(?:^|[,;]\s*)so\s+(?:refinance|buy|sell|apply|lock|wait|contribute|switch|choose)\b|\b(?:refinance|buy|sell|apply|lock in|contribute|act)\s+(?:now|today|right away|before it)\b/i.test(t) || /\b(?:best|smartest|wisest|ideal|right|better)\s+(?:plan|option|choice|account|loan|program|product|move|time)\s+(?:to|for)\b/i.test(t)))
+    V("INDIVIDUAL_PREDICTION_PROHIBITED", "individual_prediction", "the rule states a published value; what one person should do with it is advice this rule does not give");
   const blockCodes = ["DOCUMENT_ID_MISMATCH", "VALUE_MISMATCH", "VALUE_FROM_OTHER_RULE", "STALE_VALUE", "PERIOD_MISMATCH", "RULE_NOT_IN_FORCE", "PROGRAM_MISMATCH", "INDIVIDUAL_PREDICTION_PROHIBITED"];
   if (safe) safe = String(safe).replace(/\s*\u27e6[^\u27e7]*\u27e7/g, "").replace(/\s{2,}/g, " ").trim();
   const seen = new Set(); const uniq = violations.filter(v => { const k = v.code + "|" + v.reason; if (seen.has(k)) return false; seen.add(k); return true; });
@@ -1212,7 +1224,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.57.1" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.57.2" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
