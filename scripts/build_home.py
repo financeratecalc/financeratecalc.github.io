@@ -352,6 +352,13 @@ def main():
                                     if os.path.exists(os.path.join(ROOT, "claims", c + ".json"))], ensure_ascii=False), quote=True)
     # the live experiment at the top: one receipt of ours, read from its claim document so it verifies today
     tc = J("claims/national-fha-denial-rate-2025.json")
+    # the checker's measured record on sentences written by others (fixtures/held-out/scoreboard.json, built by scripts/blind_challenge.mjs)
+    try:
+        sb = J("fixtures/held-out/scoreboard.json")["second_party"]
+        blind_html = (f'<p class="lede" style="margin-top:10px">How wrong is our own checker? On sentences written, and answers kept, by someone else it matched '
+                      f'<b>{sb["matched_first_run"]} of {sb["sentences"]}</b> on the first run. <a href="/blind-tests.html">Every blind test, every miss, and how to send your own</a>.</p>') if sb["sentences"] else ""
+    except Exception:
+        blind_html = ""
     try_html = (f'<section class="try" id="try" aria-labelledby="try-h" data-id="{E(tc["id"])}" data-value="{E(tc["display_value"])}" data-hash="{E(tc["hash8"])}" '
                 f'data-chan="d{datetime.date.today():%y%m}" data-api="https://frc-mcp.ziyetis.workers.dev/verify?r=" data-source="https://ffiec.cfpb.gov/data-publication/snapshot-national-loan-level-dataset/2025">'
                 '<div class="try-top"><h2 id="try-h">Change one digit. See what a receipt does.</h2>'
@@ -395,6 +402,7 @@ def main():
 <div class="hero-in">
 <h1>Numbers in the dark. Receipts bring the light.</h1>
 <p class="lede">AI systems quote statistics with the wrong month, the wrong denominator, or a value the publisher has since revised. Every figure here carries a <b>receipt</b>: a short code that fixes the number to its source file, its definition and its period. Move the light over a number to read its receipt, or <a href="#try">change one digit in the sentence below</a> and watch the receipt catch it.</p>
+{blind_html}
 </div>
 <div class="reading"><div class="reading-box" id="reading" aria-live="polite"><span class="hint">Point at any number in the field. Each one is a real figure from a public record, with the receipt that proves where it came from.</span></div></div>
 </div>

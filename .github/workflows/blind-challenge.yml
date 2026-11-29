@@ -1,0 +1,29 @@
+name: Blind challenge (run a held-out set once, score it on reveal)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "fixtures/held-out/challenges/**"
+permissions:
+  contents: write
+concurrency:
+  group: blind-challenge
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run each new set once, score each revealed set, rebuild the board
+        run: node scripts/blind_challenge.mjs
+      - name: Commit the run, the score and the board
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add fixtures/held-out blind-tests.html
+          git diff --cached --quiet || git commit -m "blind challenge: run or score recorded by the workflow"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
