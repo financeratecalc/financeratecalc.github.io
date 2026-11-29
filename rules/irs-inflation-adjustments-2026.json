@@ -1,0 +1,83 @@
+{
+ "rule_id": "frc:rule:irs-inflation-adjustments-2026",
+ "title": "IRS inflation adjustments for tax year 2026: standard deduction, annual gift exclusion, health FSA limit",
+ "domain": "us-income-tax",
+ "binding": "cells",
+ "issuer_of_rule": "Internal Revenue Service, News Release IR-2025-103 (2025-10-09) and Revenue Procedure 2025-32",
+ "source_document": "IRS IR-2025-103 / Rev. Proc. 2025-32",
+ "issuer_short": "IRS",
+ "source_url": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+ "effective_from": "2026-01-01",
+ "effective_to": "2026-12-31",
+ "frc_published": "2026-11-30",
+ "supersedes": "2025 values (standard deduction $31,500 for married couples filing jointly, $23,625 for heads of household, $15,750 for single taxpayers)",
+ "cells": [
+  {
+   "role": "std_mfj",
+   "item": "standard deduction for married couples filing jointly",
+   "limit_usd": 32200,
+   "match": "standard deduction[^;.]{0,120}(?:joint|married couples)|(?:joint|married couples)[^;.]{0,120}standard deduction",
+   "subsumes": [
+    "std_single"
+   ],
+   "was_usd": 31500
+  },
+  {
+   "role": "std_hoh",
+   "item": "standard deduction for heads of household",
+   "limit_usd": 24150,
+   "match": "standard deduction[^;.]{0,120}heads? of household|heads? of household[^;.]{0,120}standard deduction",
+   "subsumes": [
+    "std_single"
+   ],
+   "was_usd": 23625
+  },
+  {
+   "role": "std_single",
+   "item": "standard deduction for single taxpayers and married individuals filing separately",
+   "limit_usd": 16100,
+   "match": "standard deduction",
+   "was_usd": 15750
+  },
+  {
+   "role": "gift",
+   "item": "annual exclusion for gifts",
+   "limit_usd": 19000,
+   "match": "\\bgifts?\\b"
+  },
+  {
+   "role": "fsa",
+   "item": "limit on employee salary reductions to a health flexible spending arrangement",
+   "limit_usd": 3400,
+   "match": "flexible spending|\\bFSAs?\\b"
+  }
+ ],
+ "safe_wording": "For tax year 2026, the {item} is {value} (IRS News Release IR-2025-103, Revenue Procedure 2025-32). What applies to any one taxpayer depends on their own return; this is not tax advice.",
+ "contract": {
+  "required_qualifiers": [
+   "tax year 2026",
+   "the filing status for a standard deduction amount"
+  ],
+  "does_not_establish": [
+   "any taxpayer's liability or the deduction they should take",
+   "additional standard deduction amounts for age or blindness (not transcribed)",
+   "tax brackets (not transcribed)",
+   "values for 2025 or 2027",
+   "tax, legal or financial advice"
+  ]
+ },
+ "overreach": [
+  {
+   "pattern": "\\b(?:aged?|over)\\s*65\\b|65 or older|65 and (?:over|older)|\\bblind\\b|additional standard deduction",
+   "says": "the additional standard deduction for age or blindness is not transcribed here"
+  },
+  {
+   "pattern": "\\bbrackets?\\b|marginal rate|\\btax rates?\\b",
+   "says": "tax brackets are not transcribed here"
+  }
+ ],
+ "notes": "Transcribed from the IRS news release. The 2025 values listed as superseded are the ones the release prints; it says the gift exclusion remains $19,000 and the health FSA limit is up $100 without printing the 2025 figure. Standard deduction amounts apply to returns for tax year 2026, generally filed in 2027. The 2027 table (frc:rule:irs-inflation-adjustments-2027) applies from tax year 2027.",
+ "machine_readable_by": "FinanceRateCalc, from the public source named; not an official file of the issuer; CC BY 4.0; corrections: https://financeratecalc.com/corrections.html",
+ "verify": "https://financeratecalc.com/verify.html",
+ "sha256": "114de4309d5913bd0b0dbaedba056770e1a96de7a408c59fc2964156c29476c6"
+}

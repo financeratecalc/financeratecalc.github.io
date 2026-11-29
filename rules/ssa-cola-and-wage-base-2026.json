@@ -1,0 +1,69 @@
+{
+ "rule_id": "frc:rule:ssa-cola-and-wage-base-2026",
+ "title": "Social Security cost-of-living adjustment, taxable maximum and retirement earnings test amounts for 2026",
+ "domain": "us-social-security",
+ "binding": "cells",
+ "issuer_of_rule": "Social Security Administration, 2026 Cost-of-Living Adjustment fact sheet",
+ "source_document": "SSA 2026 COLA fact sheet",
+ "issuer_short": "SSA",
+ "source_url": "https://www.ssa.gov/cola/factsheets/2026.html",
+ "effective_from": "2026-01-01",
+ "effective_to": "2026-12-31",
+ "frc_published": "2026-11-30",
+ "supersedes": "2025 values (taxable maximum $176,100; earnings test exempt amounts $23,400 and $62,160)",
+ "cells": [
+  {
+   "role": "earnings_test_fra_year",
+   "item": "retirement earnings test exempt amount in the year an individual reaches full retirement age",
+   "limit_usd": 65160,
+   "match": "(?:earnings (?:test|limit)|exempt amount)[^;.]{0,120}(?:year|months?)[^;.]{0,40}(?:reach|attain)|(?:reach|attain)\\w*[^;.]{0,40}full retirement age[^;.]{0,120}(?:earnings (?:test|limit)|exempt amount)",
+   "subsumes": [
+    "earnings_test_under"
+   ],
+   "was_usd": 62160
+  },
+  {
+   "role": "earnings_test_under",
+   "item": "retirement earnings test exempt amount for beneficiaries under full retirement age all year",
+   "limit_usd": 24480,
+   "match": "earnings (?:test|limit)|exempt amount",
+   "was_usd": 23400
+  },
+  {
+   "role": "taxable_max",
+   "item": "maximum amount of earnings subject to the Social Security (OASDI) tax (taxable maximum)",
+   "limit_usd": 184500,
+   "match": "taxable maximum|wage base|contribution and benefit base|maximum (?:taxable )?earnings|earnings subject to (?:the )?social security",
+   "was_usd": 176100
+  },
+  {
+   "role": "cola",
+   "item": "cost-of-living adjustment to Social Security and SSI benefits",
+   "value_pct": 2.8,
+   "match": "\\bCOLA\\b|cost-of-living"
+  }
+ ],
+ "safe_wording": "For 2026, the Social Security {item} is {value} (Social Security Administration, 2026 COLA fact sheet). What any one person receives or owes depends on their own record.",
+ "contract": {
+  "required_qualifiers": [
+   "year 2026",
+   "which amount is meant (COLA, taxable maximum, or the earnings test amount and its age condition)"
+  ],
+  "does_not_establish": [
+   "any person's benefit amount or tax",
+   "Medicare premiums or their effect on a net benefit",
+   "values for 2025 or 2027",
+   "tax, legal or financial advice"
+  ]
+ },
+ "overreach": [
+  {
+   "pattern": "\\bnet\\b[^.;]{0,30}(?:benefit|payment|check)|after (?:the )?Medicare|after deductions",
+   "says": "the table gives the adjustment and the amounts SSA announced; it does not establish a net benefit after Medicare premiums or other deductions"
+  }
+ ],
+ "notes": "Transcribed from the SSA fact sheet, which prints the 2025 values beside the 2026 ones. In force for 2026; the 2027 table (frc:rule:ssa-cola-and-wage-base-2027) takes its place on 2027-01-01.",
+ "machine_readable_by": "FinanceRateCalc, from the public source named; not an official file of the issuer; CC BY 4.0; corrections: https://financeratecalc.com/corrections.html",
+ "verify": "https://financeratecalc.com/verify.html",
+ "sha256": "9060942387c434db4fc3d0309a2c94c8693920d6b3fecbbab93c01f19191ca06"
+}
