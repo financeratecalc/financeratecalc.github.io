@@ -53,3 +53,10 @@ Written application to press@perplexity.ai (no public program address exists), t
 | 2026-10-02 | Perplexity (publisher program) | press mailbox | ledger evidence + corrections feed | 2026-10-12 | sent |
 
 Rule: one follow-up per publisher, ten days after the first email, then closed. Replies and scan deliveries are logged here with dates; no reply text is reproduced.
+
+## Standards and public-sector channels (written, sent by the publisher)
+
+| Date | Where | What | Status |
+|---|---|---|---|
+| 2026-11-29 | U.S. Census Bureau data API MCP repository, Discussions #152 (https://github.com/uscensusbureau/us-census-bureau-data-api-mcp/discussions/152) | Outside feedback invited at the NISS-FCSM webinar: fixed-rule validation of quoted figures, receipts for revised figures, the January reset protocol | posted, no reply yet |
+| 2026-11-29 | Konrad Gruszka (SCITT list participant), private | 19 held-out sentences written by him; raw output of the one run published at commit f0d991852 | awaiting his salts and verdicts |
