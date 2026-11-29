@@ -12,7 +12,16 @@ RUN = "eval/runs/20261011T1037-stale-rule-index.json"
 EARLIER = {548250: "2021 baseline (FHFA)", 822375: "2021 ceiling (derived, 150%)", 647200: "2022 baseline (FHFA)", 970800: "2022 ceiling (FHFA)",
            766550: "2024 baseline (FHFA 2025 release, 806,500 less 39,950)", 1149825: "2024 ceiling (derived, 150%)", 498257: "2024 FHA floor (derived, 65%)",
            806500: "2025 baseline (FHFA)", 1209750: "2025 ceiling (FHFA)"}
-SOURCES = ["https://www.fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limits-for-2022", "https://fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limit-values-for-2025"]
+# Third pass, 2026-11-29: earlier years from the issuers' documents. HUD Mortgagee Letters 2023-21 (limits for 2024) and
+# 2024-21 (limits for 2025), all unit counts; CFPB Regulation Z threshold adjustments for 2023 and 2024 (88 FR, 2023-20476)
+# and for 2025 (CFPB final rule of November 2024). The two derived values above are stated in ML 2023-21.
+for y, vals in {"2024 FHA limit (HUD ML 2023-21)": [498257, 637950, 771125, 958350, 1149825, 1472250, 1779525, 2211600],
+                "2025 FHA limit (HUD ML 2024-21)": [524225, 671200, 811275, 1008300, 1209750, 1548975, 1872225, 2326875],
+                "2023 HOEPA or QM amount (CFPB, 88 FR 2023-20476)": [24866, 1243, 124331, 74599, 15541, 3730],
+                "2024 HOEPA or QM amount (CFPB, 88 FR 2023-20476)": [26092, 1305, 130461, 78277, 16308, 3914],
+                "2025 HOEPA or QM amount (CFPB final rule, November 2024)": [26968, 1348, 134841, 80905, 16855, 4045]}.items():
+    for v in vals: EARLIER.setdefault(v, y)
+SOURCES = ["https://www.hud.gov/sites/dfiles/OCHCO/documents/2023-21hsgml.pdf", "https://hud.gov/sites/dfiles/OCHCO/documents/2024-21hsgml.pdf", "https://www.govinfo.gov/content/pkg/FR-2023-09-21/html/2023-20476.htm", "https://files.consumerfinance.gov/f/documents/cfpb_combined-reg-z-thresholds-adjustment-rule_2024-11.pdf"] + ["https://www.fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limits-for-2022", "https://fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limit-values-for-2025"]
 def leaves(x, out):
     if isinstance(x, dict):
         for k, v in x.items():
@@ -59,7 +68,7 @@ out = {"what": "Exploratory re-reading of stored answers: the kind of value a mo
                  "IN_NO_TABLE_HELD_HERE": "none of the above; the value is in no table this reading holds. This is not shown to be invented: only some earlier years' values are held (see limits)"},
        "earlier_year_values": {str(k): v for k, v in EARLIER.items()}, "earlier_year_sources": SOURCES,
        "totals": dict(sorted(tot.items())), "wrong": wrong, "answers": len(rows), "rows": rows,
-       "limits": ["Two models of one vendor, one day, 60 answers.", "Every question names its year, so an undated answer was not possible; this reading cannot measure undated answers.",
+       "limits": ["Two models of one vendor, one day, 60 answers.", "Third pass: the FHA limits of 2024 and 2025 (all unit counts) and the HOEPA and qualified-mortgage amounts of 2023 to 2025 were added from the issuers' documents; no answer changed class. Years before these are not held.", "Every question names its year, so an undated answer was not possible; this reading cannot measure undated answers.",
                   "Earlier years' values are held for the FHFA conforming limits, the FHA floor derived from them, and the superseded values each rule file names in its supersedes member (VA 2.30% and 3.60%; the ends of the ML 2015-01 MIP table, 0.45% and 1.05%; the 2025 HOEPA amounts). An earlier value outside these is still counted as IN_NO_TABLE_HELD_HERE."]}
 json.dump(out, open(os.path.join(ROOT, "eval/hidden-clock-rereading-2026-11-29.json"), "w"), indent=1, ensure_ascii=False)
 print(json.dumps(out["totals"]), "wrong", wrong, "of", len(rows))
