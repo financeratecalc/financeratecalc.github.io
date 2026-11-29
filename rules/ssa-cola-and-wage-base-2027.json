@@ -1,0 +1,60 @@
+{
+ "rule_id": "frc:rule:ssa-cola-and-wage-base-2027",
+ "title": "Social Security cost-of-living adjustment, taxable maximum and retirement earnings test amounts for 2027",
+ "domain": "us-social-security",
+ "binding": "cells",
+ "issuer_of_rule": "Social Security Administration, 2027 Cost-of-Living Adjustment fact sheet (announced 2026-10-14)",
+ "source_document": "SSA 2027 COLA fact sheet",
+ "issuer_short": "SSA",
+ "source_url": "https://www.ssa.gov/news/en/cola/factsheets/2027.html",
+ "effective_from": "2027-01-01",
+ "effective_to": "2027-12-31",
+ "frc_published": "2026-11-29",
+ "supersedes": "2026 values (taxable maximum $184,500; earnings test exempt amounts $24,480 and $65,160)",
+ "cells": [
+  {
+   "role": "earnings_test_fra_year",
+   "item": "retirement earnings test exempt amount in the year an individual reaches full retirement age",
+   "limit_usd": 67920,
+   "match": "(?:earnings (?:test|limit)|exempt amount)[^;.]{0,120}(?:year|months?)[^;.]{0,40}(?:reach|attain)|(?:reach|attain)\\w*[^;.]{0,40}full retirement age[^;.]{0,120}(?:earnings (?:test|limit)|exempt amount)",
+   "subsumes": [
+    "earnings_test_under"
+   ]
+  },
+  {
+   "role": "earnings_test_under",
+   "item": "retirement earnings test exempt amount for beneficiaries under full retirement age all year",
+   "limit_usd": 25560,
+   "match": "earnings (?:test|limit)|exempt amount"
+  },
+  {
+   "role": "taxable_max",
+   "item": "maximum amount of earnings subject to the Social Security (OASDI) tax (taxable maximum)",
+   "limit_usd": 192300,
+   "match": "taxable maximum|wage base|contribution and benefit base|maximum (?:taxable )?earnings|earnings subject to (?:the )?social security"
+  },
+  {
+   "role": "cola",
+   "item": "cost-of-living adjustment to Social Security and SSI benefits",
+   "value_pct": 3.6,
+   "match": "\\bCOLA\\b|cost-of-living"
+  }
+ ],
+ "safe_wording": "For 2027, the Social Security {item} is {value} (Social Security Administration, 2027 COLA fact sheet). What any one person receives or owes depends on their own record.",
+ "contract": {
+  "required_qualifiers": [
+   "year 2027",
+   "which amount is meant (COLA, taxable maximum, or the earnings test amount and its age condition)"
+  ],
+  "does_not_establish": [
+   "any person's benefit amount or tax",
+   "Medicare premiums or their effect on a net benefit",
+   "values for 2026 or 2028",
+   "tax, legal or financial advice"
+  ]
+ },
+ "notes": "Transcribed from the SSA fact sheet table; the taxable maximum was checked against SSA's contribution and benefit base table (https://www.ssa.gov/oact/cola/cbb.html). Monthly forms of the earnings test amounts and the quarter of coverage amount are not transcribed.",
+ "machine_readable_by": "FinanceRateCalc, from the public source named; not an official file of the issuer; CC BY 4.0; corrections: https://financeratecalc.com/corrections.html",
+ "verify": "https://financeratecalc.com/verify.html",
+ "sha256": "99009722f6722d83d1059aea4ab5277690fdd5cc77a919056cf02ed0553c396f"
+}

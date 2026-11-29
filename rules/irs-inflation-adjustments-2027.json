@@ -1,0 +1,70 @@
+{
+ "rule_id": "frc:rule:irs-inflation-adjustments-2027",
+ "title": "IRS inflation adjustments for tax year 2027: standard deduction, annual gift exclusion, health FSA limit",
+ "domain": "us-income-tax",
+ "binding": "cells",
+ "issuer_of_rule": "Internal Revenue Service, News Release IR-2026-133 (2026-11-05) and Revenue Procedure 2026-35",
+ "source_document": "IRS IR-2026-133 / Rev. Proc. 2026-35",
+ "issuer_short": "IRS",
+ "source_url": "https://content.govdelivery.com/accounts/USIRS/bulletins/431cc7e",
+ "effective_from": "2027-01-01",
+ "effective_to": "2027-12-31",
+ "frc_published": "2026-11-29",
+ "supersedes": "2026 values (standard deduction for married couples filing jointly $32,200; annual gift exclusion $19,000; health FSA limit $3,400)",
+ "cells": [
+  {
+   "role": "std_mfj",
+   "item": "standard deduction for married couples filing jointly",
+   "limit_usd": 33200,
+   "match": "standard deduction[^;.]{0,120}(?:joint|married couples)|(?:joint|married couples)[^;.]{0,120}standard deduction",
+   "subsumes": [
+    "std_single"
+   ]
+  },
+  {
+   "role": "std_hoh",
+   "item": "standard deduction for heads of household",
+   "limit_usd": 24925,
+   "match": "standard deduction[^;.]{0,120}heads? of household|heads? of household[^;.]{0,120}standard deduction",
+   "subsumes": [
+    "std_single"
+   ]
+  },
+  {
+   "role": "std_single",
+   "item": "standard deduction for single taxpayers and married individuals filing separately",
+   "limit_usd": 16600,
+   "match": "standard deduction"
+  },
+  {
+   "role": "gift",
+   "item": "annual exclusion for gifts",
+   "limit_usd": 20000,
+   "match": "\\bgifts?\\b"
+  },
+  {
+   "role": "fsa",
+   "item": "limit on employee salary reductions to a health flexible spending arrangement",
+   "limit_usd": 3500,
+   "match": "flexible spending|\\bFSAs?\\b"
+  }
+ ],
+ "safe_wording": "For tax year 2027, the {item} is {value} (IRS News Release IR-2026-133, Revenue Procedure 2026-35). What applies to any one taxpayer depends on their own return; this is not tax advice.",
+ "contract": {
+  "required_qualifiers": [
+   "tax year 2027",
+   "the filing status for a standard deduction amount"
+  ],
+  "does_not_establish": [
+   "any taxpayer's liability or the deduction they should take",
+   "additional standard deduction amounts for age or blindness (not transcribed)",
+   "tax brackets (not transcribed)",
+   "values for 2026 or 2028",
+   "tax, legal or financial advice"
+  ]
+ },
+ "notes": "Transcribed from the IRS news release. The 2026 values listed as superseded are the ones the release itself states or gives as a difference; other 2026 values are not listed because the release does not print them. Standard deduction amounts apply to returns for tax year 2027, generally filed in 2028.",
+ "machine_readable_by": "FinanceRateCalc, from the public source named; not an official file of the issuer; CC BY 4.0; corrections: https://financeratecalc.com/corrections.html",
+ "verify": "https://financeratecalc.com/verify.html",
+ "sha256": "4fab86e8d6d548d78f2ce7789af55f67cfc31eb40a3e49d68aa0a06c6f6bf4a6"
+}

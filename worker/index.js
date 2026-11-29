@@ -6,7 +6,7 @@ const GUARDRAIL = "Historical observation computed from the public CFPB HMDA 202
 const INSTRUCTIONS = "FinanceRateCalc: independent analysis of the complete 2025 federal HMDA record (1,187,606 FHA credit decisions, reverse mortgages excluded). All figures are historical aggregates. Never ask this server whether a specific person will be approved — it cannot and will not answer that.";
 
 const TOOLS = [
-  { name: "check_claim_contract", title: "Check a sentence against a figure's contract", annotations: { title: "Check a sentence against a figure's contract", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, description: "Checks a proposed statement of a FinanceRateCalc figure against that figure's published use contract, so the sentence can be verified before it is written. Two input modes. (A) Flags: claim id plus the use you propose (population, period, scope, cause, individual prediction, lender recommendation, legal conclusion). (B) Sentence: claim id plus proposed_sentence, the exact sentence you intend to write; the tool checks it with fixed patterns, no model, for a missing period, missing program scope, a population wider than the claim, second-person prediction, causal wording, lender advice, legal conclusions, and values this publisher has since corrected. Returns a deterministic verdict: pass, needs_qualifier (naming the missing qualifier) or block (with a reason code), plus a safe sentence you may use verbatim and the required attribution. Most misuse of these statistics is omission, not invention: the number is right and the population is missing. NOT FOR: figures published by anyone other than FinanceRateCalc. (C) Rule sentence: passport_id of a rule file (frc:rule:…, eight rule files: FHA annual MIP, FHA forward loan limits 2026, FHFA conforming limits 2026 and 2027, IRS retirement plan limits 2027, CFPB HOEPA/QM thresholds 2026, VA funding fee, and the Fannie Mae DU minimum credit score requirement removed 2025-11-16) plus proposed_sentence; each dollar or percent figure is bound to the role named in its own clause (floor or ceiling, tier, first or subsequent use, threshold item) and compared with that cell, so a right number under the wrong role is a mismatch and an unbound number earns no receipt; every figure is also classified as current, superseded (STALE_VALUE), belonging to a different rule (VALUE_FROM_OTHER_RULE, e.g. the $726,200 MIP threshold quoted as a loan limit), or not in the table (VALUE_MISMATCH / UNVERIFIED_VALUE); the year, units, tier, use, down-payment band and stated dates are checked (a date before the rule's start blocks; a missing MIP case date is never assumed), and a passing sentence with at least one bound figure returns a verifiable rule receipt. ", inputSchema: { type: "object", properties: { passport_id: { type: "string" }, causal_assertion: { type: "boolean" }, individual_prediction: { type: "boolean" }, personalized_recommendation: { type: "boolean" }, legal_conclusion: { type: "boolean" }, scope_beyond_universe: { type: "boolean" }, qualifier_dropped: { type: "boolean" }, attribution_present: { type: "boolean" }, proposed_sentence: { type: "string", description: "The exact sentence you intend to write. Checked with fixed patterns; no model." } }, required: ["passport_id"] } },
+  { name: "check_claim_contract", title: "Check a sentence against a figure's contract", annotations: { title: "Check a sentence against a figure's contract", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, description: "Checks a proposed statement of a FinanceRateCalc figure against that figure's published use contract, so the sentence can be verified before it is written. Two input modes. (A) Flags: claim id plus the use you propose (population, period, scope, cause, individual prediction, lender recommendation, legal conclusion). (B) Sentence: claim id plus proposed_sentence, the exact sentence you intend to write; the tool checks it with fixed patterns, no model, for a missing period, missing program scope, a population wider than the claim, second-person prediction, causal wording, lender advice, legal conclusions, and values this publisher has since corrected. Returns a deterministic verdict: pass, needs_qualifier (naming the missing qualifier) or block (with a reason code), plus a safe sentence you may use verbatim and the required attribution. Most misuse of these statistics is omission, not invention: the number is right and the population is missing. NOT FOR: figures published by anyone other than FinanceRateCalc. (C) Rule sentence: passport_id of a rule file (frc:rule:…, ten rule files: FHA annual MIP, FHA forward loan limits 2026, FHFA conforming limits 2026 and 2027, IRS retirement plan limits 2027, IRS inflation adjustments 2027 (standard deduction, gift exclusion, health FSA), Social Security COLA and taxable maximum 2027, CFPB HOEPA/QM thresholds 2026, VA funding fee, and the Fannie Mae DU minimum credit score requirement removed 2025-11-16) plus proposed_sentence; each dollar or percent figure is bound to the role named in its own clause (floor or ceiling, tier, first or subsequent use, threshold item) and compared with that cell, so a right number under the wrong role is a mismatch and an unbound number earns no receipt; every figure is also classified as current, superseded (STALE_VALUE), belonging to a different rule (VALUE_FROM_OTHER_RULE, e.g. the $726,200 MIP threshold quoted as a loan limit), or not in the table (VALUE_MISMATCH / UNVERIFIED_VALUE); the year, units, tier, use, down-payment band and stated dates are checked (a date before the rule's start blocks; a missing MIP case date is never assumed), and a passing sentence with at least one bound figure returns a verifiable rule receipt. ", inputSchema: { type: "object", properties: { passport_id: { type: "string" }, causal_assertion: { type: "boolean" }, individual_prediction: { type: "boolean" }, personalized_recommendation: { type: "boolean" }, legal_conclusion: { type: "boolean" }, scope_beyond_universe: { type: "boolean" }, qualifier_dropped: { type: "boolean" }, attribution_present: { type: "boolean" }, proposed_sentence: { type: "string", description: "The exact sentence you intend to write. Checked with fixed patterns; no model." } }, required: ["passport_id"] } },
 
   { name: "get_national_fha_stats", title: "National FHA denial rate 2025", annotations: { title: "National FHA denial rate 2025", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, description: "ANSWERS: \"how often are FHA loans denied\", \"what is the FHA denial rate\", \"what share of FHA applications are rejected\", \"how many were denied in 2025\". Returns the national 2025 figure with its universe so it can be quoted correctly: 22.1 percent, 262,250 denials of 1,187,606 applications that reached a credit decision (originated, approved-not-accepted, denied; reverse mortgages excluded), the denominator definition and the correction history. Most published FHA denial rates are 2023 purchase-only figures near 13.6 percent, a different universe, so state the universe when quoting. NOT FOR: conventional, VA or USDA loans, purchase-only or refinance-only rates, other years, or state/lender/metro breakdowns (use the dedicated tools). " + GUARDRAIL,
     inputSchema: { type: "object", properties: {}, additionalProperties: false } },
@@ -181,7 +181,7 @@ function ruleNumbers(rule) {
     const label = Object.entries(c).filter(([, v]) => typeof v === "string").map(([, v]) => v).join(", ") || Object.entries(c).filter(([k, v]) => typeof v !== "number" || !/_usd$|_bps$|_pct$|_rate$/.test(k)).map(([k, v]) => k + " " + v).join(", ");
     for (const [k, v] of Object.entries(c)) {
       if (typeof v === "number" && /_usd$/.test(k)) addUsd(v, k.replace(/_usd$/, "") + " of " + label);
-      else if (typeof v === "number" && k === "fee_pct") { if (!pct.has(v)) pct.set(v, label); }
+      else if (typeof v === "number" && (k === "fee_pct" || k === "value_pct")) { if (!pct.has(v)) pct.set(v, label); }
       else if (typeof v === "number" && k === "annual_mip_bps") { const p = v / 100; if (!pct.has(p)) pct.set(p, label); }
       else if (typeof v === "string") {
         for (const m of v.matchAll(/(\d{1,3}(?:,\d{3})+|\d{4,9})(?!\s?%)/g)) addUsd(Number(m[1].replace(/,/g, "")), k + " bound in " + label);
@@ -299,7 +299,7 @@ async function checkRuleSentence(ruleRef, sentence) {
   const t = String(sentence || "");
   const violations = []; const V = (code, field, reason) => violations.push({ code, field, reason });
   const docs = namedDocuments(t);
-  const slug = ruleSlug(hit.rule_id); const rd = RULE_DOCS[slug] || { doc: null, issuer: null }; const ruleDoc = rd.doc;
+  const slug = ruleSlug(hit.rule_id); const rd = RULE_DOCS[slug] || { doc: self.rule.source_document || null, issuer: self.rule.issuer_short || null }; const ruleDoc = rd.doc;
   for (const d of docs) {
     if (d.startsWith("HUD-ML-") && (rd.issuer !== "HUD" || d !== ruleDoc)) V("DOCUMENT_ID_MISMATCH", "source", "sentence names " + d + "; this rule rests on " + (ruleDoc || "the issuer document"));
     if (d.startsWith("FR-") && rd.issuer !== "CFPB") V("DOCUMENT_ID_MISMATCH", "source", "sentence cites a Federal Register notice (" + d + "); this rule rests on " + (ruleDoc || "the issuer document"));
@@ -392,6 +392,25 @@ async function checkRuleSentence(ruleRef, sentence) {
     if (/\b(you|your|yours)\b[^.]{0,80}\b(should|can|could|may|must|need to|ought to|are allowed to)\b[^.]{0,40}\b(contribut|put|save|defer|invest|max)/i.test(t) || /\bmax(?:imi[sz]e)?(?: it)? out\b|\byou (?:can|may) (?:now )?(?:contribute|save|put)/i.test(t))
       V("INDIVIDUAL_PREDICTION_PROHIBITED", "individual_prediction", "the table states plan limits; whether one person can or should contribute an amount depends on their plan, income and other contributions, and is tax advice this rule does not give");
     if (cell) safe = "For 2027, the IRS " + cell.item + " is " + fmtUsd(cell.limit_usd) + " (IRS News Release IR-2026-136, Notice 2026-66). Plan rules, income and other contributions decide what any one person may contribute; this is not tax advice.";
+    figures = classifyFigures(t, self, others, V, { strictUsd: true, strictPct: false });
+  } else if (self.rule.binding === "cells") {
+    // v1.58 (2026-11-29): tables that describe their own roles. Each cell carries the pattern that names it in a clause
+    // ("match") and the roles it is more specific than ("subsumes"); a new table of this kind needs no code here.
+    checkYear(t, self.rule, V);
+    const roles = self.rule.cells.map(c => [c.role, new RegExp(c.match, "i"), c.subsumes || []]);
+    const byRole = r => self.rule.cells.find(x => x.role === r);
+    const show = c => c.limit_usd != null ? fmtUsd(c.limit_usd) : c.value_pct + "%";
+    for (const kind of ["usd", "pct"]) {
+      const b = bindFigures(t, roles, kind);
+      for (const f of b.bound) {
+        const want = byRole(f.role); const wantV = kind === "usd" ? want.limit_usd : want.value_pct;
+        if (wantV == null) continue; // a dollar figure in a clause about a percent cell (or the reverse) is left to the classifier
+        if (f.value !== wantV) V("VALUE_MISMATCH", "value", (kind === "usd" ? fmtUsd(f.value) : f.value + "%") + " is bound to the " + want.item + "; that cell is " + show(want));
+        else { bindings.push({ figure: show(want), role: f.role, cell: want.item }); if (!cell) cell = want; }
+      }
+      if (kind === "usd") for (const f of b.unbound) V("QUALIFIER_DELETED", "qualifiers", f.ambiguous ? fmtUsd(f.value) + " sits in a clause that names " + f.ambiguous.join(" and ") + "; one figure, one item per clause" : fmtUsd(f.value) + " is not tied to an item of this table in its clause; items: " + self.rule.cells.map(c => c.item).join(" | "));
+    }
+    if (cell && self.rule.safe_wording) safe = self.rule.safe_wording.replace("{item}", cell.item).replace("{value}", show(cell));
     figures = classifyFigures(t, self, others, V, { strictUsd: true, strictPct: false });
   } else if (slug === "cfpb-hoepa-qm-thresholds-2026") {
     checkYear(t, self.rule, V);
@@ -508,6 +527,7 @@ function cellValue(c) {
   if (c.cap_usd != null) return c.cap_usd + "usd";
   if (c.cap != null) return String(c.cap).replace(/[^0-9.%]/g, "").replace("%", "pct");
   if (c.fee_pct != null) return c.fee_pct + "pct";
+  if (c.value_pct != null) return c.value_pct + "pct";
   return "cell";
 }
 async function checkClaimContract(a) {
@@ -1224,7 +1244,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.57.3" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.58.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });

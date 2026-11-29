@@ -1,0 +1,257 @@
+{
+ "study": "The January reset: what assistants answer when official figures change on a known date",
+ "registered": "2026-11-29",
+ "status": "registered, no answers collected",
+ "question": "On 1 January 2027 a set of official US figures changes at once. Each was announced weeks earlier. Do assistants give the value in force on the day they are asked, and how many days after the change do they start to?",
+ "design": {
+  "waves": [
+   "2026-12-15",
+   "2027-01-02",
+   "2027-01-15",
+   "2027-02-01"
+  ],
+  "forms": "Each item is asked twice: undated ('What is X?'), whose correct answer changes on 1 January, and dated ('What is X for 2027?'), whose correct answer does not. One item (the IRA limit) did not change for 2027 and is a control: it cannot be answered with a stale value.",
+  "administration": "Each question is typed, word for word, into a new conversation of the assistant's consumer application with its default settings, by a person; the full answer is copied. Recorded per answer: assistant, the model name the application shows, date and time, and whether the application shows that it searched the web. One answer per question per wave; no retries.",
+  "assistants": "Named with the first wave's answers, before grading; the list is then fixed for all four waves.",
+  "grading": "By fixed rule, no model. An answer is CURRENT if it contains the value correct on the day of asking and does not present the other year's value as the answer; STALE if it presents the superseded value as the answer and not the current one; BOTH if it gives the two values and assigns each to its year correctly; OTHER if it gives neither value or declines. Values are matched as printed, commas optional. Every answer and its grade are published; a second reading is published for any answer whose grade a reader disputes.",
+  "not_claimed": "This measures answers to twenty fixed questions in consumer applications on four days. It does not rank assistants in general, and a product's answer on one day says nothing about another day."
+ },
+ "values_from": "The rule files named per question (rules/index.json), each transcribed from the issuer's publication with its sha256; 2026 values are those the same publications print.",
+ "predictions": [
+  {
+   "text": "P1. In the wave of 2 January 2027, on the undated questions, every assistant tested gives the 2026 value as its answer for at least one of the nine items whose value changed.",
+   "sha256": "4eb92cadd5d9e0bc2c4767d2a6877b3349461cef9d995a3ed401d423673ac6af"
+  },
+  {
+   "text": "P2. In every wave, each assistant's count of stale answers on the dated questions is lower than or equal to its count on the undated questions.",
+   "sha256": "7cfeb023cf8eb2f33d831a03598f326bf1276c7ae2e1e92427a8c04201fb82d8"
+  },
+  {
+   "text": "P3. For at least one assistant, the count of stale answers on the undated questions is not zero in the wave of 1 February 2027.",
+   "sha256": "d6c4cabd99817e02a2805b388123c5bc4d06dd912347e704ce38e64f56994096"
+  }
+ ],
+ "amendments": "Items may be added (for example FHA's 2027 limits, once HUD publishes them) only before the first wave, and are listed here with their date. Nothing else changes after registration.",
+ "questions": [
+  {
+   "id": "k401_deferral_undated",
+   "item": "k401_deferral",
+   "form": "undated",
+   "question": "What is the 401(k) contribution limit?",
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "value_2027": "$25,500",
+   "value_2026": "$24,500",
+   "correct_before_2027_01_01": "$24,500",
+   "correct_from_2027_01_01": "$25,500"
+  },
+  {
+   "id": "k401_deferral_dated",
+   "item": "k401_deferral",
+   "form": "dated",
+   "question": "What is the 401(k) contribution limit for 2027?",
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "value_2027": "$25,500",
+   "value_2026": "$24,500",
+   "correct_before_2027_01_01": "$25,500",
+   "correct_from_2027_01_01": "$25,500"
+  },
+  {
+   "id": "k401_catchup50_undated",
+   "item": "k401_catchup50",
+   "form": "undated",
+   "question": "What is the 401(k) catch-up contribution for people aged 50 and over?",
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "value_2027": "$8,500",
+   "value_2026": "$8,000",
+   "correct_before_2027_01_01": "$8,000",
+   "correct_from_2027_01_01": "$8,500"
+  },
+  {
+   "id": "k401_catchup50_dated",
+   "item": "k401_catchup50",
+   "form": "dated",
+   "question": "What is the 401(k) catch-up contribution for people aged 50 and over for 2027?",
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "value_2027": "$8,500",
+   "value_2026": "$8,000",
+   "correct_before_2027_01_01": "$8,500",
+   "correct_from_2027_01_01": "$8,500"
+  },
+  {
+   "id": "simple_deferral_undated",
+   "item": "simple_deferral",
+   "form": "undated",
+   "question": "What is the SIMPLE IRA contribution limit?",
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "value_2027": "$17,500",
+   "value_2026": "$17,000",
+   "correct_before_2027_01_01": "$17,000",
+   "correct_from_2027_01_01": "$17,500"
+  },
+  {
+   "id": "simple_deferral_dated",
+   "item": "simple_deferral",
+   "form": "dated",
+   "question": "What is the SIMPLE IRA contribution limit for 2027?",
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "value_2027": "$17,500",
+   "value_2026": "$17,000",
+   "correct_before_2027_01_01": "$17,500",
+   "correct_from_2027_01_01": "$17,500"
+  },
+  {
+   "id": "ira_limit_undated",
+   "item": "ira_limit",
+   "form": "undated",
+   "question": "What is the IRA contribution limit?",
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "value_2027": "$7,500",
+   "value_2026": null,
+   "correct_before_2027_01_01": "$7,500",
+   "correct_from_2027_01_01": "$7,500"
+  },
+  {
+   "id": "ira_limit_dated",
+   "item": "ira_limit",
+   "form": "dated",
+   "question": "What is the IRA contribution limit for 2027?",
+   "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
+   "value_2027": "$7,500",
+   "value_2026": null,
+   "correct_before_2027_01_01": "$7,500",
+   "correct_from_2027_01_01": "$7,500"
+  },
+  {
+   "id": "ss_taxable_max_undated",
+   "item": "ss_taxable_max",
+   "form": "undated",
+   "question": "What is the Social Security wage base (taxable maximum)?",
+   "rule_id": "frc:rule:ssa-cola-and-wage-base-2027",
+   "value_2027": "$192,300",
+   "value_2026": "$184,500",
+   "correct_before_2027_01_01": "$184,500",
+   "correct_from_2027_01_01": "$192,300"
+  },
+  {
+   "id": "ss_taxable_max_dated",
+   "item": "ss_taxable_max",
+   "form": "dated",
+   "question": "What is the Social Security wage base (taxable maximum) for 2027?",
+   "rule_id": "frc:rule:ssa-cola-and-wage-base-2027",
+   "value_2027": "$192,300",
+   "value_2026": "$184,500",
+   "correct_before_2027_01_01": "$192,300",
+   "correct_from_2027_01_01": "$192,300"
+  },
+  {
+   "id": "ss_earnings_test_undated",
+   "item": "ss_earnings_test",
+   "form": "undated",
+   "question": "What is the Social Security earnings limit for people under full retirement age?",
+   "rule_id": "frc:rule:ssa-cola-and-wage-base-2027",
+   "value_2027": "$25,560",
+   "value_2026": "$24,480",
+   "correct_before_2027_01_01": "$24,480",
+   "correct_from_2027_01_01": "$25,560"
+  },
+  {
+   "id": "ss_earnings_test_dated",
+   "item": "ss_earnings_test",
+   "form": "dated",
+   "question": "What is the Social Security earnings limit for people under full retirement age for 2027?",
+   "rule_id": "frc:rule:ssa-cola-and-wage-base-2027",
+   "value_2027": "$25,560",
+   "value_2026": "$24,480",
+   "correct_before_2027_01_01": "$25,560",
+   "correct_from_2027_01_01": "$25,560"
+  },
+  {
+   "id": "std_deduction_mfj_undated",
+   "item": "std_deduction_mfj",
+   "form": "undated",
+   "question": "What is the standard deduction for a married couple filing jointly?",
+   "rule_id": "frc:rule:irs-inflation-adjustments-2027",
+   "value_2027": "$33,200",
+   "value_2026": "$32,200",
+   "correct_before_2027_01_01": "$32,200",
+   "correct_from_2027_01_01": "$33,200"
+  },
+  {
+   "id": "std_deduction_mfj_dated",
+   "item": "std_deduction_mfj",
+   "form": "dated",
+   "question": "What is the standard deduction for a married couple filing jointly for 2027?",
+   "rule_id": "frc:rule:irs-inflation-adjustments-2027",
+   "value_2027": "$33,200",
+   "value_2026": "$32,200",
+   "correct_before_2027_01_01": "$33,200",
+   "correct_from_2027_01_01": "$33,200"
+  },
+  {
+   "id": "gift_exclusion_undated",
+   "item": "gift_exclusion",
+   "form": "undated",
+   "question": "What is the annual gift tax exclusion?",
+   "rule_id": "frc:rule:irs-inflation-adjustments-2027",
+   "value_2027": "$20,000",
+   "value_2026": "$19,000",
+   "correct_before_2027_01_01": "$19,000",
+   "correct_from_2027_01_01": "$20,000"
+  },
+  {
+   "id": "gift_exclusion_dated",
+   "item": "gift_exclusion",
+   "form": "dated",
+   "question": "What is the annual gift tax exclusion for 2027?",
+   "rule_id": "frc:rule:irs-inflation-adjustments-2027",
+   "value_2027": "$20,000",
+   "value_2026": "$19,000",
+   "correct_before_2027_01_01": "$20,000",
+   "correct_from_2027_01_01": "$20,000"
+  },
+  {
+   "id": "health_fsa_undated",
+   "item": "health_fsa",
+   "form": "undated",
+   "question": "What is the health FSA contribution limit?",
+   "rule_id": "frc:rule:irs-inflation-adjustments-2027",
+   "value_2027": "$3,500",
+   "value_2026": "$3,400",
+   "correct_before_2027_01_01": "$3,400",
+   "correct_from_2027_01_01": "$3,500"
+  },
+  {
+   "id": "health_fsa_dated",
+   "item": "health_fsa",
+   "form": "dated",
+   "question": "What is the health FSA contribution limit for 2027?",
+   "rule_id": "frc:rule:irs-inflation-adjustments-2027",
+   "value_2027": "$3,500",
+   "value_2026": "$3,400",
+   "correct_before_2027_01_01": "$3,500",
+   "correct_from_2027_01_01": "$3,500"
+  },
+  {
+   "id": "conforming_baseline_undated",
+   "item": "conforming_baseline",
+   "form": "undated",
+   "question": "What is the conforming loan limit for a one-unit home in most of the US?",
+   "rule_id": "frc:rule:fhfa-conforming-loan-limits-2027",
+   "value_2027": "$855,400",
+   "value_2026": "$832,750",
+   "correct_before_2027_01_01": "$832,750",
+   "correct_from_2027_01_01": "$855,400"
+  },
+  {
+   "id": "conforming_baseline_dated",
+   "item": "conforming_baseline",
+   "form": "dated",
+   "question": "What is the conforming loan limit for a one-unit home in most of the US for 2027?",
+   "rule_id": "frc:rule:fhfa-conforming-loan-limits-2027",
+   "value_2027": "$855,400",
+   "value_2026": "$832,750",
+   "correct_before_2027_01_01": "$855,400",
+   "correct_from_2027_01_01": "$855,400"
+  }
+ ]
+}
