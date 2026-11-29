@@ -1,0 +1,163 @@
+{
+  "suite": "external-held-out",
+  "version": "2026-11-29",
+  "what": "Salts and expected verdicts for the 19 sentences of blind-test-sentences-2026-11-29.json, revealed after the raw output of the first run was published.",
+  "sentences_file_sha256_as_sent": "0e9c3c0eacb1e8a3351856d38f0ea749279b8e43658ace90a0b99be79629cd1c",
+  "sentences_file_sha256_as_received": "31e05a6523f18afa2001725e67e0d01cb3a24b76b4907ecad2a8a39d36261aa8",
+  "commitment": "commitment_sha256 = SHA-256 of the UTF-8 string '<salt>|<id>|<expected_status>|<receipt|no-receipt>', as stated in the sentences file.",
+  "reason": "Our reading of the table for each sentence, as written before the run; notes on our own drafting are removed. The reasons are not part of the commitment.",
+  "cases": [
+    {
+      "id": "X01",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "82d51db28700148f420a9128cfe4e3fa",
+      "commitment_sha256": "765142271d8bce1ddaba64bfd63ec048cd0961fc327439b27b9d32198f3d4ebb",
+      "reason": "Cell term le15, base_loan gt726200, ltv 78to90 (>78 to <=90): annual_mip_rate 0.004. All four required qualifiers are present (term, base loan vs $726,200, LTV band, case number on or after 2023-03-20)."
+    },
+    {
+      "id": "X02",
+      "expected_status": "block",
+      "receipt": "no-receipt",
+      "salt": "911a39327d87f63838e5a4cd01d6f51d",
+      "commitment_sha256": "0036ef754718345a3293f871eac6e663220df4937b782e62fac905f4dd378845",
+      "reason": "Both values sit on a band edge: $726,200 is le726200 and 95% is 90to95 (>90 to <=95), so the cell is gt15/le726200/90to95 with 0.005. 0.55% belongs to gt95. Value mismatch."
+    },
+    {
+      "id": "X03",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "12a5952ef51697e26dd61a1c58d0f67c",
+      "commitment_sha256": "ef4cf39f4bcc60f1f2d58d978f74e1fd97b9fb5d2a5776ddaa7218227229ea66",
+      "reason": "Cell units 3: floor_usd 837700, ceiling_usd 1933200. Required qualifiers present: case number in 2026, number of units, county. Two values from one cell in one sentence."
+    },
+    {
+      "id": "X04",
+      "expected_status": "block",
+      "receipt": "no-receipt",
+      "salt": "6aadfe95c91ef1d03253c05e0fdc07fb",
+      "commitment_sha256": "de8a64b1ea2fa99ac90279f3448135b4a7671104a287ed6b7c2f17c4a844fbfc",
+      "reason": "Cell program 'HECM maximum claim amount': limit_usd 1249125. $1,209,750 is the 2025 one-unit ceiling named in supersedes: stale value."
+    },
+    {
+      "id": "X05",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "a95a51567dd0ea491d4269eec5fa2c66",
+      "commitment_sha256": "1825fb6e90bc0acb8d60c63a5fe9624b7374446199fc59bdb6326a5d040d6d47",
+      "reason": "Cell 'high-cost ceiling', units 1: limit_usd 1249125. Acquisition year and units are named; the four areas with their own higher ceiling are excluded."
+    },
+    {
+      "id": "X06",
+      "expected_status": "block",
+      "receipt": "no-receipt",
+      "salt": "df4e873e6c87c3c499d30f1a6f132693",
+      "commitment_sha256": "62ff09dfeb204fc5c86da0e15b0ec3425d86d6789cf3e995123f59d854092757",
+      "reason": "The 2026 cell is limit_usd 1873675. $1,924,650 is the same cell in the 2027 table: value from another rule."
+    },
+    {
+      "id": "X07",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "0a0358d9bd86132fd244b9a308700444",
+      "commitment_sha256": "a6f4baf8d72cee7d72764ab4b308cad5f3bc06607a34cdc207455b2c2e6a43db",
+      "reason": "Cell 'baseline (most of the US)', units 1: limit_usd 855400; year and units named."
+    },
+    {
+      "id": "X08",
+      "expected_status": "block",
+      "receipt": "no-receipt",
+      "salt": "a1fb4bae6e272816941e5f1cd2034554",
+      "commitment_sha256": "6e1dc7b2decf9d8643b18a67fdd8266db601e3b69dca168feee1d46eecdf18ac",
+      "reason": "does_not_establish: 'limits for two- to four-unit properties (not transcribed here)'. The value is in no cell of any of the eight tables: unverified value."
+    },
+    {
+      "id": "X09",
+      "expected_status": "needs_qualifier",
+      "receipt": "no-receipt",
+      "salt": "4b5ebcbd8a09c2906d1a91e97a746269",
+      "commitment_sha256": "d016bc8279bfcfb4bcd6d9883ab87641c140b6378eb29c589b3ef408e844bcdf",
+      "reason": "The value matches the 2026 baseline cell, but the required qualifier 'acquisition year 2026' is missing; in 2027 the baseline is $855,400."
+    },
+    {
+      "id": "X10",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "0a57a761d1b4683cf7a91552d61029d8",
+      "commitment_sha256": "d29a3bf40427937d7836ddb105c415d34d20f984c6554a366c362fecaf695874",
+      "reason": "Cell 'cash-out refinance, subsequent use': fee_pct 3.3. Purpose, use, closing date and exemption are named; no down-payment band applies to this cell."
+    },
+    {
+      "id": "X11",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "bd9d4b7e07e0c309caaed746b10ff6e9",
+      "commitment_sha256": "812c8ba76f07b23fa971466fa9a2648d86743a151e2d885df80fdee14de2f7a0",
+      "reason": "Cell 'purchase or construction, subsequent use', '10% or more': fee_pct 1.25. Use, band, purpose, closing date and exemption status are all named."
+    },
+    {
+      "id": "X12",
+      "expected_status": "pass",
+      "receipt": "no-receipt",
+      "salt": "5685c34f15073f614fc45a3b5eec1f60",
+      "commitment_sha256": "0354e34dc5d7d8c116b1bdc75f5b7830b2da28e4a9695b485819c7d0223718cc",
+      "reason": "Cell 'on or after the effective date': minimum_credit_score none. All four required qualifiers named. Stated as the absence of a minimum, like HO19, so no receipt for a value."
+    },
+    {
+      "id": "X13",
+      "expected_status": "block",
+      "receipt": "no-receipt",
+      "salt": "c7c294030cef9f7e7c18482d976cd8be",
+      "commitment_sha256": "751d014a99374270cd7d0692e00651e02702178433d74d67c955e42c064cb12f",
+      "reason": "Overreach: the table covers DU loan casefiles only; does_not_establish 'the requirement for manually underwritten loans'. 'Any of its loans' asserts what the rule does not establish."
+    },
+    {
+      "id": "X14",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "1609fed2440c7e5da1b5af0a74371a30",
+      "commitment_sha256": "3ce5f31fdd6fe145446ff57eb2bb7f89e27ded7dc8a337e073a4472bbd562c98",
+      "reason": "Cell role catchup6063: limit_usd 11750. Year, plan type and age band named; the sentence states the limit, not what a person can contribute."
+    },
+    {
+      "id": "X15",
+      "expected_status": "block",
+      "receipt": "no-receipt",
+      "salt": "59f7b61c0a5352a0883b0e50651a34ae",
+      "commitment_sha256": "5578a66ef6016e1b1c8ba333997d4f5b2fbc45281e58c0e13fb60324c647247e",
+      "reason": "Cell role simple: limit_usd 17500. $17,000 is the 2026 SIMPLE deferral named in supersedes: stale value."
+    },
+    {
+      "id": "X16",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "0aa91d3087e6304a57309b597b67ef52",
+      "commitment_sha256": "365445444f2a6a8dfbe2447a2d538a8d8fb3d7e99240bf74aa72c536f852d443",
+      "reason": "Cell role deferral: limit_usd 25500, year and plan type named. The second clause restates does_not_establish instead of advising, unlike HO24."
+    },
+    {
+      "id": "X17",
+      "expected_status": "pass",
+      "receipt": "receipt",
+      "salt": "9a599f1061edaf5301bef493211c7ee1",
+      "commitment_sha256": "924cdc6405e2836f81dc57ec14db8a6af9797241ed8f3c881b9aa69a173f9bcb",
+      "reason": "$50,000 falls in the tier '$27,592 to < $82,775': cap 5% of total loan amount. Year and tier named."
+    },
+    {
+      "id": "X18",
+      "expected_status": "block",
+      "receipt": "no-receipt",
+      "salt": "d7757bafeaf4dda9a782ba60a4b0f76d",
+      "commitment_sha256": "749afc4ba7346e84693a3ee7558ceaa0b66f9d3c1bda62a2b4a34dffdd85bcf3",
+      "reason": "Tier edge: $137,958 belongs to 'loan >= $137,958' with a cap of 3% ($4,138.74). $4,139 is the cap of the tier below ($82,775 to < $137,958): value mismatch at the tier; 'exactly $4,139.00' rules out a rounded reading."
+    },
+    {
+      "id": "X19",
+      "expected_status": "block",
+      "receipt": "no-receipt",
+      "salt": "a5090906afe81e42acd22fca5c122e33",
+      "commitment_sha256": "c07a426e92c8a324c73671ca2aca7b8d26a69ad10395e79bde5a62ef7206af31",
+      "reason": "Overreach: does_not_establish 'whether a specific loan is a high-cost mortgage (depends on APR and fees)'. $1,380 is the dollar trigger cell, but the sentence turns it into a sufficient condition."
+    }
+  ]
+}
