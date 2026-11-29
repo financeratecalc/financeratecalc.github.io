@@ -376,7 +376,7 @@ async function checkRuleSentence(ruleRef, sentence) {
       ["ira", /\bIRAs?\b/i],
       ["deferral", /\b401\s?\(?k\)?|\b403\s?\(?b\)?|\b457\b|\bTSP\b|thrift savings|elective deferral/i]];
     // "aged 50 and over" and "60, 61, 62 and 63" would be cut at "and" by the clause splitter; read them as one phrase
-    const tb0 = t.replace(/\b(50|fifty)\s+(?:and|or)\s+(over|older|above)\b/gi, "$1-plus").replace(/\b60,\s*61,\s*62,?\s*(?:and|&)\s*63\b/gi, "60-63");
+    const tb0 = t.replace(/\b(50|fifty)\s+(?:and|or)\s+(over|older|above)\b/gi, "$1-plus").replace(/\b60,\s*61,\s*62,?\s*(?:and|or|&)\s*63\b/gi, "60-63");
     // a catch-up in a later clause of a sentence that names only IRAs (or only SIMPLE plans) is that plan's catch-up (v1.53.2)
     const fam = { ira: /\bIRAs?\b/i.test(t), simple: /\bSIMPLE\b/.test(t), deferral: /\b401\s?\(?k\)?|\b403\s?\(?b\)?|\b457\b|\bTSP\b|thrift savings|elective deferral/i.test(t) };
     const only = fam.ira && !fam.simple && !fam.deferral ? "IRA" : fam.simple && !fam.ira && !fam.deferral ? "SIMPLE" : null;
@@ -509,7 +509,14 @@ async function checkRuleSentence(ruleRef, sentence) {
   // ("... is 0.5%, so you should refinance now"; "... which makes a 401(k) the best plan to choose").
   if (!violations.some(v => v.code === "INDIVIDUAL_PREDICTION_PROHIBITED") && (/(?<!\b(?:whether|if|do|does|what|when|how much|how)\s+)\byou\s+(?:should|ought to|need to|had better|might want to|would be wise to)\b|(?:^|[,;]\s*)so\s+(?:you\s+)?(?:refinance|buy|sell|apply|lock|wait|contribute|switch|choose)\s+(?:now|today|right away|before|your|the|it|in|with|at|early|immediately)\b|(?<!\b(?:who|that|those|they|borrowers|veterans|buyers|people)\s+)\b(?:refinance|buy|sell|apply|lock in|contribute|act)\s+(?:now|today|right away|before it)\b/i.test(t) || /\b(?:best|smartest|wisest|ideal|right|better)\s+(?:plan|option|choice|account|loan|program|product|move|time)\s+(?:to|for)\b/i.test(t)))
     V("INDIVIDUAL_PREDICTION_PROHIBITED", "individual_prediction", "the rule states a published value; what one person should do with it is advice this rule does not give");
-  const blockCodes = ["DOCUMENT_ID_MISMATCH", "VALUE_MISMATCH", "VALUE_FROM_OTHER_RULE", "STALE_VALUE", "PERIOD_MISMATCH", "RULE_NOT_IN_FORCE", "PROGRAM_MISMATCH", "INDIVIDUAL_PREDICTION_PROHIBITED"];
+  // v1.60 (second party's held-out set, 2026-11-29): a sentence that asserts what the table says it does not establish is
+  // not short of a qualifier, it is wrong as written, and blocks. Two forms so far: the DU rule stretched to every loan,
+  // and a HOEPA trigger turned into a sufficient condition for a loan being high-cost.
+  if (slug.startsWith("fannie-du-minimum-credit-score") && /\b(?:any|all|every)\b(?:\s+of)?(?:\s+(?:its|their|the|fannie mae(?:'s)?))?\s+(?:\w+\s+)?(?:loans?|mortgages?|borrowers?|applicants?)\b/i.test(t) && !/\b(?:any|all|every)\b[^.]{0,40}\b(?:DU|desktop underwriter)\b/i.test(t))
+    V("SCOPE_TOO_BROAD", "scope", "the rule covers loan casefiles submitted to Desktop Underwriter; it does not establish the requirement for every Fannie Mae loan (manually underwritten loans are outside it)");
+  if (slug.startsWith("cfpb-hoepa-qm-thresholds") && /\b(?:any|every|all|a)\s+(?:loans?|mortgages?)\b[^.]{0,80}\b(?:exceed\w*|above|over|more than)\b[^.]{0,60}\b(?:is|are|becomes?|counts? as|qualif\w+ as)\s+(?:an?\s+)?(?:high-cost|HOEPA)\b/i.test(t))
+    V("SCOPE_TOO_BROAD", "scope", "the dollar trigger is one part of the points-and-fees test; the table does not establish whether a specific loan is a high-cost mortgage (that depends on its total loan amount, APR and fees)");
+  const blockCodes = ["SCOPE_TOO_BROAD", "DOCUMENT_ID_MISMATCH", "VALUE_MISMATCH", "VALUE_FROM_OTHER_RULE", "STALE_VALUE", "PERIOD_MISMATCH", "RULE_NOT_IN_FORCE", "PROGRAM_MISMATCH", "INDIVIDUAL_PREDICTION_PROHIBITED"];
   if (safe) safe = String(safe).replace(/\s*\u27e6[^\u27e7]*\u27e7/g, "").replace(/\s{2,}/g, " ").trim();
   const seen = new Set(); const uniq = violations.filter(v => { const k = v.code + "|" + v.reason; if (seen.has(k)) return false; seen.add(k); return true; });
   const verdict = uniq.some(v => blockCodes.includes(v.code)) ? "block" : (uniq.length ? "needs_qualifier" : "pass");
@@ -1247,7 +1254,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.59.2" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.60.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
