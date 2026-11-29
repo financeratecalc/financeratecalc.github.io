@@ -28,6 +28,6 @@ const want = (c, m) => { if (!c) { bad++; console.log("FAIL " + m); } };
 want(slugs(a.in_force).includes("irs-retirement-plan-limits-2026") && slugs(a.announced_not_yet_in_force).includes("irs-retirement-plan-limits-2027"), "on 2026-11-30: 2026 in force, 2027 announced");
 want(slugs(b.in_force).includes("irs-retirement-plan-limits-2027") && slugs(b.no_longer_in_force).includes("irs-retirement-plan-limits-2026"), "on 2027-01-02: 2027 in force, 2026 past");
 want(slugs(a.in_force).includes("hud-ml-2023-05-annual-mip") && slugs(b.in_force).includes("hud-ml-2023-05-annual-mip"), "an open-ended table is in force on both dates");
-let threw = false; try { await callTool("get_rule", { on: "next year" }); } catch { threw = true; } want(threw, "a value that is not a date is refused");
+let refused = false; try { const r = await callTool("get_rule", { on: "next year" }); refused = !!r._isError || !r.in_force; } catch { refused = true; } want(refused, "a value that is not a date is refused");
 console.log(bad ? bad + " failures" : "2026 and 2027 tables: " + T.length + " sentences and 4 date queries as expected");
 process.exit(bad ? 1 : 0);

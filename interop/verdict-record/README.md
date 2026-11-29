@@ -14,7 +14,7 @@ the check again.
 |---|---|
 | `body.claim.text` | the sentence checked |
 | `body.rule_id`, `body.as_of` | the table the sentence was checked against; the date used where the sentence gives none |
-| `evidence[0]` | the rule bundle: the index and all eleven rule tables in one item (`spec/rule-bundle-1.md`, https://financeratecalc.com/rules/bundle.json) |
+| `evidence[0]` | the rule bundle: the index and every published rule table in one item (eleven tables in the records here; fifteen from release 1.64.0) (`spec/rule-bundle-1.md`, https://financeratecalc.com/rules/bundle.json) |
 | `check.rule` | `https://financeratecalc.com/spec/sentence-check-rule-1.md;impl=<release>;sha256=<digest of worker/index.js>` |
 | `check.inputs` | `claim`, `rule_id`, `as_of` from body; `tables` bound to `evidence[0]` with pointer `""` |
 | `check.result` | `{"codes": [...], "verdict": "pass" / "needs_qualifier" / "block"}` |
@@ -46,6 +46,8 @@ With the reference checker at commit ef6be3d, Python 3 and Node 20 or later:
 `held_frc_sentence_check.py` holds the bundle format and the rule under the one name that carries the digest of
 `impl/frc-mcp-1.63.0.js`. `rerun.mjs` loads that source and answers its requests for rule tables from the cited bundle.
 Nothing is read from the network.
+
+The records here bind release 1.63.0. A record issued by a later release names that release and its source digest; its source is `worker/index.js` at that release's commit, and `worker/release.json` gives the current digest.
 
 ## First run
 
