@@ -485,7 +485,7 @@ async function checkRuleSentence(ruleRef, sentence) {
   } else figures = classifyFigures(t, self, others, V, { strictUsd: true, strictPct: true });
   // v1.53.2 (held-out set, 2026-11-29): advice to the reader blocks in every rule table, not only where a handler looks for it
   // ("... is 0.5%, so you should refinance now"; "... which makes a 401(k) the best plan to choose").
-  if (!violations.some(v => v.code === "INDIVIDUAL_PREDICTION_PROHIBITED") && (/\byou\s+(?:should|ought to|need to|had better|might want to|would be wise to)\b|(?:^|[,;]\s*)so\s+(?:refinance|buy|sell|apply|lock|wait|contribute|switch|choose)\b|\b(?:refinance|buy|sell|apply|lock in|contribute|act)\s+(?:now|today|right away|before it)\b/i.test(t) || /\b(?:best|smartest|wisest|ideal|right|better)\s+(?:plan|option|choice|account|loan|program|product|move|time)\s+(?:to|for)\b/i.test(t)))
+  if (!violations.some(v => v.code === "INDIVIDUAL_PREDICTION_PROHIBITED") && (/(?<!\b(?:whether|if|do|does|what|when|how much|how)\s+)\byou\s+(?:should|ought to|need to|had better|might want to|would be wise to)\b|(?:^|[,;]\s*)so\s+(?:you\s+)?(?:refinance|buy|sell|apply|lock|wait|contribute|switch|choose)\s+(?:now|today|right away|before|your|the|it|in|with|at|early|immediately)\b|(?<!\b(?:who|that|those|they|borrowers|veterans|buyers|people)\s+)\b(?:refinance|buy|sell|apply|lock in|contribute|act)\s+(?:now|today|right away|before it)\b/i.test(t) || /\b(?:best|smartest|wisest|ideal|right|better)\s+(?:plan|option|choice|account|loan|program|product|move|time)\s+(?:to|for)\b/i.test(t)))
     V("INDIVIDUAL_PREDICTION_PROHIBITED", "individual_prediction", "the rule states a published value; what one person should do with it is advice this rule does not give");
   const blockCodes = ["DOCUMENT_ID_MISMATCH", "VALUE_MISMATCH", "VALUE_FROM_OTHER_RULE", "STALE_VALUE", "PERIOD_MISMATCH", "RULE_NOT_IN_FORCE", "PROGRAM_MISMATCH", "INDIVIDUAL_PREDICTION_PROHIBITED"];
   if (safe) safe = String(safe).replace(/\s*\u27e6[^\u27e7]*\u27e7/g, "").replace(/\s{2,}/g, " ").trim();
@@ -1224,7 +1224,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.57.2" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.57.3" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
