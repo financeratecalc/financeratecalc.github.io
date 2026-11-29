@@ -25,6 +25,13 @@ await want("head of household", I, "For 2027, the standard deduction for heads o
 await want("gift exclusion, correct", I, "In 2027, the annual exclusion for gifts is $20,000.", "pass", [], true);
 await want("gift exclusion given the 2026 value", I, "In 2027, the annual exclusion for gifts is $19,000.", "block", ["STALE_VALUE"]);
 await want("a figure with no item", I, "For 2027 the amount is $16,600.", "needs_qualifier", ["QUALIFIER_DELETED"]);
+const M = "frc:rule:cms-medicare-premiums-deductibles-2027";
+await want("Part B premium with cents, correct", M, "For 2027, the standard monthly Medicare Part B premium is $209.40.", "pass", [], true);
+await want("Part B premium given the 2026 value", M, "For 2027, the standard monthly Medicare Part B premium is $202.90.", "block", ["STALE_VALUE"]);
+await want("Part B deductible, correct", M, "In 2027, the annual Part B deductible is $292.", "pass", [], true);
+await want("premium given as the deductible", M, "In 2027, the annual Part B deductible is $209.40.", "block", ["VALUE_MISMATCH"]);
+await want("Part A deductible, correct", M, "In 2027, the Medicare Part A inpatient hospital deductible is $1,776.", "pass", [], true);
+await want("Part A deductible given the 2026 value", M, "In 2027, the Part A inpatient hospital deductible is $1,736.", "block", ["STALE_VALUE"]);
 // a number of one domain inside another domain's sentence is not "another rule's value"
 await want("retirement sentence unaffected by the new tables", "frc:rule:irs-retirement-plan-limits-2027", "For 2027, the 401(k) elective deferral limit is $25,500.", "pass", [], true);
 for (const [n, ok] of t) console.log(ok ? "ok  " : "FAIL", n);

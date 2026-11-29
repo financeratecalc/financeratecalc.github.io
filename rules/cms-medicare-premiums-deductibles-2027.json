@@ -1,0 +1,57 @@
+{
+ "rule_id": "frc:rule:cms-medicare-premiums-deductibles-2027",
+ "title": "Medicare Part B premium and deductible and Part A inpatient hospital deductible for 2027",
+ "domain": "us-medicare",
+ "binding": "cells",
+ "small_usd": true,
+ "issuer_of_rule": "Centers for Medicare & Medicaid Services, fact sheet '2027 Medicare Parts A & B Premiums and Deductibles' (2026-11-17)",
+ "source_document": "CMS 2027 Medicare Parts A & B fact sheet",
+ "issuer_short": "CMS",
+ "source_url": "https://www.cms.gov/newsroom/fact-sheets/2027-medicare-parts-b-premiums-deductibles",
+ "effective_from": "2027-01-01",
+ "effective_to": "2027-12-31",
+ "frc_published": "2026-11-29",
+ "supersedes": "2026 values (standard Part B premium $202.90 a month; Part B deductible $283; Part A inpatient hospital deductible $1,736)",
+ "cells": [
+  {
+   "role": "part_b_premium",
+   "item": "standard monthly Medicare Part B premium",
+   "limit_usd": 209.4,
+   "was_usd": 202.9,
+   "match": "part b[^;.]{0,80}premium|premium[^;.]{0,80}part b"
+  },
+  {
+   "role": "part_b_deductible",
+   "item": "annual Medicare Part B deductible",
+   "limit_usd": 292,
+   "was_usd": 283,
+   "match": "part b[^;.]{0,80}deductible|deductible[^;.]{0,80}part b"
+  },
+  {
+   "role": "part_a_deductible",
+   "item": "Medicare Part A inpatient hospital deductible",
+   "limit_usd": 1776,
+   "was_usd": 1736,
+   "match": "part a[^;.]{0,80}deductible|deductible[^;.]{0,80}part a|inpatient hospital deductible"
+  }
+ ],
+ "safe_wording": "For 2027, the {item} is {value} (CMS fact sheet, 17 November 2026). Higher-income beneficiaries pay an income-related amount on top of the standard premium; what one person pays depends on their own circumstances.",
+ "contract": {
+  "required_qualifiers": [
+   "year 2027",
+   "which amount is meant (Part B premium, Part B deductible or Part A deductible)",
+   "'standard' for the premium, since income-related amounts differ"
+  ],
+  "does_not_establish": [
+   "income-related monthly adjustment amounts (not transcribed)",
+   "Part A premiums or coinsurance (not transcribed)",
+   "what any beneficiary pays",
+   "values for 2026 or 2028",
+   "medical, legal or financial advice"
+  ]
+ },
+ "notes": "Transcribed from the CMS fact sheet. The 2026 values are those the fact sheet prints beside the 2027 ones.",
+ "machine_readable_by": "FinanceRateCalc, from the public source named; not an official file of the issuer; CC BY 4.0; corrections: https://financeratecalc.com/corrections.html",
+ "verify": "https://financeratecalc.com/verify.html",
+ "sha256": "cebf4bfea065afff19f2402170dd896c45be234411e693a910d722001ebe15ba"
+}
