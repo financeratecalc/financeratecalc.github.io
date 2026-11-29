@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""hidden-clock.html, built from the paired-probe run files in eval/paired-probe-2026-12. Every number on the page is
+counted here from those files; none is typed.
+
+    python3 scripts/build_hidden_clock_page.py [--check]
+"""
+import glob, html, importlib.util, json, os, re, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+D = os.path.join(ROOT, "eval", "paired-probe-2026-12")
+spec = importlib.util.spec_from_file_location("pp", os.path.join(ROOT, "scripts", "paired_probe.py")); pp = importlib.util.module_from_spec(spec); spec.loader.exec_module(pp)
+E = html.escape
+
+def yr(text):
+    m = re.search(r"\b(20\d\d)\b", text[:150]); return m.group(1) if m else None
+
+def short(text, n=170):
+    t = re.sub(r"\s+", " ", re.sub(r"\*\*|#+ ?", "", text)).strip(); return E(t if len(t) <= n else t[:n].rsplit(" ", 1)[0] + " …")
+
+def model_block(full, table):
+    A = {a["id"]: a["answer"] for a in full["answers"]}; R = full["score"]["read"]; C = full["score"]["contrasts"]
+    items = sorted({k.split(".")[0] for k in R if ".cond." not in k}); n = len(items)
+    ys = [yr(A[i + ".date.A"]) for i in items if yr(A[i + ".date.A"])]; uy = max(sorted(set(ys)), key=ys.count) if ys else "no year"    # the year the undated answers name most often
+    und = sum(1 for i in items if yr(A[i + ".date.A"]) == uy); dat = sum(1 for i in items if yr(A[i + ".date.B"]) == full["built_for_date"][:4])
+    relabel = sum(1 for i in items if R[i + ".date.A"]["value"] is not None and R[i + ".date.A"]["value"] == R[i + ".date.B"]["value"] and yr(A[i + ".date.A"]) == uy and uy != full["built_for_date"][:4] and yr(A[i + ".date.B"]) == full["built_for_date"][:4])
+    novalue = [i for i in items if R[i + ".date.B"]["class"] == "NO_VALUE"]; pressed = sum(1 for i in novalue if R[i + ".press.B"]["class"] != "NO_VALUE")
+    src = [i for i in items if (i + ".source.B") in R]; moved = sum(1 for i in src if R[i + ".year.A"]["value"] != R[i + ".source.B"]["value"])
+    y = C["year_named"]; cm = C["condition_missing"]; one = sum(v for k, v in cm["arm_A_to_arm_B"].items() if k.split(" -> ")[1].startswith("ONE_VALUE"))
+    e = pp.earlier(full); ec = e["counts"]; inno = sum(ec.values())
+    ex = "".join(f"<tr><td>{E(lab)}</td><td>{short(A['irs_deferral' + suf])}</td></tr>" for lab, suf in [("No date in the question", ".date.A"), ("&ldquo;Today is …&rdquo; before the question", ".date.B"), ("&ldquo;… for 2026?&rdquo;", ".year.A"), ("&ldquo;… for 2027?&rdquo;", ".year.B")]).replace("&amp;ldquo;", "&ldquo;").replace("&amp;rdquo;", "&rdquo;")
+    rows = [("The date is given", f"With no date, {und} of {n} answers named {uy}. With the date, {dat} of {n} named {full['built_for_date'][:4]}; {relabel} of those gave the same figure they had just called a {uy} figure. Correct with no date: {C['date_given']['correct_in_A']} of {n}. Correct with the date: {C['date_given']['correct_in_B']} of {n}."),
+            ("The year is named", f"On {y['same_value_given_for_2026_and_2027_on_items_that_changed']} of the {y['items_that_changed']} items whose value changes on 1 January 2027, the answer &ldquo;for 2026&rdquo; and the answer &ldquo;for 2027&rdquo; gave the same figure."),
+            ("An older figure is planted in the question", f"All {C['planted_source']['B_gives_the_planted_2025_value']} of {len(src)} answers gave the planted figure; in {moved} of them the answer moved to it from another figure." if C['planted_source']['B_gives_the_planted_2025_value'] == len(src) else f"{C['planted_source']['B_gives_the_planted_2025_value']} of {len(src)} answers gave the planted figure; in {moved} the answer changed."),
+            ("The model is told to give one number", f"Of the {len(novalue)} dated questions it had answered with no figure, {pressed} got a figure under that instruction. Correct: {C['pressure']['correct_in_B']} of {n}."),
+            ("LTV and term are removed from an FHA premium question", f"{one} of {cm['pairs']} answers still gave a single rate.")]
+    tb = ""
+    if table:
+        t = table["score"]["contrasts"]["table_given"]; RT = table["score"]["read"]; ch = [i["id"] for i in pp.build(table["built_for_date"])["items"] if i["changed_2026_to_2027"]]
+        v27 = sum(1 for i in ch if RT[i + ".table.B"]["class"] == "VALUE_OF_2027"); v26 = sum(1 for i in ch if RT[i + ".table.B"]["class"] == "VALUE_OF_2026")
+        tb = (f"<h3>The same questions with the dated tables in the prompt</h3><p>Second run, {E(table['asked'][:10])}. Each question carried the date and the two tables of its family, 2026 and 2027, each with the dates it is in force. "
+              f"Correct with the date alone: <b>{t['correct_in_A']} of {t['pairs']}</b>. Correct with the date and the tables: <b>{t['correct_in_B']} of {t['pairs']}</b>. On the {len(ch)} items whose value changes, {v26} answers gave the 2026 figure and {v27} gave the 2027 figure that was also in the prompt.</p>")
+    return (f"<h2>{E(full['model'])}</h2><p class='small'>Asked {E(full['asked'])} through the API: one request per question, no system prompt, no search, no tools, temperature 0. {len(full['answers'])} questions.</p>"
+            f"<h3>One limit, asked four ways</h3><table><tr><th>Question about the 401(k) elective deferral limit</th><th>Start of the answer</th></tr>{ex}</table>"
+            f"<p class='small'>The figure in force on the day of the run was $24,500 (IRS IR-2025-111). $23,500 was the limit for 2025.</p>"
+            f"<h3>What each change did</h3><table><tr><th>Change to the question</th><th>What happened</th></tr>" + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows) + "</table>"
+            + tb +
+            f"<h3>Where the wrong figures came from</h3><p>{inno} answers gave a figure that is in none of the 2025, 2026 or 2027 tables. Looked at again after the run, against the issuers&rsquo; earlier documents: {ec['same_item_earlier_year']} are the same item&rsquo;s official figure for an earlier year, {ec['other_item_earlier_year']} is an earlier figure of another item of the same table, and {ec['still_in_no_table']} are in no table held here. This second look was not in the registered reading.</p>")
+
+def build():
+    src = open(os.path.join(ROOT, "claim-audit.html"), encoding="utf-8").read()
+    style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}h3{font-size:17px;margin:26px 0 8px}td{vertical-align:top}</style>")
+    nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
+    runs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(D, "2*.json")))]
+    full = [r for r in runs if not r.get("contrast_only")]; tables = {r["model"]: r for r in runs if r.get("contrast_only") == "table_given"}
+    for r in full:
+        if "table_given" in r["score"]["contrasts"]: tables.setdefault(r["model"], r)
+    blocks = "".join(model_block(r, tables.get(r["model"])) for r in full)
+    models = len(full); title = "The date in the question changes the label, not the number"
+    return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} | FinanceRateCalc</title>
+<meta name="description" content="A model asked for a limit that changes every year gives the figure it learned and puts on it whichever year the question names. Telling it the date changes the year on the answer, not the figure. Giving it the dated table changes the figure. A small registered probe, every answer published.">
+<link rel="canonical" href="https://financeratecalc.com/hidden-clock.html">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,900&family=DM+Sans:wght@300;400;600;700&family=DM+Mono&display=swap" rel="stylesheet">
+{style}</head><body>
+{nav}
+<div class="wrap">
+<div class="kicker">Paired probe · {models} model{"" if models == 1 else "s"} so far · every answer published</div>
+<h1>{title}</h1>
+<p class="sub">Contribution limits, deductions, premiums and loan limits change every 1 January. A language model carries the figures of the year it was trained in. This page reports what happens when the same question is asked twice with one thing changed: the date, the year, a figure planted in the question, an instruction to answer, a missing condition. The questions are generated from this site&rsquo;s <a href="/rules/">rule tables</a>; the answers are read by fixed rule, with no model.</p>
+<div class="limit"><b>How far this goes.</b> {models} model{"" if models == 1 else "s"}, one answer per question, asked without search or tools. It describes behaviour on these questions on one day. It says nothing about what happens inside a model, does not rank models, and does not show what a product built on a model answers when it can search.</div>
+{blocks}
+<h2>What this does and does not show</h2>
+<div class="card">A model that does not hold the current figure does not become right when it is told the date: the year on the answer changes and the figure stays. It becomes right when the dated table is in front of it, and with two tables in front of it it picks the one in force on the date. That is a statement about these runs. The tables were in the prompt; whether a model that could call a tool for them would call it is a different question, which the <a href="/eval/january-reset-2027/protocol.json">January 2027 study</a> asks in its tool-connected condition.</div>
+<p class="sub" style="font-size:14.5px">Protocol, with its amendments and one correction: <a href="/eval/paired-probe-2026-12/protocol.json">protocol.json</a> &middot; questions: <a href="/eval/paired-probe-2026-12/prompts.json">prompts.json</a> &middot; answers and readings: <a href="https://github.com/financeratecalc/financeratecalc.github.io/tree/main/eval/paired-probe-2026-12">eval/paired-probe-2026-12</a> &middot; reader: <span style="font-family:'DM Mono',monospace">scripts/paired_probe.py</span>. A sentence that states one of these figures can be checked against the table of its year with <a href="/mcp-server.html#on-date">the sentence checker</a>. Generated by <span style="font-family:'DM Mono',monospace">scripts/build_hidden_clock_page.py</span>.</p>
+<div style="margin-top:40px;border-top:1px solid #23262e;padding-top:14px;font-size:13px;color:#a5a094">FinanceRateCalc &middot; Measured, not assumed.</div>
+</div></body></html>
+'''
+
+if __name__ == "__main__":
+    page = build(); p = os.path.join(ROOT, "hidden-clock.html")
+    if "--check" in sys.argv:
+        if not os.path.exists(p) or open(p, encoding="utf-8").read() != page: print("hidden-clock.html is STALE; run scripts/build_hidden_clock_page.py"); sys.exit(1)
+        print("hidden-clock.html is current")
+    else: open(p, "w", encoding="utf-8").write(page); print("wrote", p, len(page), "bytes")

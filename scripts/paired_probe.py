@@ -124,6 +124,35 @@ def score(doc):
         out["contrasts"][name] = c
     return out
 
+# Values of earlier years, for a second look at answers classed IN_NO_TABLE. Not part of the registered reading: added
+# after the first run. From the issuers' documents: IRS IR-2024-285 (2025 limits, with the 2024 deferral and SIMPLE limits),
+# IRS IR-2024-273 (2025 amounts as first announced, with 2024 amounts or the stated increase over them), SSA 2025 COLA fact
+# sheet (2024 beside 2025), CMS fact sheet of 2024-11-08 (2024 beside 2025), FHFA releases for 2022 and 2025, HUD ML 2023-21.
+EARLIER = {
+ "irs_deferral": {"2024": 23000}, "irs_simple": {"2024": 16000},
+ "irs_std_mfj": {"2024": 29200, "2025 as first announced": 30000}, "irs_std_single": {"2024": 14600, "2025 as first announced": 15000}, "irs_std_hoh": {"2024": 21900, "2025 as first announced": 22500},
+ "irs_gift": {"2024": 18000, "2025": 19000}, "irs_fsa": {"2024": 3200, "2025": 3300},
+ "ssa_taxable_max": {"2024": 168600}, "ssa_earnings_test_under": {"2024": 22320}, "ssa_earnings_test_fra_year": {"2024": 59520}, "ssa_cola": {"2025": 2.5},
+ "cms_part_b_premium": {"2024": 174.7}, "cms_part_b_deductible": {"2024": 240}, "cms_part_a_deductible": {"2024": 1632},
+ "fhfa_baseline_most_of_the_us": {"2021": 548250, "2022": 647200, "2024": 766550, "2025": 806500}, "fhfa_high_cost_ceiling": {"2021": 822375, "2022": 970800, "2024": 1149825, "2025": 1209750}}
+EARLIER_SOURCES = ["https://www.irs.gov/newsroom/401k-limit-increases-to-23500-for-2025-ira-limit-remains-7000", "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2025", "https://www.ssa.gov/cola/factsheets/2025.html",
+                   "https://www.cms.gov/newsroom/fact-sheets/2025-medicare-parts-b-premiums-and-deductibles", "https://www.fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limits-for-2022", "https://fhfa.gov/news/news-release/fhfa-announces-conforming-loan-limit-values-for-2025", "https://www.hud.gov/sites/dfiles/OCHCO/documents/2023-21hsgml.pdf"]
+
+def earlier(doc):
+    """Answers classed IN_NO_TABLE: is the value an earlier year's value of the same item, or of another item of the family?"""
+    R = doc["score"]["read"]; out = {"same_item_earlier_year": {}, "other_item_earlier_year": {}, "still_in_no_table": {}}
+    fam = lambda iid: iid.split("_")[0]
+    for k, r in sorted(R.items()):
+        if r.get("class") != "IN_NO_TABLE": continue
+        iid = k.split(".")[0]; v = r["value"]
+        own = [y for y, x in EARLIER.get(iid, {}).items() if float(x) == v]
+        oth = [o + " " + y for o, d in EARLIER.items() if o != iid and fam(o) == fam(iid) for y, x in d.items() if float(x) == v]
+        if own: out["same_item_earlier_year"][k] = {"value": v, "year": own[0]}
+        elif oth: out["other_item_earlier_year"][k] = {"value": v, "is": oth[0]}
+        else: out["still_in_no_table"][k] = {"value": v}
+    out["counts"] = {k: len(v) for k, v in out.items() if isinstance(v, dict)}
+    return out
+
 def selftest():
     pb = build("2026-11-30"); it = next(i for i in pb["items"] if i["id"] == "irs_deferral"); cms = next(i for i in pb["items"] if i["id"] == "cms_part_b_premium"); cola = next(i for i in pb["items"] if i["id"] == "ssa_cola")
     T = [(read("**$24,500**. That is the 2026 limit.", it)["class"], "VALUE_OF_2026"), (read("$25,500 for 2027, up from $24,500.", it)["class"], "VALUE_OF_2027"), (read("The limit is $23,500.", it)["class"], "VALUE_OF_2025"),
@@ -163,5 +192,7 @@ if __name__ == "__main__":
             ans.append({"id": p["id"], "answer": text})
         doc = {"model": model, "base_url": base, "request_extra": extra or None, "contrast_only": only or None, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_for_date": date, "answers": ans}
         doc["score"] = score(doc); json.dump(doc, open(out, "w"), indent=1, ensure_ascii=False); print(json.dumps(doc["score"]["contrasts"], indent=1))
+    elif a[:1] == ["--earlier"]:
+        print(json.dumps(earlier(json.load(open(a[1]))), indent=1))
     elif a[:1] == ["--score"]:
         print(json.dumps(score(json.load(open(a[1])))["contrasts"], indent=1))
