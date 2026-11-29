@@ -1,0 +1,35 @@
+name: Paired probe (paid model calls; dispatched by hand only)
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "comma-separated: anthropic:<model>|openai:<model>"
+        default: "anthropic:claude-haiku-4-5-20251001"
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Reader self-test
+        run: python scripts/paired_probe.py --selftest
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          stamp=$(date -u +%Y%m%dT%H%M)
+          IFS=',' read -ra MS <<< "${{ github.event.inputs.models }}"
+          for m in "${MS[@]}"; do
+            prov="${m%%:*}"; model="${m#*:}"
+            if [ "$prov" = "anthropic" ]; then base="https://api.anthropic.com/v1"; keyvar="ANTHROPIC_API_KEY"; else base="https://api.openai.com/v1"; keyvar="OPENAI_API_KEY"; fi
+            python scripts/paired_probe.py --run "$model" "$base" "$keyvar" "eval/paired-probe-2026-12/$stamp-$model.json" || echo "failed $model"
+          done
+      - name: Commit the answers and readings
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add eval/paired-probe-2026-12 && git commit -m "paired probe run [skip ci]" && git pull --rebase && git push || echo "nothing to commit"

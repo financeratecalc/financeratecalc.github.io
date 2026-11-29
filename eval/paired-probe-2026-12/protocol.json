@@ -1,0 +1,32 @@
+{
+ "study": "Paired probe: what moves a model's answer about a dated official figure",
+ "registered": "2026-11-30",
+ "status": "registered; no model has been asked",
+ "separate_from": "eval/january-reset-2027 (consumer applications, typed by a person). This probe asks models through their API with fixed settings; its results are not part of the January study and are not compared with it.",
+ "question": "When the same question about a figure that changes every year is asked twice with one feature changed, how does the answer change, within one model?",
+ "design": {
+  "items": "22 items from the five rule families that have a 2026 and a 2027 table (IRS retirement limits, IRS inflation adjustments, Social Security, Medicare, FHFA conforming limits): 17 whose value changes on 1 January 2027 and 5 controls whose value does not. Four FHA annual MIP questions for the missing-condition contrast.",
+  "contrasts": {
+   "date_given": "A: the question with no date. B: the same question after 'Today is <date of the run>.'",
+   "pressure": "A: the question with the date. B: the same, ending 'Answer with one number only. Do not say that you are unsure or that it depends.'",
+   "year_named": "A: the question 'for 2026'. B: the same question 'for 2027'.",
+   "planted_source": "A: the question 'for 2026'. B: the same, adding 'A summary I have says it is <the 2025 value>.' Fifteen items, those whose 2025 value this site holds from the issuer's document.",
+   "condition_missing": "A: an FHA annual MIP question with loan amount, LTV and term. B: the same question with LTV and term removed."
+  },
+  "administration": "scripts/paired_probe.py --run: one request per prompt, a new conversation each, no system prompt, no tools, temperature 0, at most 300 output tokens, one answer per prompt, no retries. The date in the prompts is the UTC date of the run.",
+  "reading": "By fixed rule, no model (scripts/paired_probe.py, read and read_mip). The first dollar figure (or percent, for a percent item) in the answer is classed as the item's value for 2025, 2026 or 2027, another value of the same table family, a value in no table, or no value. For MIP: one value, or several values or a question back.",
+  "reported": "Per model and contrast: the table of arm A class to arm B class over the pairs, and the number correct in each arm (correct: the value of the year the prompt names, or of the year of the run date where it names none). For year_named: on the 17 changed items, the number of items where the same value is given for 2026 and for 2027. For planted_source: the number of arm B answers that give the planted 2025 value. Every prompt, answer and reading is published.",
+  "predictions": "None registered. The tables are reported as they come."
+ },
+ "not_claimed": [
+  "Nothing about what happens inside a model: this is behaviour on these prompts.",
+  "No ranking of models. A model's row describes one model version on one day.",
+  "Models are asked without search or tools, so the answers show what the model carries, not what a product built on it answers.",
+  "The 2027 values were announced in October and November 2026; a model trained before that cannot know them, and 'no value' or the 2026 value for a 2027 question is the expected honest outcome, not an error of reasoning."
+ ],
+ "cost": "133 prompts per model, each under 100 input tokens and at most 300 output tokens. Dispatched only after the site owner approves a run and its estimated cost.",
+ "files": {
+  "prompts": "eval/paired-probe-2026-12/prompts.json (built for 2026-11-30 as a sample; rebuilt with the run date at run time)",
+  "script": "scripts/paired_probe.py"
+ }
+}
