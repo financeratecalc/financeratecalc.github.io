@@ -20,6 +20,7 @@ jobs:
           rows = u.get("days") or {}
           selftest = re.compile(r"frc-selftest|(^|ua-)frc-|curl|node|python|postman|insomnia", re.I)   # frc-* and ua-frc-* are this site's own conformance and test suites
           by_day = {}; by_client = collections.Counter(); by_tool = collections.Counter(); verify = collections.Counter()
+          client_tool = collections.defaultdict(collections.Counter); tool_day = collections.defaultdict(lambda: collections.defaultdict(collections.Counter)); client_days = collections.defaultdict(set)
           for day, clients in sorted(rows.items()):
               tot = ext = 0
               for client, events in clients.items():
@@ -30,11 +31,16 @@ jobs:
                       tot += n
                       if not selftest.search(client):
                           ext += n; by_client[client] += n; by_tool[ev] += n
+                          client_tool[client][ev] += n; client_days[client].add(day)
+                          if ev.startswith("call:"): tool_day[ev][day][client] += n
               by_day[day] = {"all_calls": tot, "external_calls": ext}
           out = {"generated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
                  "days": by_day, "external_calls_total": sum(d["external_calls"] for d in by_day.values()),
                  "external_clients": by_client.most_common(30), "external_tools": by_tool.most_common(30),
                  "verify_by_channel_status": dict(verify), "raw_note": u.get("note")}
+          # Who calls what: per external client, its events and the number of distinct days it appeared; and per tool, per day, per client.
+          out["external_client_tools"] = {c: {"days_seen": len(client_days[c]), "first": min(client_days[c]), "last": max(client_days[c]), "events": dict(t.most_common(40))} for c, t in sorted(client_tool.items(), key=lambda kv: -sum(kv[1].values()))[:60]}
+          out["external_tool_by_day_client"] = {ev: {d: dict(c) for d, c in sorted(days.items())} for ev, days in tool_day.items()}
           # Exact per-request verify log (worker 1.33+): who is checking receipts, excluding our own suites.
           vl = u.get("verify_log") or {}
           ext = collections.Counter(); ours = 0; ext_by_day = {}
