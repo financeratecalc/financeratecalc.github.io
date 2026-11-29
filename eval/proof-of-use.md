@@ -27,6 +27,8 @@ Misquotes graded against the figure's use contract: 4 (`eval/misquotes-graded.js
 
 Worker usage snapshot 2026-11-09T13:56:04Z: 4,452 external calls over the logged window; 30 distinct client labels; receipt verifications 1,837 (1,566 returned `current`). Named non-FRC clients include: brickbluebot (502), rokmcp-probe (113), verifymcp-probe (71), brick.blue (69), ua-mcpcheckup-probe (32), sasame-audit (22), agent-index-prober (21), claude-code (12), faceabotprobe (11), ua-agent-collector (6), vouch-census (4), ua-agentforum (4). Source: `eval/usage-snapshot.json`, rebuilt daily.
 
+Correction, 2026-11-29: the 4,452 figure above included calls from this project's own evaluation harness. The Python MCP SDK's default client name is `mcp`, and on the five days with logged Inspect runs against the server (15, 20, 21, 22 and 29 September) that label was our harness: 793 calls, including 261 of the 313 `check_claim_contract` calls then counted as external. The snapshot now reports them under `own_evaluation_excluded`. External `check_claim_contract` calls over the logged window: 52, of which 22 are one directory auditor calling once a day and 18 carry the label `claude-code`, which this project's own working sessions also use. No call in the record can be attributed to an outside user checking a sentence of their own.
+
 Every figure carries a Receipt 1.0 receipt (`⟦FRC:id:value:hash8⟧`); verifying it at /verify is the usage signal. Spec: `spec/receipt-1.0.md`; conformance: 21 + 12 tests.
 
 ## 4. What is being used
