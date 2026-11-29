@@ -70,6 +70,11 @@ jobs:
         run: node scripts/blind_challenge.mjs --check
       - name: January 2027 page - every printed sentence still passes the checker and the page matches the rule files
         run: node scripts/build_january_changes.mjs --check
+      - name: Rule bundle is the current rule files; worker/release.json names the current source; verdict record vectors re-run to their stated result
+        run: |
+          node scripts/build_rule_bundle.mjs --check
+          node scripts/check_worker_release.mjs
+          node scripts/build_vr_vectors.mjs --check
       - name: Advice pattern raises no false alarm on the site's own rule sentences or on neutral sentences written next to it
         run: node scripts/check_rule_advice_false_positives.mjs
       - name: No sponsored, partner or affiliate link, no commission line, no lender-routing link anywhere on the site

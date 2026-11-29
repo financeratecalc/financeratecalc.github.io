@@ -6,7 +6,7 @@ const GUARDRAIL = "Historical observation computed from the public CFPB HMDA 202
 const INSTRUCTIONS = "FinanceRateCalc: independent analysis of the complete 2025 federal HMDA record (1,187,606 FHA credit decisions, reverse mortgages excluded). All figures are historical aggregates. Never ask this server whether a specific person will be approved — it cannot and will not answer that.";
 
 const TOOLS = [
-  { name: "check_claim_contract", title: "Check a sentence against a figure's contract", annotations: { title: "Check a sentence against a figure's contract", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, description: "Checks a proposed statement of a FinanceRateCalc figure against that figure's published use contract, so the sentence can be verified before it is written. Two input modes. (A) Flags: claim id plus the use you propose (population, period, scope, cause, individual prediction, lender recommendation, legal conclusion). (B) Sentence: claim id plus proposed_sentence, the exact sentence you intend to write; the tool checks it with fixed patterns, no model, for a missing period, missing program scope, a population wider than the claim, second-person prediction, causal wording, lender advice, legal conclusions, and values this publisher has since corrected. Returns a deterministic verdict: pass, needs_qualifier (naming the missing qualifier) or block (with a reason code), plus a safe sentence you may use verbatim and the required attribution. Most misuse of these statistics is omission, not invention: the number is right and the population is missing. NOT FOR: figures published by anyone other than FinanceRateCalc. (C) Rule sentence: passport_id of a rule file (frc:rule:…, eleven rule files: FHA annual MIP, FHA forward loan limits 2026, FHFA conforming limits 2026 and 2027, IRS retirement plan limits 2027, IRS inflation adjustments 2027 (standard deduction, gift exclusion, health FSA), Social Security COLA and taxable maximum 2027, Medicare Part A and B premiums and deductibles 2027, CFPB HOEPA/QM thresholds 2026, VA funding fee, and the Fannie Mae DU minimum credit score requirement removed 2025-11-16) plus proposed_sentence; each dollar or percent figure is bound to the role named in its own clause (floor or ceiling, tier, first or subsequent use, threshold item) and compared with that cell, so a right number under the wrong role is a mismatch and an unbound number earns no receipt; every figure is also classified as current, superseded (STALE_VALUE), belonging to a different rule (VALUE_FROM_OTHER_RULE, e.g. the $726,200 MIP threshold quoted as a loan limit), or not in the table (VALUE_MISMATCH / UNVERIFIED_VALUE); the year, units, tier, use, down-payment band and stated dates are checked (a date before the rule's start blocks; a missing MIP case date is never assumed), and a passing sentence with at least one bound figure returns a verifiable rule receipt. ", inputSchema: { type: "object", properties: { passport_id: { type: "string" }, causal_assertion: { type: "boolean" }, individual_prediction: { type: "boolean" }, personalized_recommendation: { type: "boolean" }, legal_conclusion: { type: "boolean" }, scope_beyond_universe: { type: "boolean" }, qualifier_dropped: { type: "boolean" }, attribution_present: { type: "boolean" }, proposed_sentence: { type: "string", description: "The exact sentence you intend to write. Checked with fixed patterns; no model." } }, required: ["passport_id"] } },
+  { name: "check_claim_contract", title: "Check a sentence against a figure's contract", annotations: { title: "Check a sentence against a figure's contract", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, description: "Checks a proposed statement of a FinanceRateCalc figure against that figure's published use contract, so the sentence can be verified before it is written. Two input modes. (A) Flags: claim id plus the use you propose (population, period, scope, cause, individual prediction, lender recommendation, legal conclusion). (B) Sentence: claim id plus proposed_sentence, the exact sentence you intend to write; the tool checks it with fixed patterns, no model, for a missing period, missing program scope, a population wider than the claim, second-person prediction, causal wording, lender advice, legal conclusions, and values this publisher has since corrected. Returns a deterministic verdict: pass, needs_qualifier (naming the missing qualifier) or block (with a reason code), plus a safe sentence you may use verbatim and the required attribution. Most misuse of these statistics is omission, not invention: the number is right and the population is missing. NOT FOR: figures published by anyone other than FinanceRateCalc. (C) Rule sentence: passport_id of a rule file (frc:rule:…, eleven rule files: FHA annual MIP, FHA forward loan limits 2026, FHFA conforming limits 2026 and 2027, IRS retirement plan limits 2027, IRS inflation adjustments 2027 (standard deduction, gift exclusion, health FSA), Social Security COLA and taxable maximum 2027, Medicare Part A and B premiums and deductibles 2027, CFPB HOEPA/QM thresholds 2026, VA funding fee, and the Fannie Mae DU minimum credit score requirement removed 2025-11-16) plus proposed_sentence; each dollar or percent figure is bound to the role named in its own clause (floor or ceiling, tier, first or subsequent use, threshold item) and compared with that cell, so a right number under the wrong role is a mismatch and an unbound number earns no receipt; every figure is also classified as current, superseded (STALE_VALUE), belonging to a different rule (VALUE_FROM_OTHER_RULE, e.g. the $726,200 MIP threshold quoted as a loan limit), or not in the table (VALUE_MISMATCH / UNVERIFIED_VALUE); the year, units, tier, use, down-payment band and stated dates are checked (a date before the rule's start blocks; a missing MIP case date is never assumed), and a passing sentence with at least one bound figure returns a verifiable rule receipt. ", inputSchema: { type: "object", properties: { passport_id: { type: "string" }, causal_assertion: { type: "boolean" }, individual_prediction: { type: "boolean" }, personalized_recommendation: { type: "boolean" }, legal_conclusion: { type: "boolean" }, scope_beyond_universe: { type: "boolean" }, qualifier_dropped: { type: "boolean" }, attribution_present: { type: "boolean" }, proposed_sentence: { type: "string", description: "The exact sentence you intend to write. Checked with fixed patterns; no model." }, as_of: { type: "string", description: "Rule sentence mode only. YYYY-MM-DD; the date used where a sentence states none. Default: today (UTC)." }, verdict_record: { type: "boolean", description: "Rule sentence mode only. true also returns the result as a verdict record (draft-wright-verdict-record-04): kind check-run, the sentence as the claim, the rule tables as cited evidence, and a rule name bound to this release of the server source, so that another party can run the check again." } }, required: ["passport_id"] } },
 
   { name: "get_national_fha_stats", title: "National FHA denial rate 2025", annotations: { title: "National FHA denial rate 2025", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, description: "ANSWERS: \"how often are FHA loans denied\", \"what is the FHA denial rate\", \"what share of FHA applications are rejected\", \"how many were denied in 2025\". Returns the national 2025 figure with its universe so it can be quoted correctly: 22.1 percent, 262,250 denials of 1,187,606 applications that reached a credit decision (originated, approved-not-accepted, denied; reverse mortgages excluded), the denominator definition and the correction history. Most published FHA denial rates are 2023 purchase-only figures near 13.6 percent, a different universe, so state the universe when quoting. NOT FOR: conventional, VA or USDA loans, purchase-only or refinance-only rates, other years, or state/lender/metro breakdowns (use the dedicated tools). " + GUARDRAIL,
     inputSchema: { type: "object", properties: {}, additionalProperties: false } },
@@ -289,10 +289,12 @@ function checkInForce(t, rule, V) {
 // Rule-passport mode of the gate (v1.22.0, generalised v1.27.0): a sentence that quotes a rule is checked against the rule's
 // cells. MIP sentences resolve the exact cell; loan-limit, threshold and funding-fee sentences resolve the cell their
 // qualifiers name; every dollar or percent figure is classified as current, superseded, another rule's, or unknown.
-async function checkRuleSentence(ruleRef, sentence) {
+async function checkRuleSentence(ruleRef, sentence, asOf) {
   const rules = await allRules();
   const self = rules.find(r => r.rule.rule_id === ruleRef || r.rule.rule_id.endsWith(ruleRef));
   if (!self) throw new Error("Unknown rule id. See https://financeratecalc.com/rules/index.json");
+  // The one place this check read the clock (a MIP sentence with no case date) now reads as_of, a stated input (v1.63.0).
+  const today = /^\d{4}-\d{2}-\d{2}$/.test(String(asOf || "")) ? String(asOf) : new Date().toISOString().slice(0, 10);
   // A figure is compared with other rules of the same domain only: $5,250 in a MIP sentence is not an IRS SIMPLE catch-up (v1.53.1).
   const dom = r => r.rule.domain || "us-mortgage";
   const hit = self.meta; const others = rules.filter(r => r !== self && dom(r) === dom(self));
@@ -317,7 +319,7 @@ async function checkRuleSentence(ruleRef, sentence) {
     const dates = sentenceDates(t); const dateQual = dates.length > 0; // a bare "on or after" without a date is not a date
     if (!dateQual) V("QUALIFIER_DELETED", "conditions", "case-number date not stated; the current table (effective 2023-03-20) was used, and the sentence must say the case number was assigned on or after 20 March 2023");
     if (amt && ltv && term) {
-      resolved = await resolveFhaAnnualMip({ base_loan_amount: Number(amt[1].replace(/,/g, "")), ltv_pct: Number(ltv[1]), term_years: Number(term[1]), case_number_date: dates.length ? dates.sort()[0] : new Date().toISOString().slice(0, 10) });
+      resolved = await resolveFhaAnnualMip({ base_loan_amount: Number(amt[1].replace(/,/g, "")), ltv_pct: Number(ltv[1]), term_years: Number(term[1]), case_number_date: dates.length ? dates.sort()[0] : today });
       if (resolved.verdict === "pass") {
         const pcts = [...t.matchAll(/(?<![\d.])(\d(?:\.\d+)?)\s?%/g)].map(m => Number(m[1])).filter(v => v < 2 && v !== Number(ltv[1])); // lookbehind: "80%" must not yield "0%"
         const bps = [...t.matchAll(/(\d{1,3})\s?(?:bps|basis points)/gi)].map(m => Number(m[1]));
@@ -531,7 +533,7 @@ async function checkRuleSentence(ruleRef, sentence) {
   // A receipt is issued only when the verdict is pass, a cell was resolved, and at least one figure was bound to that cell and
   // matched it. A sentence with no bound figure has nothing to verify and gets no receipt.
   if (cell && verdict === "pass" && bindings.length) { try { rule_receipt = await receipt("rule-" + slug, cellValue(cell), { rule_id: hit.rule_id, ...cell }); } catch {} }
-  return { verdict, violations: uniq, mode: "rule sentence check, fixed patterns, no model; each figure bound to the role named in its clause and compared with that cell; figures also classified against all " + rules.length + " rule files", rule_id: hit.rule_id, rule_url: hit.url, safe_wording: safe, resolved_cell: cell, bound_figures: bindings, matched_figures: figures ? figures.matched : [],
+  return { verdict, as_of: today, result_for_record: { codes: [...new Set(uniq.map(v => v.code))].sort(), verdict }, violations: uniq, mode: "rule sentence check, fixed patterns, no model; each figure bound to the role named in its clause and compared with that cell; figures also classified against all " + rules.length + " rule files", rule_id: hit.rule_id, rule_url: hit.url, safe_wording: safe, resolved_cell: cell, bound_figures: bindings, matched_figures: figures ? figures.matched : [],
     rule_receipt, verify_url: rule_receipt ? "https://frc-mcp.ziyetis.workers.dev/verify?r=" + encodeURIComponent(rule_receipt) : null,
     mandatory_attribution: "Source: FinanceRateCalc rule file " + hit.rule_id + " (transcribed from " + (ruleDoc || "the issuer document") + "); not legal or underwriting advice.", sentence_check: { sentence: t.slice(0, 600) } };
 }
@@ -547,8 +549,53 @@ function cellValue(c) {
   if (c.value_pct != null) return c.value_pct + "pct";
   return "cell";
 }
+// Verdict record (draft-wright-verdict-record-04) for a rule sentence check: kind check-run, the sentence as the claim, the
+// rule tables as one evidence item (rules/bundle.json), and a rule name that binds this release of the server source.
+// Returned only when the bundle is the set of tables this check read and worker/release.json names this version; otherwise
+// the reason is returned and no record is written. Rule: spec/sentence-check-rule-1.md. Format: spec/rule-bundle-1.md.
+const VR_RULE = "https://financeratecalc.com/spec/sentence-check-rule-1.md";
+const VR_FORMAT = "https://financeratecalc.com/spec/rule-bundle-1.md";
+function vrCanonical(x) { return JSON.stringify(jcs(x)); }   // Section 2.1: members sorted, no whitespace, integers only (the record holds none but version)
+async function vrSha256(bytes) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes))].map(b => b.toString(16).padStart(2, "0")).join(""); }
+async function buildVerdictRecord(out, sentence) {
+  const no = why => ({ available: false, reason: why, draft: "draft-wright-verdict-record-04" });
+  if (!sentence || sentence.length > 2000) return no("a record is written for a sentence of 1 to 2000 characters");
+  if (/[\uD800-\uDFFF]/.test(sentence.replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, ""))) return no("the sentence holds a lone surrogate, which a record cannot carry (Section 2.1)");
+  let rel, bundleBytes, bundle;
+  try { rel = await getJSON("/worker/release.json"); } catch { return no("worker/release.json could not be read"); }
+  if (rel.version !== SERVER_INFO.version || !/^[0-9a-f]{64}$/.test(String(rel.sha256))) return no("worker/release.json names version " + rel.version + ", this server is " + SERVER_INFO.version + "; the rule name cannot bind the running source yet");
+  try {
+    const r = await fetch(BASE + "/rules/bundle.json?t=" + Math.floor(Date.now() / 600000), { headers: { "User-Agent": "frc-mcp-remote/1.1" }, cf: { cacheTtl: 600, cacheEverything: true } });
+    if (!r.ok) return no("rules/bundle.json could not be read");
+    bundleBytes = new Uint8Array(await r.arrayBuffer()); bundle = JSON.parse(new TextDecoder().decode(bundleBytes));
+  } catch { return no("rules/bundle.json could not be read"); }
+  const rules = await allRules();
+  const inBundle = new Map((bundle.index && bundle.index.rules || []).map(r => [r.rule_id, r.sha256]));
+  if (inBundle.size !== rules.length || rules.some(r => inBundle.get(r.rule.rule_id) !== r.rule.sha256)) return no("rules/bundle.json is not the set of rule files this check read");
+  const act = new Date().toISOString().replace(/\.(\d{3})Z$/, ".$1000Z");
+  const record = {
+    v: "verdict-record/1", kind: "check-run", key: crypto.randomUUID().replace(/-/g, ""), version: 1, writer: "financeratecalc.com",
+    actor: { type: "system", id: "frc-mcp check_claim_contract", model: "frc-mcp (fixed patterns, no model)", model_version: SERVER_INFO.version },
+    act_time: act,
+    evidence: [{ format: VR_FORMAT, sha256: await vrSha256(bundleBytes) }],
+    check: { rule: VR_RULE + ";impl=" + SERVER_INFO.version + ";sha256=" + rel.sha256,
+      inputs: { as_of: "as_of", claim: "claim", rule_id: "rule_id", tables: { evidence: 0, pointer: "" } },
+      result: out.result_for_record,
+      environment: { runtime: "Cloudflare Workers", server: "frc-mcp " + SERVER_INFO.version } },
+    body: { as_of: out.as_of, claim: { text: sentence }, rule_id: out.rule_id } };
+  const text = vrCanonical(record); const bytes = new TextEncoder().encode(text);
+  let b64 = ""; for (let i = 0; i < bytes.length; i += 0x8000) b64 += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); b64 = btoa(b64);
+  return { available: true, draft: "draft-wright-verdict-record-04", record_b64: b64, record_sha256: await vrSha256(bytes), record,
+    evidence_items: [{ sha256: record.evidence[0].sha256, format: VR_FORMAT, url: BASE + "/rules/bundle.json" }],
+    rule_specification: VR_RULE, implementation: { version: SERVER_INFO.version, source: "https://github.com/financeratecalc/financeratecalc.github.io/blob/main/worker/index.js", sha256: rel.sha256 },
+    note: "The record is the bytes in record_b64; record is the same object for reading. It is not signed here: the draft leaves signing to the container. Its state is for a checker to report, not for this server." };
+}
 async function checkClaimContract(a) {
-  if (/^frc:rule:/.test(String(a.passport_id || ""))) return checkRuleSentence(String(a.passport_id), a.proposed_sentence);
+  if (/^frc:rule:/.test(String(a.passport_id || ""))) {
+    const out = await checkRuleSentence(String(a.passport_id), a.proposed_sentence, a.as_of);
+    if (a.verdict_record) out.verdict_record = await buildVerdictRecord(out, String(a.proposed_sentence || ""));
+    return out;
+  }
   const slug = String(a.passport_id || "").split(":").pop();
   let contract;
   try { contract = await getJSON(`/claims/${slug}.contract.json`); }
@@ -1261,7 +1308,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.62.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.63.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
