@@ -1,7 +1,7 @@
 # FinanceRateCalc sentence checks as verdict records
 
 A second implementation of the writer side of draft-wright-verdict-record-04 (Darren Wright, Sencor): the
-FinanceRateCalc sentence checker returns its result as a verdict record, and this directory holds 22 such records in the
+FinanceRateCalc sentence checker returns its result as a verdict record, and this directory holds 23 such records in the
 vector file format of https://github.com/diggertydog/verdict-record-test-vectors, with what a checker must hold to run
 the check again.
 
@@ -28,6 +28,8 @@ The record is not signed here. The draft leaves signing and the time bound to th
   Three of these results are known to be wrong answers of the checker at the time of his test (X13, X14, X19; since
   fixed in the checker, and the records here are issued by release 1.63.0, so they state the corrected results).
   A record shows that the rule gave its result on the cited tables. It does not show that the rule is right.
+- `frc-live-01`: a record issued by the live server on 29 November 2026, as returned. Released by the reference checker
+  on its first run.
 - `frc-n01`: the result changed after the fact. Expected: refused, FAIL at step 3.
 - `frc-n02`: the rule name binds another source digest. Expected: held, NOT RUN at step 3.
 - `frc-n03`: a policy that reads inputs from evidence only. Expected: held, NOT RUN at step 3.
