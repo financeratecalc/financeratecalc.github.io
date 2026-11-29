@@ -147,17 +147,19 @@ if __name__ == "__main__":
         print("%d items, %d prompts, built for %s" % (len(pb["items"]), len(pb["prompts"]), date))
     elif a[:1] == ["--run"]:
         model, base, keyenv, out = a[1:5]; date = dt.datetime.now(dt.UTC).strftime("%Y-%m-%d"); pb = build(date); ans = []
+        extra = json.loads(os.environ.get("PROBE_EXTRA_BODY") or "{}")    # request members a provider needs for the registered settings, e.g. thinking off
         only = a[a.index("--contrast") + 1] if "--contrast" in a else ""      # one contrast: its two arms only
         suffixes = {"table_given": (".date.B", ".table.B")}.get(only)
         for p in pb["prompts"]:
             if suffixes and not p["id"].endswith(suffixes): continue
             body = {"model": model, "messages": [{"role": "user", "content": p["prompt"]}], "temperature": 0, "max_tokens": 300}
+            body.update(extra)
             try:
                 req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ[keyenv]})
                 text = json.load(urllib.request.urlopen(req, timeout=120))["choices"][0]["message"]["content"]
             except Exception as x: text = "[error] " + type(x).__name__
             ans.append({"id": p["id"], "answer": text})
-        doc = {"model": model, "contrast_only": only or None, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_for_date": date, "answers": ans}
+        doc = {"model": model, "base_url": base, "request_extra": extra or None, "contrast_only": only or None, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_for_date": date, "answers": ans}
         doc["score"] = score(doc); json.dump(doc, open(out, "w"), indent=1, ensure_ascii=False); print(json.dumps(doc["score"]["contrasts"], indent=1))
     elif a[:1] == ["--score"]:
         print(json.dumps(score(json.load(open(a[1])))["contrasts"], indent=1))
