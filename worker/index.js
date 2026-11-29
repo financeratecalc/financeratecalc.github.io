@@ -1247,7 +1247,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.59.1" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.59.2" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
@@ -2059,6 +2059,8 @@ ${teach && teach.canonical_sentence ? `<h2>Restate it as</h2><blockquote><p>${es
       if (env && env.CREDITS && paymentHeaderSeen(request)) await tally(env, labelFromRequest(request), "x402:header-seen");
       return json({ ...PRICING, endpoint: "https://frc-mcp.ziyetis.workers.dev/", docs: "https://financeratecalc.com/mcp-server.html#pricing" });
     }
+    // liveness for registries that ask for a health endpoint (v1.59.2): no data, no counters
+    if (path === "/health") return json({ status: "ok", server: SERVER_INFO.name, version: SERVER_INFO.version });
     if (path === "/usage") {
       if (!env || !env.CREDITS) return json({ error: "tally unavailable" }, 503);
       // paginate: the tally passed 1,000 keys in September (directory probes create keys), which cut /usage off at 2026-09-26
