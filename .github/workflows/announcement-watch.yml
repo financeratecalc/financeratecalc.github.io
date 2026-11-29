@@ -1,0 +1,38 @@
+name: Announcement watch (expected official figures, the day they appear)
+# Three times a day in US business hours. Reads the pages and feeds where HUD's 2027 FHA loan limits and the CFPB's 2027
+# HOEPA/QM thresholds would first appear. On the first line that names one of them: an issue is opened (the owner gets
+# GitHub's notification) and rules/announcements.json gains an event, which Figure Radar turns into a phone notification.
+# No value is transcribed here. No model is called.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 13 * * *"
+    - cron: "23 17 * * *"
+    - cron: "23 21 * * *"
+permissions:
+  contents: write
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the sources
+        run: python3 scripts/watch_announcements.py
+      - name: Open an issue on a first sighting
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "MSG=announcement watch [skip ci]" >> "$GITHUB_ENV"
+          if [ -f announcement-new.md ]; then
+            echo "MSG=announcement watch: an expected figure was seen" >> "$GITHUB_ENV"
+            gh issue create --title "Seen: an expected official figure ($(date -u +%Y-%m-%d))" --body-file announcement-new.md || true
+            rm -f announcement-new.md
+          fi
+      - name: Commit the watch state
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add rules/announcement-watch.json rules/announcements.json
+          git diff --cached --quiet || git commit -m "$MSG"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done

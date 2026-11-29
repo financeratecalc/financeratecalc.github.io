@@ -1261,7 +1261,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.61.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.62.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
@@ -1491,7 +1491,7 @@ const rpcErr = (id, code, message) => ({ jsonrpc: "2.0", id, error: { code, mess
 // had already printed. No e-mail and no account: what is stored is the browser's push address and the reports chosen.
 // The push carries no content; the page's service worker asks /radar/latest what happened. Keys live under "radar:".
 // The signing key is generated here on first use and never leaves the store.
-const RADAR_SOURCES = { "hud-fhaprod": "HUD FHA production report", "hud-lpt": "HUD FHA loan performance report", "ginnie-iss": "Ginnie Mae issuance summary", "sba-7a504": "SBA 7(a) and 504 activity report" };
+const RADAR_SOURCES = { "hud-fhaprod": "HUD FHA production report", "hud-lpt": "HUD FHA loan performance report", "ginnie-iss": "Ginnie Mae issuance summary", "sba-7a504": "SBA 7(a) and 504 activity report", "rule-announcements": "Expected official figures, the day they appear" };
 const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/;
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 async function radarKeys(env) {
@@ -1521,7 +1521,7 @@ async function radarSubs(env) {
   } while (cursor);
   return out;
 }
-function radarEventsFrom(index, revisions) {
+function radarEventsFrom(index, revisions, announcements) {
   // every event has a stable id, so the same edition or revision is never announced twice
   const ev = [];
   for (const [src, periods] of Object.entries(index.editions || {})) for (const per of periods)
@@ -1531,12 +1531,14 @@ function radarEventsFrom(index, revisions) {
     ev.push({ id: `revision:${src}:${it.figure}:${it.period}`, source: src, kind: "revision", period: it.period,
       title: `${RADAR_SOURCES[src] || it.source}: a printed figure changed`, body: `${it.description}, ${it.period}: first printed ${it.first_printed} (${it.first_printed_in}), now ${it.restated_as} (${it.restated_in}). Not marked as revised.`, url: BASE + "/revision-ledger.html" });
   }
+  // v1.62: an expected figure (FHA loan limits, HOEPA/QM thresholds) seen on its issuer's page; written by scripts/watch_announcements.py
+  for (const a of ((announcements && announcements.events) || [])) ev.push({ id: a.id, source: "rule-announcements", kind: "announcement", period: String(a.seen || "").slice(0, 10), title: a.title, body: a.body, url: a.url || BASE + "/rule-calendar.html" });
   return ev;
 }
 async function radarTick(env) {
   if (!env || !env.CREDITS) return { ok: false };
-  const [index, revisions] = await Promise.all([getJSON("/data/official/index.json"), getJSON("/data/revisions.json")]);
-  const all = radarEventsFrom(index, revisions);
+  const [index, revisions, announcements] = await Promise.all([getJSON("/data/official/index.json"), getJSON("/data/revisions.json"), getJSON("/rules/announcements.json").catch(() => null)]);
+  const all = radarEventsFrom(index, revisions, announcements);
   const state = await env.CREDITS.get("radar:state", "json");
   const seen = new Set(state ? state.seen : []);
   const fresh = state ? all.filter(e => !seen.has(e.id)) : [];   // first run: record what exists, announce nothing
