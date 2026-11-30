@@ -67,6 +67,15 @@ weeks where this risk is highest. A registered study of that window runs on 15 D
 and 1 February 2027:
 [`eval/january-reset-2027/protocol.json`](https://github.com/financeratecalc/financeratecalc.github.io/blob/main/eval/january-reset-2027/protocol.json).
 
+## Related work
+
+This is not the first test of its kind. WealthSchema (wealthschema.com/ai-eval-sets) sells evaluation sets on the
+same kind of figure, scored by a fixed script, with a measure it calls the stale figure rate; we learned of it on
+1 December 2026, after the runs above. Dated Data (arXiv 2403.12958) and LLMLagBench (arXiv 2511.12116) date a
+model's knowledge. What this test adds is the paired question (date given or not, this year or next), the year a
+model attaches to an unchanged figure, tables that carry the hash of the agency's document, and a measurer who
+sells nothing to the systems measured.
+
 ## Limits
 
 - United States federal figures only, in English.
