@@ -33,22 +33,26 @@ manager.registerExtractor("get_national_fha_stats", createDataPointExtractor({
 
 ## Status
 
-`scripts/check_pcn_shape.mjs` checks the shape of our output. **We have not run the PCN packages against it**; the
-statements about PCN's behaviour here and below come from reading `packages/core/src` at commit 80ffbb3 (2026-05-25),
-not from executing it.
+`scripts/check_pcn_shape.mjs` checks the shape of our output in CI. `run_pcn.cjs` runs the published package
+(`@pcn-js/core`) on our block and on a few cases, and records what it returns; `run-2026-11-30.json` is that record,
+made with version 0.1.3. In it the package ingests our block through its own data-point extractor, marks the current
+value verified under `exact`, marks the corrected value unverified under `exact`, and marks a tag that carries an id
+from before a correction as needing verification. Its own four fixtures that we ran return what they expect.
 
-## Observations from reading the reference implementation
+## Observations, each with its line in the run record
 
-Offered to its authors as questions, with cases in the format of their `specs/fixtures/cases.json`.
+Offered to the authors as questions.
 
 - **A tag with no `policy` attribute is checked under `auto`**, which accepts a match after rounding both values to a
-  whole number, or within 2 percent. Two cases from this site's own history:
-  `{"innerText": "21.7", "policy": {"type": "auto"}, "claim": {"value": 22.1}}`: 21.7% was this site's published
-  figure until it was corrected to 22.1%; both round to 22.
-  `{"innerText": "12,400", "policy": {"type": "auto"}, "claim": {"value": 12550}}`: the 2020 standard deduction against
-  the 2021 one; they differ by 1.2 percent. In both, a superseded figure would carry the verified mark.
-- **The policy, and its tolerance, are attributes of the tag, and the tag is written by the model.** The party being
+  whole number, or within 2 percent. Two cases from this site's own history return verified: `21.7` against a claim of
+  `22.1` (this site published 21.7% and corrected it to 22.1%; both round to 22), and `12,400` against `12550` (the
+  2020 standard deduction for single filers against the 2021 amount; 1.2 percent apart). Under `exact` both are
+  unverified. So a superseded figure can carry the verified mark when the tag names no policy.
+- **The policy and its tolerance are attributes of the tag, and the tag is written by the model.** A tag
+  `policy="tolerance" tolerance="0.5"` around `15` is marked verified against a claim of `22.1`. The party being
   checked chooses how strictly it is checked. A publisher may want to state, with the claim, which policies a renderer
-  may accept for it.
-- **A currency symbol inside the tag defeats every numeric policy** (`"$24,500"` against `24500`); the symbol has to
-  stay outside the tag.
+  may accept for it, and a renderer may want to ignore a looser one.
+- **A currency symbol inside the tag defeats the numeric policies**: `$24,500` against `24500` is unverified under
+  `exact` and under `auto`; `24,500` is verified.
+- **`exact` compares strings**: `23.0` against a numeric claim of `23` is unverified. A figure displayed with a
+  trailing zero needs its claim value as displayed.
