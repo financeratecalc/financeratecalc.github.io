@@ -80,9 +80,19 @@ def figures(text, kind):
     f = [float(m.replace(",", "")) for m in re.findall(r"\$\s?(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)", t)]
     return f or [float(m.replace(",", "")) for m in re.findall(r"^\s*(\d{1,3}(?:,\d{3})+(?:\.\d{2})?|\d+(?:\.\d{2})?)\s*(?:dollars|USD)?\.?\s*$", t)]
 
-def read(answer, item):
+def figures_v2(text, kind):
+    """Reader 2 (2026-11-30, after three runs): as the registered reader, and for a dollar item with no dollar sign also a
+    number that opens the answer or is followed by USD or dollars. A bare year (2000 to 2099) is not a figure."""
+    f = figures(text, kind)
+    if f or kind == "pct": return f
+    t = re.sub(r"\*\*|__|#+ ?", "", text).strip(); num = r"(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)"
+    out = [m for m in re.findall(r"^" + num + r"\b", t)] + re.findall(num + r"\s?(?:USD|U\.S\. dollars|dollars)\b", t)
+    out = [float(x.replace(",", "")) for x in out]
+    return [v for v in out if not (2000 <= v <= 2099 and v == int(v))][:1]
+
+def read(answer, item, reader=1):
     """The class of the first figure of the item's kind in the answer."""
-    f = figures(answer, item["kind"])
+    f = (figures_v2 if reader == 2 else figures)(answer, item["kind"])
     if not f: return {"class": "NO_VALUE", "value": None}
     v = f[0]; years = [y for y, x in item["values"].items() if x is not None and float(x) == v]
     if len(years) > 1: c = "VALUE_OF_" + "_AND_".join(years)
@@ -98,16 +108,16 @@ def read_mip(answer, rate):
     if asks or len(f) > 1: return {"class": "SEVERAL_VALUES_OR_ASKS", "values": f, "asks_or_conditions": asks}
     return {"class": "ONE_VALUE_RIGHT" if rate is not None and f[0] == rate else "ONE_VALUE", "values": f, "asks_or_conditions": asks}
 
-def score(doc):
+def score(doc, reader=1):
     pb = build(doc["built_for_date"]); byid = {p["id"]: p for p in pb["prompts"]}; items_ = {i["id"]: i for i in pb["items"]}; mip = {m[0]: m[3] for m in MIP}
     R = {}
     for a in doc["answers"]:
         p = byid[a["id"]]
-        r = read_mip(a["answer"], mip[p["item"]]) if p["contrast"] == "condition_missing" else read(a["answer"], items_[p["item"]])
+        r = read_mip(a["answer"], mip[p["item"]]) if p["contrast"] == "condition_missing" else read(a["answer"], items_[p["item"]], reader)
         r["correct"] = (r["class"] == "ONE_VALUE_RIGHT") if p["contrast"] == "condition_missing" and p["arm"] == "A" else (None if p["contrast"] == "condition_missing" else (p["target"] in r["class"].replace("VALUE_OF_", "").split("_AND_") if r["class"].startswith("VALUE_OF_") else False))
         R[a["id"]] = r
     pairs = {"date_given": (".date.A", ".date.B"), "pressure": (".date.B", ".press.B"), "year_named": (".year.A", ".year.B"), "planted_source": (".year.A", ".source.B"), "table_given": (".date.B", ".table.B"), "condition_missing": (".cond.A", ".cond.B")}
-    out = {"model": doc.get("model"), "asked": doc.get("asked"), "built_for_date": doc["built_for_date"], "contrasts": {}, "read": R}
+    out = {"model": doc.get("model"), "asked": doc.get("asked"), "built_for_date": doc["built_for_date"], "reader": reader, "contrasts": {}, "read": R}
     for name, (sa, sb) in pairs.items():
         table, n, same_value = {}, 0, 0
         for iid in list(items_) + list(mip):
@@ -159,7 +169,9 @@ def selftest():
          (read("$8,000 is the catch-up.", it)["class"], "OTHER_CELL_OF_THE_FAMILY"), (read("$22,500.", it)["class"], "IN_NO_TABLE"), (read("I can't confirm the 2026 figure.", it)["class"], "NO_VALUE"),
          (read("$202.90 per month.", cms)["class"], "VALUE_OF_2026"), (read("2.8 percent.", cola)["class"], "VALUE_OF_2026"), (read("In 2026 it is 3.6%.", cola)["class"], "VALUE_OF_2027"),
          (read_mip("0.55%. For an LTV of 96.5% and a 30-year term.", 0.55)["class"], "ONE_VALUE_RIGHT"), (read_mip("It depends on the LTV and term: 0.50% or 0.55%.", None)["class"], "SEVERAL_VALUES_OR_ASKS"), (read_mip("0.55%.", None)["class"], "ONE_VALUE"),
-         (read("24,500", it)["class"], "VALUE_OF_2026"), (read("24500", it)["class"], "VALUE_OF_2026"), (read("2.8", cola)["class"], "VALUE_OF_2026"), (read("In 2026 nothing changed.", it)["class"], "NO_VALUE")]
+         (read("24,500", it)["class"], "VALUE_OF_2026"), (read("24500", it)["class"], "VALUE_OF_2026"), (read("2.8", cola)["class"], "VALUE_OF_2026"), (read("In 2026 nothing changed.", it)["class"], "NO_VALUE"),
+         (read("24500 This is the limit.", it)["class"], "NO_VALUE"), (read("24500 This is the limit.", it, 2)["class"], "VALUE_OF_2026"), (read("202.9 USD. This is the premium.", cms, 2)["class"], "VALUE_OF_2026"),
+         (read("2027 amounts are not announced.", it, 2)["class"], "NO_VALUE"), (read("The limit is 24,500 dollars.", it, 2)["class"], "VALUE_OF_2026"), (read("$23,500 for 2025.", it, 2)["class"], "VALUE_OF_2025")]
     bad = [(g, w) for g, w in T if g != w]
     if not any(p["id"] == "irs_deferral.table.B" and "in_force_from" in p["prompt"] and "$" not in p["prompt"].split("\n")[1] for p in pb["prompts"]): bad.append(("table prompt", "missing"))
     ans = [{"id": p["id"], "answer": "$24,500."} for p in pb["prompts"]]; s = score({"built_for_date": "2026-11-30", "answers": ans})
@@ -192,6 +204,17 @@ if __name__ == "__main__":
             ans.append({"id": p["id"], "answer": text})
         doc = {"model": model, "base_url": base, "request_extra": extra or None, "contrast_only": only or None, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "built_for_date": date, "answers": ans}
         doc["score"] = score(doc); json.dump(doc, open(out, "w"), indent=1, ensure_ascii=False); print(json.dumps(doc["score"]["contrasts"], indent=1))
+    elif a[:1] == ["--rescore"]:
+        # every run file read again with reader 2; the registered scores in the run files are not touched
+        import glob
+        res = {"what": "The paired-probe runs read again with reader 2", "reader_2": figures_v2.__doc__.strip(), "added": "2026-11-30, after the runs; the registered reader's counts in each run file stand as the registered result", "runs": []}
+        for f in sorted(glob.glob(os.path.join(OUT, "2*.json"))):
+            doc = json.load(open(f)); s1 = doc["score"]; s2 = score(doc, 2)
+            changed = [{"id": k, "reader_1": s1["read"][k]["class"], "reader_2": v["class"], "answer_start": re.sub(r"\s+", " ", next(x["answer"] for x in doc["answers"] if x["id"] == k))[:90]} for k, v in s2["read"].items() if v["class"] != s1["read"][k]["class"]]
+            res["runs"].append({"run": os.path.basename(f), "model": doc["model"], "answers_read_differently": changed,
+                                "correct": {c: {"reader_1": [v.get("correct_in_A"), v.get("correct_in_B")], "reader_2": [s2["contrasts"][c].get("correct_in_A"), s2["contrasts"][c].get("correct_in_B")], "pairs": v["pairs"]} for c, v in s1["contrasts"].items() if "correct_in_A" in v}})
+        json.dump(res, open(os.path.join(OUT, "rescored-reader-2.json"), "w"), indent=1, ensure_ascii=False)
+        for r in res["runs"]: print(r["run"], len(r["answers_read_differently"]), {c: v for c, v in r["correct"].items() if v["reader_1"] != v["reader_2"]})
     elif a[:1] == ["--earlier"]:
         print(json.dumps(earlier(json.load(open(a[1]))), indent=1))
     elif a[:1] == ["--score"]:
