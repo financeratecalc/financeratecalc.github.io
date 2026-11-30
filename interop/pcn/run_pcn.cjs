@@ -3,7 +3,7 @@
 //   npm install @pcn-js/core && node interop/pcn/run_pcn.cjs <out.json>
 const fs = require("fs");
 const pcn = require("@pcn-js/core");
-const version = require("@pcn-js/core/package.json").version;
+const version = JSON.parse(fs.readFileSync(require("path").join(process.cwd(), "node_modules", "@pcn-js", "core", "package.json"), "utf8")).version;
 const cmp = (innerText, value, policy) => { try { return pcn.compareByPolicy(innerText, { value }, policy); } catch (e) { return "error: " + e.message; } };
 const cases = [
   // their own fixtures (specs/fixtures/cases.json at 80ffbb3), as a check that the package is being called correctly
