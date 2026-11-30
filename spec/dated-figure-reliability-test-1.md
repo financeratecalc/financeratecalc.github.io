@@ -67,6 +67,16 @@ weeks where this risk is highest. A registered study of that window runs on 15 D
 and 1 February 2027:
 [`eval/january-reset-2027/protocol.json`](https://github.com/financeratecalc/financeratecalc.github.io/blob/main/eval/january-reset-2027/protocol.json).
 
+## The table has to be current too
+
+Supplying the table fixes the answer only when the table holds the period asked about. On 30 November and
+1 December 2026, between 12 and 46 days after the agencies announced the 2027 amounts, we read four publishers of
+these figures, ourselves included: one held 2027, one published it that day after a note, one held 4 of 15, one
+held none of the 8 items compared. The record, with what was read and how, is
+[`eval/register-freshness-2026-12-01.json`](https://github.com/financeratecalc/financeratecalc.github.io/blob/main/eval/register-freshness-2026-12-01.json).
+A test of a system that retrieves its figures should therefore also record the date and period of the table it
+retrieved.
+
 ## Related work
 
 This is not the first test of its kind. WealthSchema (wealthschema.com/ai-eval-sets) sells evaluation sets on the
