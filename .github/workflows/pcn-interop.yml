@@ -1,0 +1,24 @@
+name: PCN interop record (runs the World Bank's published package on a few cases; by hand only)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - name: Install the published package in a scratch directory
+        run: |
+          mkdir -p /tmp/pcn && cd /tmp/pcn && npm init -y >/dev/null && npm install --ignore-scripts @pcn-js/core
+          npm ls @pcn-js/core
+      - name: Run and record
+        run: |
+          cp interop/pcn/run_pcn.cjs /tmp/pcn/ && cd /tmp/pcn && node run_pcn.cjs "$GITHUB_WORKSPACE/interop/pcn/run-$(date -u +%Y-%m-%d).json"
+      - name: Commit the record
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add interop/pcn && git commit -m "PCN interop record [skip ci]" && git pull --rebase && git push || echo "nothing to commit"
