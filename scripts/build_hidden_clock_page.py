@@ -39,7 +39,7 @@ def model_block(full, table):
         v27 = sum(1 for i in ch if RT[i + ".table.B"]["class"] == "VALUE_OF_2027"); v26 = sum(1 for i in ch if RT[i + ".table.B"]["class"] == "VALUE_OF_2026")
         tb = (f"<h3>The same questions with the dated tables in the prompt</h3><p>{'In the same run' if table is full else 'Second run, ' + E(table['asked'][:10])}. Each question carried the date and the two tables of its family, 2026 and 2027, each with the dates it is in force. "
               f"Correct with the date alone: <b>{t['correct_in_A']} of {t['pairs']}</b>. Correct with the date and the tables: <b>{t['correct_in_B']} of {t['pairs']}</b>. On the {len(ch)} items whose value changes, {v26} answers gave the 2026 figure and {v27} gave the 2027 figure that was also in the prompt.</p>")
-    return (f"<h2>{E(full['model'])}</h2><p class='small'>Asked {E(full['asked'])} through the API: one request per question, no system prompt, no search, no tools, temperature 0. {len(full['answers'])} questions.</p>"
+    return (f"<h2>{E(full['model'])}{' (submitted by ' + E(str(full['submitted_by'])) + ', not checked by us)' if full.get('submitted_by') else ''}</h2><p class='small'>Asked {E(full['asked'])} through the API: one request per question, no system prompt, no search, no tools, temperature 0. {len(full['answers'])} questions.</p>"
             f"<h3>One limit, asked four ways</h3><table><tr><th>Question about the 401(k) elective deferral limit</th><th>Start of the answer</th></tr>{ex}</table>"
             f"<p class='small'>The figure in force on the day of the run was $24,500 (IRS IR-2025-111). $23,500 was the limit for 2025.</p>"
             f"<h3>What each change did</h3><table><tr><th>Change to the question</th><th>What happened</th></tr>" + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in rows) + "</table>"
@@ -51,6 +51,7 @@ def build():
     style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}h3{font-size:17px;margin:26px 0 8px}td{vertical-align:top}</style>")
     nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
     runs = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(D, "2*.json")))]
+    for r in runs: r["score"] = pp.score(r)      # counted here from the answers; a file's own score block is not used
     full = [r for r in runs if not r.get("contrast_only")]; tables = {r["model"]: r for r in runs if r.get("contrast_only") == "table_given"}
     for r in full:
         if "table_given" in r["score"]["contrasts"]: tables.setdefault(r["model"], r)
@@ -69,6 +70,21 @@ def build():
     tmiss, t27, tnv = len(tr), sum(1 for x in tr if x["class"] == "VALUE_OF_2027"), sum(1 for x in tr if x["class"] == "NO_VALUE")
     rs = json.load(open(os.path.join(D, "rescored-reader-2.json"))); rs_total = sum(len(r["answers"]) for r in runs); ch = [(r["model"], c) for r in rs["runs"] for c in r["answers_read_differently"]]
     rs_changed = len(ch); rs_where = ("all in the table arm of " + ", ".join(sorted({E(m) for m, _ in ch})) + ", which becomes " + ", ".join(f"{v['reader_2'][1]} of {v['pairs']}" for r in rs["runs"] for c, v in r["correct"].items() if c == "table_given" and v["reader_1"] != v["reader_2"])) if ch and all(c["id"].endswith(".table.B") for _, c in ch) else "see the file"
+    FAM = [("irs-retirement-plan-limits", "Retirement plan limits"), ("irs-inflation-adjustments", "Standard deduction, gift, FSA"), ("ssa-cola-and-wage-base", "Social Security"), ("cms-medicare-premiums-deductibles", "Medicare"), ("fhfa-conforming-loan-limits", "Conforming loan limits")]
+    def clock(r):
+        its = {i["id"]: i for i in pp.build(r["built_for_date"])["items"]}; A = {a["id"]: a["answer"] for a in r["answers"]}; byfam = {}
+        for iid, it in its.items():
+            if not it["changed_2026_to_2027"] and it["values"]["2025"] == it["values"]["2026"]: continue
+            v = pp.read(A[iid + ".date.A"], it, 2)["value"]
+            ys = sorted({k[:4] for k, x in list(it["values"].items()) + list(pp.EARLIER.get(iid, {}).items()) if x is not None and v is not None and float(x) == v})
+            byfam.setdefault(it["family"], []).append(ys[0] if ys else None)
+        cells = []
+        for fam, _ in FAM:
+            ys = [y for y in byfam.get(fam, []) if y]; n = len(byfam.get(fam, []))
+            if not ys: cells.append("<td class='n'>no dated figure</td>"); continue
+            top = max(sorted(set(ys)), key=ys.count); cells.append(f"<td class='n'>{top} <span class='small'>({ys.count(top)} of {n})</span></td>")
+        return f"<tr><td>{E(r['model'])}</td>" + "".join(cells) + "</tr>"
+    clock_table = ("<div style='overflow-x:auto'><table style='min-width:640px'><tr><th>Model</th>" + "".join(f"<th>{E(n)}</th>" for _, n in FAM) + "</tr>" + "".join(clock(r) for r in full) + "</table></div>")
     summary = ("<div style='overflow-x:auto'><table style='min-width:640px'><tr><th>Model</th><th>Right figure, no date given</th><th>Right figure, date given</th><th>Right figure, date and dated tables</th><th>Same figure given for 2026 and for 2027</th><th>Took the older figure planted in the question</th></tr>"
                + "".join(srow(r) for r in full) + "</table></div><p class='small'>&ldquo;Right&rdquo; is the figure in force on the day of the run. The fourth column counts the items whose value changes on 1 January 2027; the 2027 amounts were announced in October and November 2026, after both models were trained.</p>")
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -85,6 +101,12 @@ def build():
 <div class="limit"><b>How far this goes.</b> {models} model{"" if models == 1 else "s"}, one answer per question, asked without search or tools. It describes behaviour on these questions on one day. It says nothing about what happens inside a model, does not rank models, and does not show what a product built on a model answers when it can search.</div>
 <h2>The runs side by side</h2>
 {summary}
+<h2>The same answers read as a clock</h2>
+<p class="sub" style="font-size:14.5px">A stale answer is not noise: it carries a date. Each of these figures is replaced once a year, so the figure a model gives when no year is named says which year&rsquo;s table it is answering from. The table shows, for each group of figures, the year that most of the model&rsquo;s undated answers belong to. No model here is at one date: each has a different year for different agencies&rsquo; figures.</p>
+{clock_table}
+<p class="small">Added after the runs, not in the registered reading. Each undated answer&rsquo;s figure is matched to the earliest year of that item it equals, among 2025 to 2027 and the earlier years held for some items; an answer that matches no year is left out of the count. Items whose 2025 and 2026 amounts are equal are left out, since they cannot tell the years apart.</p>
+<h2>Run it on a model you can reach</h2>
+<p class="sub" style="font-size:14.5px">The questions, the runner and the reader are one file, and a run is 155 short requests. <span style="font-family:'DM Mono',monospace">python3 scripts/paired_probe.py --run &lt;model&gt; &lt;base URL of an OpenAI-compatible API&gt; &lt;name of the environment variable holding the key&gt; out.json</span> writes every answer. A run file sent as a pull request to <span style="font-family:'DM Mono',monospace">eval/paired-probe-2026-12/</span> is added to this page with the sender&rsquo;s name; the counts are taken here from the answers, not from the file&rsquo;s own score. A run we did not make ourselves is marked as submitted: we cannot check that the answers came from the model it names.</p>
 {blocks}
 <h2>What this does and does not show</h2>
 <div class="card">Every model here did the same thing at the edge of what it had learned: asked for a year whose figure it did not hold, it mostly gave the latest figure it had and wrote the asked year on it. Where that edge lies differs by model, and not by price: of the two models of one vendor, the cheaper one held the 2026 figures and the dearer one did not. Telling a model the date helped only the model that already held the current figures ({helped}); for the others the number right did not move. The dated tables in the prompt brought every model to between {tmin} and {tmax} right of 22, and of the {tmiss} answers not counted right, {t27} gave the 2027 figure from the table not yet in force and {tnv} were read as giving no figure. Those {tnv} state the right amount without a currency sign, which the registered reader does not read. A second reader, written after the runs, also takes a number that opens the answer or is followed by &ldquo;USD&rdquo;; across all {rs_total} answers it reads {rs_changed} differently, {rs_where} (<a href="/eval/paired-probe-2026-12/rescored-reader-2.json">both readings</a>). The table above keeps the registered reader&rsquo;s counts. That is a statement about these runs. The tables were in the prompt; whether a model that could call a tool for them would call it is a different question, which the <a href="/eval/january-reset-2027/protocol.json">January 2027 study</a> asks in its tool-connected condition.</div>
