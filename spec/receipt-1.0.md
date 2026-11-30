@@ -181,6 +181,10 @@ sign anything; a publisher who wants non-repudiation signs the claims index or h
 reference implementation timestamps its snapshot in a public transparency log). It does not define
 the sentence a figure may appear in; that is a separate contract (`claim-contract-1.0-draft`).
 
+## 9a. Prior and related work
+
+Proof-Carrying Numbers (A. V. Solatorio, World Bank, September 2025, [arXiv:2509.06902](https://arxiv.org/abs/2509.06902)) precedes this specification and makes the same central choice: a number in a model's answer is bound to a claim the data service returned, and the check is made by the renderer against the publisher's record, not by the model. This specification was written without knowledge of it; the citation was added on 2026-11-30. What this specification adds is narrow: the token carries a digest of the claim, so a figure that is corrected after it was quoted stops verifying as current (section 7), and the publisher keeps a public history of the digests it has issued (section 8). What it does not do that Proof-Carrying Numbers does: state verification policies for rounding, aliases and tolerances.
+
 ## 10. Conformance
 
 A publisher conforms when `spec/receipt-conformance.mjs <manifest-url>` passes every test:
