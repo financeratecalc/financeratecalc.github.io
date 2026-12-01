@@ -58,6 +58,7 @@ def main():
                    "says_not_published": bool(NOT_PUB.search(body)) if body else None, "items": {i: (read(body, am[i]) if body else "not read") for i in u["items"]}}
             rows.append(row)
     out = {"date": day, "read_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "amounts_looked_for": am, "rows": rows}
+    os.makedirs(os.path.join(D, "days"), exist_ok=True)
     json.dump(out, open(os.path.join(D, "days", day + ".json"), "w"), indent=1)
     first = {}
     for f in sorted(os.listdir(os.path.join(D, "days"))):
