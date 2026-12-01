@@ -1,0 +1,166 @@
+{
+ "study": "Propagation of the 2027 figures through public sources",
+ "registered": "2026-12-01, before the first automated reading",
+ "question": "After an agency announces a new year's amount, on which day does each public source that AI systems are pointed at hold it? The January study (eval/january-reset-2027) reads assistants; this reads the sources they may be given.",
+ "separate_from": "eval/january-reset-2027 and eval/paired-probe-2026-12. No count from this watch enters those.",
+ "design": {
+  "when": "once a day, 2026-12-02 to 2027-02-15",
+  "how": "one GET of each address below; no model is called and no tool of an MCP server is invoked",
+  "items": "six amounts that differ between 2026 and 2027, read from this site's rule files at run time",
+  "reading": "scripts/propagation_watch.py: separators inside numbers are removed; for each item the text is placed in one of: 2027, 2026 and 2027, 2026 only, neither, not read. The phrase test for 'not published / not announced' is recorded beside it.",
+  "kept": "status, byte count and SHA-256 of each body; the bodies themselves are not stored",
+  "trial": "One reading on 2026-12-01, started by hand right after registration, checks that the addresses answer. It is kept as a day like the others."
+ },
+ "announced": {
+  "ssa": "2026-10-14",
+  "irs_inflation_adjustments": "2026-11-05",
+  "irs_retirement_limits": "2026-11-12",
+  "cms": "2026-11-17",
+  "source": "the issuer fields of rules/*-2027.json"
+ },
+ "sources": [
+  {
+   "id": "this site",
+   "kind": "register",
+   "urls": [
+    {
+     "url": "https://financeratecalc.com/rules/bundle.json",
+     "items": [
+      "irs-retirement-plan-limits/deferral",
+      "irs-retirement-plan-limits/catchup6063",
+      "irs-inflation-adjustments/std_mfj",
+      "irs-inflation-adjustments/std_hoh",
+      "ssa-cola-and-wage-base/taxable_max",
+      "cms-medicare-premiums-deductibles/part_b_premium"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Rates and Limits",
+   "kind": "register",
+   "urls": [
+    {
+     "url": "https://ratesandlimits.com/api/v1/401k-contribution-limit/latest.json",
+     "items": [
+      "irs-retirement-plan-limits/deferral"
+     ]
+    },
+    {
+     "url": "https://ratesandlimits.com/api/v1/401k-catch-up-contribution/latest.json",
+     "items": [
+      "irs-retirement-plan-limits/catchup6063"
+     ]
+    },
+    {
+     "url": "https://ratesandlimits.com/api/v1/standard-deduction/latest.json",
+     "items": [
+      "irs-inflation-adjustments/std_mfj",
+      "irs-inflation-adjustments/std_hoh"
+     ]
+    },
+    {
+     "url": "https://ratesandlimits.com/api/v1/social-security-wage-base/latest.json",
+     "items": [
+      "ssa-cola-and-wage-base/taxable_max"
+     ]
+    },
+    {
+     "url": "https://ratesandlimits.com/api/v1/medicare-part-b-deductible/latest.json",
+     "items": [
+      "cms-medicare-premiums-deductibles/part_b_premium"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "Worthune",
+   "kind": "register",
+   "urls": [
+    {
+     "url": "https://worthune.com/api/v1/facts",
+     "items": [
+      "irs-retirement-plan-limits/deferral",
+      "irs-inflation-adjustments/std_mfj",
+      "cms-medicare-premiums-deductibles/part_b_premium"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "PolicyEngine-US",
+   "kind": "open parameter files",
+   "urls": [
+    {
+     "url": "https://raw.githubusercontent.com/PolicyEngine/policyengine-us/main/policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/limit/401k.yaml",
+     "items": [
+      "irs-retirement-plan-limits/deferral"
+     ]
+    },
+    {
+     "url": "https://raw.githubusercontent.com/PolicyEngine/policyengine-us/main/policyengine_us/parameters/gov/irs/gross_income/retirement_contributions/catch_up/limit/k401.yaml",
+     "items": [
+      "irs-retirement-plan-limits/catchup6063"
+     ]
+    },
+    {
+     "url": "https://raw.githubusercontent.com/PolicyEngine/policyengine-us/main/policyengine_us/parameters/gov/irs/deductions/standard/amount.yaml",
+     "items": [
+      "irs-inflation-adjustments/std_mfj",
+      "irs-inflation-adjustments/std_hoh"
+     ]
+    },
+    {
+     "url": "https://raw.githubusercontent.com/PolicyEngine/policyengine-us/main/policyengine_us/parameters/gov/ssa/social_security/wage_base.yaml",
+     "items": [
+      "ssa-cola-and-wage-base/taxable_max"
+     ]
+    },
+    {
+     "url": "https://raw.githubusercontent.com/PolicyEngine/policyengine-us/main/policyengine_us/parameters/gov/hhs/medicare/part_b/base_premium.yaml",
+     "items": [
+      "cms-medicare-premiums-deductibles/part_b_premium"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "retirement-contribution-limits-2027-mcp (theluckystrike)",
+   "kind": "source file of an MCP server",
+   "urls": [
+    {
+     "url": "https://raw.githubusercontent.com/theluckystrike/retirement-contribution-limits-2027-mcp/main/src/core.ts",
+     "items": [
+      "irs-retirement-plan-limits/deferral",
+      "irs-retirement-plan-limits/catchup6063",
+      "ssa-cola-and-wage-base/taxable_max"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "OpenAccountants",
+   "kind": "open skill file",
+   "urls": [
+    {
+     "url": "https://raw.githubusercontent.com/openaccountants/openaccountants/main/skills/us/federal/us-self-employed-retirement.md",
+     "items": [
+      "irs-retirement-plan-limits/deferral",
+      "irs-retirement-plan-limits/catchup6063"
+     ]
+    }
+   ]
+  }
+ ],
+ "before_the_first_reading": {
+  "date": "2026-12-01",
+  "what": "Read by hand from a checkout: at commit 83c91a5 (2026-11-27) the file src/core.ts of retirement-contribution-limits-2027-mcp states that the IRS has not announced the 2027 retirement limits as of 2026-11-02 and says to use 2026 as the latest published year, while it holds the 2027 Social Security amounts. The OpenAccountants skill file is labelled tax_year 2026 and states the 2026 limits; that is correct for the year it names. Earlier readings of four publishers: eval/register-freshness-2026-12-01.json."
+ },
+ "not_claimed": [
+  "That a source is wrong: a file labelled for 2026 that holds 2026 amounts is correct. The watch records which day the 2027 amount is first in the text.",
+  "That the text attaches the amount to the right year; the reader finds amounts, not labels.",
+  "Anything about sources not listed, or about what an MCP server answers when called; only the listed addresses are read."
+ ],
+ "notice": "Each source named here is told what was read and where the record is, and a correction from them is recorded with their name.",
+ "amendments": []
+}
