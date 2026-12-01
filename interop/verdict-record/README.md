@@ -77,3 +77,13 @@ was available while the writer was written.
    intended form for a text claim that a rule reads?
 6. **Integers only.** Results with fractions (3.6%) cannot be numbers in a record. Our result holds strings only and the
    values stay in the evidence. No difficulty, noted because a writer meets it at once.
+
+## Run by the draft's author
+
+On 1 December 2026 Darren Wright, the author of draft-wright-verdict-record, wrote that he ran the 23 records here
+through the reference checker at commit ef6be3d, holding `held_frc_sentence_check.py`, and that each gave the state
+its file states: `frc-live-01` and `frc-x01` to `frc-x19` released; `frc-n01` refused at step 3; `frc-n02` and
+`frc-n03` held at step 3. This is his statement in an e-mail, recorded here with his name; we have not seen his
+output files. He also wrote that -05 of the draft names this checker as a second implementation, described as a
+writer that issues records and does not check them. That text is his to publish, and this note does not stand in
+for it.
