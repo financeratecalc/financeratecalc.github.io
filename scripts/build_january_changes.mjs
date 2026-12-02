@@ -29,6 +29,7 @@ const rows = [
   ["Mortgage limits", "What is the conforming loan limit for 2027?", "The 2027 baseline conforming loan limit for a one-unit property is $855,400.", "fhfa", "$832,750"],
   ["Mortgage limits", "What is the high-cost conforming loan limit for 2027?", "In 2027, the one-unit conforming loan limit ceiling in high-cost areas is $1,283,100.", "fhfa", "$1,249,125"],
 ];
+const EXP = JSON.parse(fs.readFileSync(path.join(ROOT, "rules", "expiring.json"), "utf8"));
 const out = [];
 for (const [group, q, s, k, prior] of rows) {
   const r = rule[k]; const id = r.rule_id;
@@ -65,6 +66,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px;table-layout:fixed} t
 <h1>What changes on 1 January 2027</h1>
 <p>On 1 January a set of official US figures changes at once: retirement plan limits, the standard deduction, Social Security and Medicare amounts, loan limits. Each was announced weeks earlier, and anything that still gives last year&rsquo;s value is wrong from that day. Below is each 2027 figure as one sentence, with the document it comes from.</p>
 <div class="box">Copy a sentence with its receipt and the receipt travels with it: anyone can check it later, and it will say so when the figure changes. Every sentence on this page was put through <a href="/mcp-server.html">this site&rsquo;s checker</a> before it was printed, and carries the receipt it earned; follow a receipt to see it verified against the rule file. The same table as data: <a href="/data/january-2027.json">january-2027.json</a>. To check a sentence of your own, use <a href="/check-answer.html">Check an answer</a>.</div>
+<p><b>The January reset.</b> We use this name for what happens at midnight: ${EXP.amounts_that_change} of the ${EXP.items} amounts in these tables stop being the current ones at the same moment, and a system that keeps answering with them gives a figure that was right the day before. Nothing announces it on the day; the answer still looks correct. The list of what stops being current, and what replaces each, is published ahead of the day as data: <a href="/rules/expiring.json">expiring.json</a>. The same idea for other countries, as dates and official sources only, is started in <a href="/rules/world-change-calendar.json">world-change-calendar.json</a>.</p>
 ${table}
 <h2 id="not-yet-published">Not yet published</h2>
 <table><tbody>${pending.map(p => `<tr><td><b>${esc(p[0])}</b></td><td>${esc(p[1])}</td><td><span class="meta">${esc(p[2])}</span></td></tr>`).join("")}</tbody></table>
