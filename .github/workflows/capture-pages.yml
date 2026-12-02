@@ -1,0 +1,21 @@
+name: Capture official pages (as served, with hash)
+# Manual. Fetches the pages in data/intl/pages.json, stores the bytes and their SHA-256, and checks the required strings.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture
+        run: python3 scripts/capture_pages.py
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/intl
+          git diff --cached --quiet || git commit -m "captured official pages [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
