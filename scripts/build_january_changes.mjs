@@ -29,6 +29,7 @@ const rows = [
   ["Mortgage limits", "What is the conforming loan limit for 2027?", "The 2027 baseline conforming loan limit for a one-unit property is $855,400.", "fhfa", "$832,750"],
   ["Mortgage limits", "What is the high-cost conforming loan limit for 2027?", "In 2027, the one-unit conforming loan limit ceiling in high-cost areas is $1,283,100.", "fhfa", "$1,249,125"],
 ];
+const WY = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "wrong-year-cost.json"), "utf8"));
 const EXP = JSON.parse(fs.readFileSync(path.join(ROOT, "rules", "expiring.json"), "utf8"));
 const out = [];
 for (const [group, q, s, k, prior] of rows) {
@@ -71,6 +72,10 @@ ${table}
 <h2 id="not-yet-published">Not yet published</h2>
 <table><tbody>${pending.map(p => `<tr><td><b>${esc(p[0])}</b></td><td>${esc(p[1])}</td><td><span class="meta">${esc(p[2])}</span></td></tr>`).join("")}</tbody></table>
 <p class="meta">Dates above are when the issuer published last year; they are expected, not promised. See the <a href="/rule-calendar.html">rule calendar</a>.</p>
+<h2 id="wrong-year">What using the wrong year&rsquo;s figure does</h2>
+<p>${esc(WY.note)} The amounts are computed from the tables above. Where a rule is quoted it is the agency&rsquo;s own page, linked, not a figure of ours.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Figure</th><th>Which mistake</th><th>What follows</th><th>The agency&rsquo;s rule</th></tr></thead><tbody>${WY.rows.map(r => `<tr><td>${esc(r.item)}</td><td>${esc(r.direction)}, ${esc(r.when)}</td><td>${esc(r.what_follows)}</td><td>${r.rule_source ? `${esc(r.rule_as_the_agency_states_it)} <a href="${r.rule_source.url}">${esc(r.rule_source.agency)}</a>, read ${r.rule_source.read_on}` : "&ndash;"}</td></tr>`).join("")}</tbody></table></div>
+<p class="small">${esc(WY.not_claimed)} Data: <a href="/data/wrong-year-cost.json">wrong-year-cost.json</a>; the cases we did find: <a href="/eval/consequence-record.json">consequence-record.json</a>.</p>
 <h2 id="limits">What this page does not tell you</h2>
 <p>These are published limits and amounts. What any one person may contribute, deduct, receive or pay depends on their plan, income, filing status and record, and on rules this page does not transcribe (income phase-outs, the additional standard deduction, income-related Medicare amounts, county loan limits). It is not tax, legal, medical or financial advice. Where the 2026 column says &ldquo;not printed in our source&rdquo;, the issuer&rsquo;s announcement did not state last year&rsquo;s value and we do not supply it from elsewhere. If a figure here is wrong, <a href="/corrections.html">tell us</a>; corrections are logged in public.</p>
 <script>document.addEventListener("click",function(e){var b=e.target.closest(".copy");if(!b)return;var t=b.getAttribute("data-t");function ok(){b.textContent="Copied";b.classList.add("done");setTimeout(function(){b.textContent="Copy with receipt";b.classList.remove("done")},1800)}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){b.textContent="Copy failed: select the sentence instead"})}else{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){b.textContent="Copy failed: select the sentence instead"}a.remove()}});</script>
