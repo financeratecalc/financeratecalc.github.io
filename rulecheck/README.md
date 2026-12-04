@@ -1,5 +1,8 @@
 # FRC Rule Watch
 
+**For 1 January 2027.** From version 0.2.0 the table also holds ten retirement, tax and Social Security amounts that are replaced on 1 January 2027 (401(k) deferral and the age 60 to 63 catch-up, SIMPLE deferral, the three standard deductions, the gift exclusion, the Social Security taxable maximum and both earnings-test amounts). Until 31 December the check reports each use as `expiring`, with the amount that replaces it and the agency's document; from 1 January it reports a use presented as current as an error. Numbers written `24500`, `24,500` or `24_500` are all read. The list of what expires, as data: [expiring.json](https://financeratecalc.com/rules/expiring.json).
+
+
 Dependabot for mortgage rule constants. Every year the FHA and conforming loan limits change on 1 January; FHA MIP and the VA funding fee change when HUD and VA say so. Code and content that hard-code those numbers keep serving last year's value, silently. Rule Watch finds them.
 
 ```yaml

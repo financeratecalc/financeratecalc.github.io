@@ -49,17 +49,18 @@ def body(f):
 <div class="limit"><b>Who cannot buy this.</b> Lenders, their vendors and their associations. Developers and deployers of AI systems we measure. Publishers whose figures we cross-check or read in our <a href="{GH}eval/propagation-2027">daily record</a>. For them we either do it unasked and unpaid, or not at all. A reproduction is also not a security audit, a legal opinion or a certificate: it says that these checks, on this file, on this day, came out this way.</div>
 
 <h2>What it costs</h2>
-<table><tr><th>Price</th><th>A reproduction of</th><th>Or, as before, sentences against the federal record</th></tr>
-<tr><td><b>$39</b></td><td>One table of up to 25 figures, against the official document it is taken from</td><td>One public claim, short audit, safe rewrite</td></tr>
-<tr><td><b>$99</b></td><td>An answer key, a benchmark result or a set of test vectors, up to 50 items, re-derived with a reader of ours</td><td>Up to five claims, Evidence Brief</td></tr>
-<tr><td><b>$249</b></td><td>A second implementation of one record format or one section of a specification, with records your own checker can run</td><td>Twenty claims, method note</td></tr></table>
+<table><tr><th>Price</th><th>A reproduction of</th></tr>
+<tr><td><b>$39</b></td><td>One table of up to 25 figures, against the official document it is taken from</td></tr>
+<tr><td><b>$99</b></td><td>An answer key, a benchmark result or a set of test vectors, up to 50 items, re-derived with a reader of ours</td></tr>
+<tr><td><b>$950</b></td><td>A second implementation of one record format or one section of a specification, with records your own checker can run</td></tr></table>
+<p class="sub" style="font-size:14px">Sentences about US mortgage statistics are still checked against the federal record, as before: one claim $39, up to five $99, twenty $249.</p>
 <p class="sub" style="font-size:14px">Reproductions: five working days from the day the scope is fixed. Sentences: the same day when sent before 18:00 UTC. We tell you first whether the work can be done at all; nothing is charged before that. Written contact only.</p>
 
 <h2>Ask for one</h2>
 <form action="https://formspree.io/f/mkoewrgp" method="POST">
 <input type="hidden" name="_subject" value="Reproduction request">
 <label>Your email</label><input type="email" name="email" required>
-<label>What</label><select name="package"><option>A table ($39)</option><option>An answer key, result or test vectors ($99)</option><option>A second implementation ($249)</option><option>Sentences against the federal record</option><option>Not sure yet</option></select>
+<label>What</label><select name="package"><option>A table ($39)</option><option>An answer key, result or test vectors ($99)</option><option>A second implementation ($950)</option><option>Sentences against the federal record</option><option>Not sure yet</option></select>
 <label>Where it is published: address, and the commit or version if there is one</label><textarea name="claims" rows="5" required placeholder="A link to the file, repository or page. Do not send anything that is not already public."></textarea>
 <label>What you would like checked, in one or two sentences</label><input type="text" name="use">
 <button type="submit" onclick="if(window.gtag)gtag('event','claim_submitted');">Send the request</button>
@@ -72,7 +73,7 @@ LD = {"@context": "https://schema.org", "@type": "Service", "@id": "https://fina
       "serviceType": "Independent reproduction of published tables, answer keys, test vectors and record formats",
       "description": "We rebuild a published result from its published inputs with a reader we write ourselves and report in writing whether it comes out the same. The scope is fixed before the work, payment comes before the work, and the report is the same whether the result holds or not. Not sold to lenders, to AI systems we measure, or to publishers whose figures we check. Sentences about US mortgage statistics are still checked against the federal record at the same prices.",
       "provider": {"@type": "Organization", "name": "FinanceRateCalc", "url": "https://financeratecalc.com"}, "url": "https://financeratecalc.com/claim-audit.html",
-      "offers": [{"@type": "Offer", "name": n, "price": p, "priceCurrency": "USD"} for n, p in (("One table, or one claim", "39"), ("Answer key, result or test vectors; or five claims", "99"), ("Second implementation; or twenty claims", "249"))]}
+      "offers": [{"@type": "Offer", "name": n, "price": p, "priceCurrency": "USD"} for n, p in (("One table, or one claim", "39"), ("Answer key, result or test vectors; or five claims", "99"), ("Twenty claims", "249"), ("Second implementation of a record format or specification section", "950"))]}
 def build():
     s = open(P, encoding="utf-8").read()
     i = s.index('<div class="wrap">'); j = s.index("</div><script>if(window.gtag)gtag('event','qualified_visit'")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FRC Rule Watch — finds US mortgage rule constants in a codebase that are stale, or about to be.
+"""FRC Rule Watch — finds US rule constants in a codebase that are stale, or about to be.
 
 Like Dependabot, but for regulatory numbers: FHA and conforming loan limits, FHA annual MIP, the VA
 funding fee. Every constant in constants.json carries the date after which it stops being valid.
@@ -36,7 +36,7 @@ def needle(c):
     v = c["value"]
     if c["kind"] == "usd":
         s = f"{int(v):,}"
-        return re.compile(r"(?<![\d.,])\$?\s?" + s.replace(",", ",?") + r"(?![\d])")
+        return re.compile(r"(?<![\d.,_])\$?\s?" + s.replace(",", "[,_]?") + r"(?![\d_])")  # 24,500 / 24500 / 24_500
     s = ("%g" % v).replace(".", r"\.")
     return re.compile(r"(?<![\d.])" + s + r"0?\s?%")  # percentages need the % sign to avoid matching any 2.3
 
@@ -148,7 +148,7 @@ def main():
     for f in found:
         counts[f["class"]] = counts.get(f["class"], 0) + 1
     stale = counts.get("presented_as_current", 0) + counts.get("role_misuse", 0)
-    summary = (f"## FRC Rule Watch\n\nChecked against the dated table of {len(C['constants'])} US mortgage rule constants (as of {today}).\n\n"
+    summary = (f"## FRC Rule Watch\n\nChecked against the dated table of {len(C['constants'])} US rule constants (as of {today}).\n\n"
                f"| class | count |\n|---|---|\n" + "".join(f"| {k} | {v} |\n" for k, v in sorted(counts.items())) +
                f"\n**Stale values used as current: {stale}.** Expiring soon: {counts.get('expiring', 0)}.\n\n"
                "Table and sources: https://financeratecalc.com/rules/index.json · corrections: https://financeratecalc.com/corrections.html\n")
