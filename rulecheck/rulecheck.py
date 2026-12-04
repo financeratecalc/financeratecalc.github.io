@@ -26,6 +26,9 @@ SKIP_DIRS = {".git", "node_modules", "vendor", "dist", "build", ".next", ".venv"
 TEST_RX = re.compile(r"(^|/)(test|tests|__tests__|spec|fixtures?|mocks?|bench|benchmarks?|samples?)(/|$)|\.(test|spec)\.", re.I)
 
 
+LIVE = "https://financeratecalc.com/rulecheck/constants.json"
+
+
 def load_constants(src):
     if re.match(r"https?://", src):
         return json.load(urllib.request.urlopen(src, timeout=20))
@@ -133,7 +136,14 @@ def main():
     ap.add_argument("--exclude", default="", help="comma-separated glob patterns relative to --path")
     a = ap.parse_args()
     today = datetime.date.fromisoformat(a.today) if a.today else datetime.date.today()
-    C = load_constants(a.constants)
+    if a.constants == "live":  # opt-in: the table as it stands today on the publisher's site; the shipped table if it cannot be reached
+        try:
+            C = load_constants(LIVE)
+        except Exception as e:
+            print(f"Rule Watch: could not read the live table ({type(e).__name__}); using the table shipped with this version.")
+            C = load_constants(os.path.join(HERE, "constants.json"))
+    else:
+        C = load_constants(a.constants)
     found = scan(a.path, C["constants"], today, a.warn_days, [g.strip() for g in a.exclude.split(",") if g.strip()])
     gha = os.environ.get("GITHUB_ACTIONS") == "true"
     sev = {"presented_as_current": "error", "role_misuse": "error", "expiring": "warning", "test_or_mock": "notice", "unresolved": "notice", "dated_correct": "notice"}

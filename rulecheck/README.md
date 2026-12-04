@@ -29,6 +29,8 @@ What it reports, per line, as a GitHub annotation:
 
 Each finding names the value, what it was, the date it stopped being valid, its replacement, and the official source. The table is [`constants.json`](constants.json), derived from FinanceRateCalc's dated rule files (https://financeratecalc.com/rules/index.json), with every correction logged at https://financeratecalc.com/corrections.html.
 
+**Which table.** By default the check uses the table shipped with the version you pinned: nothing outside your runner can change its result, and it learns new amounts only when you move to a newer version. With `constants: live` it reads today's table from `financeratecalc.com/rulecheck/constants.json` at each run, so an amount announced by an agency is known to your CI without a version change; if the address cannot be reached it uses the shipped table and says so. That request carries nothing about your repository; we see a count of requests and no more.
+
 Ignore a line with `rulecheck:ignore`; ignore a file with `rulecheck:ignore-file` in its first 40 lines.
 
 **Tested on public code (2026-10-18):** 90 files in 53 public repositories that carry superseded mortgage constants. Rule Watch flagged 373 stale uses in 41 files across 29 repositories (one live calculator alone carries a county table of 2025 limits); it caught all 19 cases our earlier scanner had marked as presented-as-current, and found more that the scanner had missed, mostly values labelled with the wrong year (a 2024 FHA floor written as "2025"). Run on our own site, its first catch was three of our own pages (seven stale sentences) (corrections log, 18 October 2026).
