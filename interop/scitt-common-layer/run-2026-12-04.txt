@@ -1,0 +1,23 @@
+ok   Ed25519 self-test, RFC 8032 test 1 verifies
+ok   Ed25519 self-test, altered message refused
+ok   public key is a 44-byte Ed25519 SubjectPublicKeyInfo
+ok   s1 decodes whole as COSE_Sign1 (tag 18, four items)
+ok   s1 signature verifies under the published key
+ok   s1 unprotected header is empty
+ok   s1 SHA-256 of the envelope equals the published value
+ok   s2 decodes whole as COSE_Sign1 (tag 18, four items)
+ok   s2 signature verifies under the published key
+ok   s2 unprotected header is empty
+ok   s2 SHA-256 of the envelope equals the published value
+ok   same iss
+ok   same sub
+ok   same cti, equal to the published shared cti
+ok   protected header bytes identical
+ok   payloads differ
+ok   ToBeSigned digests differ
+ok   signatures differ
+ok   s1 signature does not verify over s2's ToBeSigned
+19 of 19
+file 8210 bytes e2ea74154bd1b63b03c6d0e19ed55b00df2caea1b02d0f32646a412b95e5cce8
+s1 tbs sha256 1d3d390f9a53198c9dd04618671f56a8409d390ede26dd9e020692b8e8accb6a | iss https://issuer.example | sub pkg:generic/svc@1.0 | payload {1: 1, 2: 'pkg:generic/svc@1.0', 3: '1.0.0', 4: 'application', 5: [{1: -16, 2: b'\xda2\xce\x14y\x00]0\xf1\x982\x02p\x1e\x11\xa5\x7f\x80#\x99&\x99\x15b`&i\xf6\x129\x96i'}], 6: 2, 7: {1: 2, 2: 1796500000, 3: {1: -16, 2: b'\xe2:G\xfb\xa4\x145gt\xb1\x1a\xd6\xe0\xef\x9eL\xf2\xf9\xbb\x17\x03\x11\x95q2\x08\xb6\xe2\x12\xf6\xdeD'}}}
+s2 tbs sha256 f7ebdddaff83a20dbe94c6319248196baf1ede8aa75a13345894aacf121151cc | iss https://issuer.example | sub pkg:generic/svc@1.0 | payload {1: 1, 2: 'pkg:generic/svc@1.0', 3: '1.0.0-malicious-patch', 4: 'application', 5: [{1: -16, 2: b'~\xb9\x90\xb6\xb5+,\x08\xbb\xb5@\x7f&C8Jj\xa28\xa0UN\xac\xd8\xb9\xbf\xc9\x00Z\x04,-'}], 6: 2, 7: {1: 2, 2: 1796500000, 3: {1: -16, 2: b'*\x9antX\xf8\xe2\xd2L\xad\xbb\xae\xdb\xcdx\x9e2\xee\x8a6n\x17\xde\x0e\xf0\x9d\x8b\x80J\x11\xa6E'}}}
