@@ -102,6 +102,7 @@ def build():
 <div class="wrap">
 <div class="kicker">Paired probe · {models} model{"" if models == 1 else "s"} so far · every answer published</div>
 <h1>{title}</h1>
+<p class="sub" style="font-size:14px">The counts on this page are edition 1 of the <a href="/reliability-index.html">Dated Figure Reliability Index</a>.</p>
 <p class="sub">Contribution limits, deductions, premiums and loan limits change every 1 January. A language model carries the figures of the year it was trained in. This page reports what happens when the same question is asked twice with one thing changed: the date, the year, a figure planted in the question, an instruction to answer, a missing condition. The questions are generated from this site&rsquo;s <a href="/rules/">rule tables</a>; the answers are read by fixed rule, with no model.</p>
 <div class="limit"><b>How far this goes.</b> {models} model{"" if models == 1 else "s"}, one answer per question, asked without search or tools. It describes behaviour on these questions on one day. It says nothing about what happens inside a model, does not rank models, and does not show what a product built on a model answers when it can search.</div>
 <h2>The runs side by side</h2>
