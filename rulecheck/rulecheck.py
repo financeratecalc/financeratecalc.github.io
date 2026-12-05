@@ -23,11 +23,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TEXT_EXT = {".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".py", ".rb", ".go", ".java", ".kt", ".swift", ".cs", ".php", ".rs",
             ".json", ".yaml", ".yml", ".toml", ".md", ".mdx", ".html", ".htm", ".txt", ".csv", ".sql", ".vue", ".svelte", ".dart", ".ex", ".exs"}
 SKIP_DIRS = {".git", "node_modules", "vendor", "dist", "build", ".next", ".venv", "venv", "__pycache__", "coverage", ".cache"}
-TEST_RX = re.compile(r"(^|/)(test|tests|__tests__|spec|fixtures?|mocks?|bench|benchmarks?|samples?)(/|$)|\.(test|spec)\.", re.I)
+TEST_RX = re.compile(r"(^|/)(test|tests|__tests__|spec|fixtures?|mocks?|bench|benchmarks?|samples?)(/|$)|\.(test|spec)\.|(^|/)tests?\.[a-z]+$|(^|/)test_[^/]*$|_test\.[a-z]+$", re.I)
+CHANGELOG_RX = re.compile(r"(^|/)(changelog|changes|history|release[-_ ]?notes)(\.[a-z]+)?$", re.I)
 
 
 LIVE = "https://financeratecalc.com/rulecheck/constants.json"
-VERSION = "0.2.1"
+VERSION = "0.3.0"
 
 
 def load_constants(src):
@@ -54,8 +55,9 @@ def classify(line, ctx, c, path, today):
         return None  # same digits, different subject
     valid_to = datetime.date.fromisoformat(c["valid_to"])
     year = valid_to.year
-    years_line = [int(y) for y in re.findall(r"\b(20\d{2})\b", line)]
-    years_near = [int(y) for y in re.findall(r"\b(20\d{2})\b", ctx)]
+    # (?<!\d) rather than \b, so that a year inside a name (LIMITS_2025, ty2025) counts as a label
+    years_line = [int(y) for y in re.findall(r"(?<!\d)(20\d{2})(?!\d)", line)]
+    years_near = [int(y) for y in re.findall(r"(?<!\d)(20\d{2})(?!\d)", ctx)]
     current_word = re.search(r"\b(current|currently|today|now|this year|latest|as of)\b", win)
     if c.get("current"):
         days = (valid_to - today).days
@@ -81,6 +83,11 @@ def classify(line, ctx, c, path, today):
     path_years = [int(y) for y in re.findall(r"(?<!\d)(20\d{2})(?!\d)", path)]
     if path_years and max(path_years) <= year and not any(y > year for y in years_line):
         return ("dated_correct", f"file is dated {max(path_years)}")
+    if CHANGELOG_RX.search(path):
+        return ("changelog", "a changelog file")
+    # labelled with its own year on a neighbouring line (a year-keyed table or a dated block) and no later year nearby
+    if year in years_near and not any(y > year for y in years_near) and not current_word:
+        return ("dated_correct", f"labelled {year} on a neighbouring line")
     if TEST_RX.search(path):
         return ("test_or_mock", "test, fixture or mock path")
     if any(y > year for y in years_near) or current_word:

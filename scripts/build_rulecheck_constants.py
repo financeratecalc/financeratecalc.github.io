@@ -17,9 +17,15 @@ KW = {"deferral": ["401(k)", "401k", "403(b)", "403b", "elective deferral", "def
       "earnings_test_under": ["earnings test", "earnings limit", "retirement earnings", "exempt amount", "social security"],
       "earnings_test_fra_year": ["earnings test", "earnings limit", "retirement earnings", "exempt amount", "social security"]}
 def usd(x): return f"${int(x):,}"
+PRIOR = [("irs-retirement-plan-limits-2026", "https://www.irs.gov/newsroom/401k-limit-increases-to-23500-for-2025-ira-limit-remains-7000",
+          "IRS News Release IR-2024-285 (2024-11-01), Notice 2024-80", {"deferral": 23500, "simple": 16500}),
+         ("irs-inflation-adjustments-2026", "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions-individuals-and-workers",
+          "IRS, One, Big, Beautiful Bill provisions (2025 standard deduction)", {"std_mfj": 31500, "std_hoh": 23625, "std_single": 15750}),
+         ("ssa-cola-and-wage-base-2026", "https://www.ssa.gov/news/en/cola/factsheets/2025.html",
+          "SSA 2025 COLA fact sheet", {"taxable_max": 176100, "earnings_test_under": 23400, "earnings_test_fra_year": 62160})]
 def build():
     d = json.load(open(P, encoding="utf-8")); exp = json.load(open(os.path.join(R, "rules", "expiring.json"), encoding="utf-8"))
-    base = [c for c in d["constants"] if not c.get("from_expiring")]
+    base = [c for c in d["constants"] if not c.get("from_expiring") and not c.get("from_prior_year")]
     for c in base:
         if c.get("current") and c["rule"] == "frc:rule:fhfa-conforming-loan-limits-2026" and c["value"] in [r["value_until_then"] for r in exp["rows"] if r["family"] == "fhfa-conforming-loan-limits"]:
             r = next(r for r in exp["rows"] if r["family"] == "fhfa-conforming-loan-limits" and r["value_until_then"] == c["value"] and "baseline (most" in r["key"])
@@ -32,8 +38,27 @@ def build():
         add.append({"value": int(v), "kind": "usd", "meaning": "2026 " + r["item"], "valid_to": r["current_until"], "current": True,
                     "replaced_by": f"{usd(r['value_from_then'])} (2027, {r['rule_from']['source_document']})", "rule": r["rule_until"]["id"],
                     "keywords": KW[r["key"]], "source": r["rule_from"]["source_url"], "replacement_values": [int(r["value_from_then"])], "from_expiring": True})
-    d["constants"] = base + add; d["version"] = "0.2.0"; d["generated"] = "2026-12-04"
-    d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA) and, from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
+    # From 0.3.0: the 2025 amounts that the 2026 rule files record as superseded, so that a 2025 amount still used as the
+    # current one is reported today. The amount is read from the 2026 rule file (was_usd, or its 'supersedes' text, which
+    # must contain it), the rule named is that 2026 file, and the source is the agency's own 2025 page.
+    nxt = {r["key"]: int(r["value_from_then"]) for r in exp["rows"] if r["changes"] and r["unit"] == "USD"}
+    for fam, src, doc25, prior in PRIOR:
+        rule = json.load(open(os.path.join(R, "rules", fam + ".json"), encoding="utf-8"))
+        cells = {c["role"]: c for c in rule["cells"]}
+        for role, v25 in prior.items():
+            c = cells[role]; v26 = int(c["limit_usd"])
+            if c.get("was_usd") is not None:
+                if int(c["was_usd"]) != v25: raise SystemExit(f"{fam} {role}: was_usd {c['was_usd']} is not {v25}")
+            elif usd(v25) not in rule.get("supersedes", ""):
+                raise SystemExit(f"{fam}: {usd(v25)} is not in its 'supersedes' text")
+            if v25 == v26 or v25 < 10000: raise SystemExit(f"{fam} {role}: {v25} cannot be a superseded entry")
+            v27 = nxt.get(role)
+            repl = f"{usd(v26)} (2026, {rule['source_document']})" + (f"; {usd(v27)} from 2027-01-01" if v27 else "")
+            add.append({"value": v25, "kind": "usd", "meaning": "2025 " + c["item"], "valid_to": "2025-12-31",
+                        "replaced_by": repl, "rule": rule["rule_id"], "keywords": KW[role], "source": src,
+                        "replacement_values": [v26] + ([v27] if v27 else []), "from_prior_year": True, "source_2025": doc25})
+    d["constants"] = base + add; d["version"] = "0.3.0"; d["generated"] = "2026-12-05"
+    d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA); from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01; from version 0.3.0, the 2025 amounts they replaced. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
     return json.dumps(d, indent=1, ensure_ascii=False) + "\n"
 out = build()
 if "--check" in sys.argv:

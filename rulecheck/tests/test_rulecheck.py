@@ -12,6 +12,9 @@ CASES = [  # (file content, today, expected class for the value, value)
   ("The 2026 conforming loan limit was $832,750.", "2027-01-02", "dated_correct", "832,750"),
   ("Was $806,500 in 2025, now $832,750 (conforming loan limit).", "2026-10-18", "changelog", "806,500"),
   ("VA funding fee: 2.3% for first use", "2026-10-18", "presented_as_current", "2.3%"),
+  ("// 2025 contribution limits\nconst LIMITS_2025 = {\n  traditional401k: 23500,\n};", "2026-12-05", "dated_correct", "23500"),
+  ("export const TAX_YEAR = 2025;\n\n\n\nexport const CONTRIBUTION_LIMITS = {\n  '401k': { under50: 23_500, over50: 31_000 },\n};", "2026-12-05", "presented_as_current", "23_500"),
+  ("Social Security wage base: $176,100", "2026-12-05", "presented_as_current", "176,100"),
 ]
 fails = 0
 for i, (text, today, want, val) in enumerate(CASES):

@@ -2,7 +2,7 @@
 
 **Moved.** The action is published from its own repository, https://github.com/financeratecalc/rule-watch, and is listed on the GitHub Marketplace: https://github.com/marketplace/actions/frc-rule-watch (first release v0.2.1, 5 December 2026). This folder stays as the copy this site runs on itself; the table is still generated here.
 
-**For 1 January 2027.** From version 0.2.0 the table also holds ten retirement, tax and Social Security amounts that are replaced on 1 January 2027 (401(k) deferral and the age 60 to 63 catch-up, SIMPLE deferral, the three standard deductions, the gift exclusion, the Social Security taxable maximum and both earnings-test amounts). Until 31 December the check reports each use as `expiring`, with the amount that replaces it and the agency's document; from 1 January it reports a use presented as current as an error. Numbers written `24500`, `24,500` or `24_500` are all read. The list of what expires, as data: [expiring.json](https://financeratecalc.com/rules/expiring.json).
+**For 1 January 2027.** From version 0.2.0 the table also holds ten retirement, tax and Social Security amounts that are replaced on 1 January 2027 (401(k) deferral and the age 60 to 63 catch-up, SIMPLE deferral, the three standard deductions, the gift exclusion, the Social Security taxable maximum and both earnings-test amounts). Until 31 December the check reports each use as `expiring`, with the amount that replaces it and the agency's document; from 1 January it reports a use presented as current as an error. Numbers written `24500`, `24,500` or `24_500` are all read. From version 0.3.0 it also holds the 2025 amounts those replaced (401(k) and SIMPLE deferral, the three standard deductions, the Social Security taxable maximum and both earnings-test amounts), so a 2025 amount still used as the current one is reported today. The list of what expires, as data: [expiring.json](https://financeratecalc.com/rules/expiring.json).
 
 
 Dependabot for mortgage rule constants. Every year the FHA and conforming loan limits change on 1 January; FHA MIP and the VA funding fee change when HUD and VA say so. Code and content that hard-code those numbers keep serving last year's value, silently. Rule Watch finds them.
@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: financeratecalc/rule-watch@v0.2.1
+      - uses: financeratecalc/rule-watch@v0.3.0
         with:
           fail-on: stale        # or: expiring, never
 ```
@@ -35,7 +35,7 @@ What it reports, per line, as a GitHub annotation:
 
 Each finding names the value, what it was, the date it stopped being valid, its replacement, and the official source. The table is [`constants.json`](constants.json), derived from FinanceRateCalc's dated rule files (https://financeratecalc.com/rules/index.json), with every correction logged at https://financeratecalc.com/corrections.html.
 
-**Which table.** By default the check uses the table shipped with the version you pinned: nothing outside your runner can change its result, and it learns new amounts only when you move to a newer version. With `constants: live` it reads today's table from `financeratecalc.com/rulecheck/constants.json` at each run, so an amount announced by an agency is known to your CI without a version change; if the address cannot be reached it uses the shipped table and says so. That request names Rule Watch and its version (`rule-watch/0.2.1`) and carries nothing about your repository; we keep a count of requests per day and per version and no more, and publish it with our other usage counts.
+**Which table.** By default the check uses the table shipped with the version you pinned: nothing outside your runner can change its result, and it learns new amounts only when you move to a newer version. With `constants: live` it reads today's table from `financeratecalc.com/rulecheck/constants.json` at each run, so an amount announced by an agency is known to your CI without a version change; if the address cannot be reached it uses the shipped table and says so. That request names Rule Watch and its version (`rule-watch/0.3.0`) and carries nothing about your repository; we keep a count of requests per day and per version and no more, and publish it with our other usage counts.
 
 Ignore a line with `rulecheck:ignore`; ignore a file with `rulecheck:ignore-file` in its first 40 lines.
 
