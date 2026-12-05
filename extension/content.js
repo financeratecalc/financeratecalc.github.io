@@ -66,7 +66,7 @@
   }
 
   function skip(el) {
-    for (let n = el; n; n = n.parentElement) if (SKIP.has(n.tagName) || n.isContentEditable || n.id === "frc-fc-tip") return true;
+    for (let n = el; n; n = n.parentElement) if (SKIP.has(n.tagName) || n.isContentEditable || n.id === "frc-fc-tip" || n.id === "frc-fc-badge") return true;
     return false;
   }
 
@@ -96,6 +96,27 @@
     }
     for (const c of CLASSES) CSS.highlights.set("frc-" + c, sets[c]);
     found = out;
+    badgeUpdate();
+  }
+
+  // a small note in the corner when the page holds an out-of-date amount or one about to change; click goes to the first
+  const badge = document.createElement("div");
+  badge.id = "frc-fc-badge"; badge.hidden = true; badge.setAttribute("role", "button");
+  let dismissed = false;
+  function badgeUpdate() {
+    if (!badge.isConnected) document.documentElement.appendChild(badge);
+    const stale = found.filter((h) => h.j.cls === "stale"), soon = found.filter((h) => h.j.cls === "soon");
+    const lead = stale.length ? stale : soon;
+    if (dismissed || !lead.length) { badge.hidden = true; return; }
+    badge.replaceChildren();
+    const dot = document.createElement("span"); dot.className = "dot"; dot.style.background = stale.length ? "#e53935" : "#d99a00";
+    const t = document.createElement("span");
+    t.textContent = stale.length ? `${stale.length} out-of-date amount${stale.length > 1 ? "s" : ""}` : `${soon.length} amount${soon.length > 1 ? "s" : ""} change${soon.length > 1 ? "" : "s"} soon`;
+    const x = document.createElement("span"); x.className = "x"; x.textContent = "×"; x.title = "Hide on this page";
+    x.addEventListener("click", (ev) => { ev.stopPropagation(); dismissed = true; badge.hidden = true; });
+    badge.append(dot, t, x); badge.title = "FRC Figure Check: click to go to the first one";
+    badge.onclick = () => { const r = lead[0].range.getBoundingClientRect(); window.scrollBy({ top: r.top - innerHeight / 3, behavior: "smooth" }); };
+    badge.hidden = false;
   }
 
   // the note: one small box, shown only while the pointer is over a marked amount
@@ -126,7 +147,7 @@
   // answers arrive word by word: scan again once the page has been quiet for a moment
   let timer = null;
   new MutationObserver((muts) => {
-    if (muts.every((m) => tip.contains(m.target))) return;
+    if (muts.every((m) => tip.contains(m.target) || badge.contains(m.target))) return;
     clearTimeout(timer); timer = setTimeout(scan, 900);
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
   scan();
