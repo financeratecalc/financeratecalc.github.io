@@ -120,7 +120,11 @@ because restatements drop the brackets.
 **Hash rule `jcs-sha256-8`:** serialise the `claim` object per RFC 8785 (JSON Canonicalization
 Scheme: members sorted by code point at every depth, no whitespace, numbers in ES6 shortest form,
 UTF-8), hash with SHA-256, keep the first 8 hex characters. Eight characters identify a version of a
-figure, not a signature; integrity against a hostile publisher is out of scope (section 9).
+figure, not a signature; integrity against a hostile publisher is out of scope (section 9). In the terms of
+draft-gruszka-scitt-statement-identification: the `id` groups the versions of a claim and does not select one; `hash8`
+selects among them under the named rule and is a selector, not a collision-resistant identifier (32 bits). A verifier
+resolves the receipt to the claim document and compares the full SHA-256 before reporting a state; a rule it does not
+implement never yields a match.
 
 A publisher MAY list earlier rules in `hash_rules` with an `until` date. A receipt whose hash matches
 the current claim block under any listed rule is **current**; the verify answer names the rule.

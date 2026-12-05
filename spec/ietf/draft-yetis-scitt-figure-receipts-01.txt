@@ -4,8 +4,8 @@
 
 SCITT                                                           Z. Yetiş
 Internet-Draft                                           FinanceRateCalc
-Intended status: Informational                           4 December 2026
-Expires: 7 June 2027
+Intended status: Informational                           5 December 2026
+Expires: 8 June 2027
 
 
   Figure Statements: A SCITT Profile for Published Figures Given to AI
@@ -49,11 +49,11 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 7 June 2027.
+   This Internet-Draft will expire on 8 June 2027.
 
 
 
-Yetis                      Expires 7 June 2027                  [Page 1]
+Yetis                      Expires 8 June 2027                  [Page 1]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -79,8 +79,8 @@ Table of Contents
    3.  The Figure Statement  . . . . . . . . . . . . . . . . . . . .   4
    4.  Use with SCITT  . . . . . . . . . . . . . . . . . . . . . . .   6
    5.  The Figure Reference  . . . . . . . . . . . . . . . . . . . .   6
-   6.  Ordering a Reference and a Correction . . . . . . . . . . . .   8
-   7.  The Figure Token  . . . . . . . . . . . . . . . . . . . . . .   9
+   6.  Ordering a Reference and a Correction . . . . . . . . . . . .   9
+   7.  The Figure Token  . . . . . . . . . . . . . . . . . . . . . .  10
    8.  Verification  . . . . . . . . . . . . . . . . . . . . . . . .  10
      8.1.  Where a Result Was Obtained . . . . . . . . . . . . . . .  11
    9.  Changes to a Figure . . . . . . . . . . . . . . . . . . . . .  11
@@ -95,7 +95,7 @@ Table of Contents
    References  . . . . . . . . . . . . . . . . . . . . . . . . . . .  18
      Normative References  . . . . . . . . . . . . . . . . . . . . .  18
      Informative References  . . . . . . . . . . . . . . . . . . . .  19
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  20
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  21
 
 1.  Introduction
 
@@ -109,7 +109,7 @@ Table of Contents
 
 
 
-Yetis                      Expires 7 June 2027                  [Page 2]
+Yetis                      Expires 8 June 2027                  [Page 2]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -165,7 +165,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-Yetis                      Expires 7 June 2027                  [Page 3]
+Yetis                      Expires 8 June 2027                  [Page 3]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -221,7 +221,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-Yetis                      Expires 7 June 2027                  [Page 4]
+Yetis                      Expires 8 June 2027                  [Page 4]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -277,7 +277,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-Yetis                      Expires 7 June 2027                  [Page 5]
+Yetis                      Expires 8 June 2027                  [Page 5]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -333,7 +333,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-Yetis                      Expires 7 June 2027                  [Page 6]
+Yetis                      Expires 8 June 2027                  [Page 6]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -389,7 +389,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-Yetis                      Expires 7 June 2027                  [Page 7]
+Yetis                      Expires 8 June 2027                  [Page 7]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -401,6 +401,22 @@ Internet-Draft              Figure Statements              December 2026
       one that was in force.
 
    unrecognized:  The digest is not in the list for the Subject.
+
+   A verifier that does not implement the rule a Figure Reference names,
+   or that lacks an input the rule needs, MUST NOT report "current",
+   "superseded" or "issued in error".  It reports that it could not
+   apply the rule.  A missing input or an unsupported rule never yields
+   a match; this is requirement A1 of
+   [I-D.gruszka-scitt-statement-identification] applied to this profile.
+
+   The Issuer and the Subject, and any identifier a Publisher assigns to
+   a statement such as a CWT "cti", group statements.  They do not
+   select one.  When a Figure is corrected the Issuer and the Subject
+   stay the same by design, and an assigned identifier may; the two
+   statements differ in their payload and so in this digest.  A
+   reference that carried only the names could not tell a quotation of
+   the superseded Figure from a quotation of the current one, which is
+   the distinction this profile exists to make.
 
    A statement issued in error verifies under the Publisher's key, and
    only a rule that reads the Publisher's list can tell it from a
@@ -425,6 +441,15 @@ Internet-Draft              Figure Statements              December 2026
    Service provides the second; until then a Publisher SHOULD at least
    commit its list to a public log it does not operate.
 
+
+
+
+
+Yetis                      Expires 8 June 2027                  [Page 8]
+
+Internet-Draft              Figure Statements              December 2026
+
+
 6.  Ordering a Reference and a Correction
 
    A Relying Party often needs to know more than whether a statement is
@@ -437,18 +462,6 @@ Internet-Draft              Figure Statements              December 2026
    and an entry in a log shows that bytes existed no later than the
    log's time for it.  Two upper bounds do not order two records,
    whatever the interval between them.
-
-
-
-
-
-
-
-
-Yetis                      Expires 7 June 2027                  [Page 8]
-
-Internet-Draft              Figure Statements              December 2026
-
 
    A superseding Figure Statement that carries "not_before" has a lower
    bound of its own.  It cannot have been made before the named block
@@ -483,6 +496,16 @@ Internet-Draft              Figure Statements              December 2026
    "superseded" for the statement it replaces, before the superseding
    statement is registered.
 
+
+
+
+
+
+Yetis                      Expires 8 June 2027                  [Page 9]
+
+Internet-Draft              Figure Statements              December 2026
+
+
 7.  The Figure Token
 
    A Signed Statement, and a Figure Reference, are too large to sit
@@ -490,21 +513,6 @@ Internet-Draft              Figure Statements              December 2026
    that can.  It serves a human reader and text that has left its
    structured carrier; where a structured field is available, the
    Figure Reference is the thing to carry.
-
-
-
-
-
-
-
-
-
-
-
-Yetis                      Expires 7 June 2027                  [Page 9]
-
-Internet-Draft              Figure Statements              December 2026
-
 
    token   = open prefix ":" id ":" value ":" digest
              [ ":" channel ] close
@@ -546,21 +554,20 @@ Internet-Draft              Figure Statements              December 2026
       The Figure was changed after this token was issued.  The verifier
       reports the current value.
 
+
+
+
+Yetis                      Expires 8 June 2027                 [Page 10]
+
+Internet-Draft              Figure Statements              December 2026
+
+
    altered:  The digest matches the current statement but the value in
       the token does not.  The number beside a genuine reference was
       changed.
 
    unrecognized:  The id is unknown, or the digest was never issued for
       it.
-
-
-
-
-
-Yetis                      Expires 7 June 2027                 [Page 10]
-
-Internet-Draft              Figure Statements              December 2026
-
 
    Independently of the state, if the current statement has a
    "source_revision" member the verifier MUST report it.  A token can be
@@ -602,21 +609,20 @@ Internet-Draft              Figure Statements              December 2026
        revising Edition, and adds "source_revision" to the statement for
        the first printing.
 
+
+
+
+
+Yetis                      Expires 8 June 2027                 [Page 11]
+
+Internet-Draft              Figure Statements              December 2026
+
+
    3.  The Source prints a different value for the same period in a
        later Edition without marking it.  The Publisher treats it
        exactly as case 2.  The absence of a mark is recorded in the
        "source_revision" member, since the reader of the later Edition
        has no other way to learn that the value moved.
-
-
-
-
-
-
-Yetis                      Expires 7 June 2027                 [Page 11]
-
-Internet-Draft              Figure Statements              December 2026
-
 
    In cases 2 and 3 the statement for the first printing remains true as
    a record of what that Edition printed, and its token remains
@@ -661,18 +667,16 @@ Internet-Draft              Figure Statements              December 2026
    *  That a Restated Figure is the Source's latest value.  It is the
       value in the named Edition.
 
-   *  Anything about a sentence built around the Figure.  A current
-      token beside a number does not license a causal claim, a forecast
-      or a statement about an individual.
 
 
-
-
-
-Yetis                      Expires 7 June 2027                 [Page 12]
+Yetis                      Expires 8 June 2027                 [Page 12]
 
 Internet-Draft              Figure Statements              December 2026
 
+
+   *  Anything about a sentence built around the Figure.  A current
+      token beside a number does not license a causal claim, a forecast
+      or a statement about an individual.
 
    *  That the party presenting a token is the Publisher or is endorsed
       by it.
@@ -721,11 +725,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-
-
-
-
-Yetis                      Expires 7 June 2027                 [Page 13]
+Yetis                      Expires 8 June 2027                 [Page 13]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -781,7 +781,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-Yetis                      Expires 7 June 2027                 [Page 14]
+Yetis                      Expires 8 June 2027                 [Page 14]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -837,7 +837,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-Yetis                      Expires 7 June 2027                 [Page 15]
+Yetis                      Expires 8 June 2027                 [Page 15]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -893,7 +893,7 @@ Internet-Draft              Figure Statements              December 2026
 
 
 
-Yetis                      Expires 7 June 2027                 [Page 16]
+Yetis                      Expires 8 June 2027                 [Page 16]
 
 Internet-Draft              Figure Statements              December 2026
 
@@ -926,6 +926,14 @@ Internet-Draft              Figure Statements              December 2026
    statement citing the unregistered revision 2 was refused.  Each
    record names the version of the digest list it read.
 
+   Identifier and digest.  A test vector posted to the SCITT list on 4
+   December 2026 holds two validly signed statements with the same
+   Issuer, Subject and "cti" and different payloads.  The author read it
+   with a reader that shares no code with the vector's publisher or with
+   this implementation, and obtained two different digests under the
+   rule of Section 5, the same two a second reader had reported.  The
+   paragraph on identifiers in Section 5 was added after this.
+
    Vantage.  The same third party reported that its checks from one
    network location received an HTTP 403 response for one common default
    client at the publisher's first service address, and answers for a
@@ -938,6 +946,14 @@ Internet-Draft              Figure Statements              December 2026
    HTML pages altered by the same network service.  Section 8.1 follows
    from this.
 
+
+
+
+Yetis                      Expires 8 June 2027                 [Page 17]
+
+Internet-Draft              Figure Statements              December 2026
+
+
    Other publishers.  Two figures of another publisher, a statistical
    office in another jurisdiction and outside housing finance, were
    restated under this profile from responses captured as retrieved, as
@@ -945,14 +961,6 @@ Internet-Draft              Figure Statements              December 2026
    then of a data service's response as retrieved, not of a document the
    publisher keeps unchanged, which each statement states among its
    limits.
-
-
-
-
-Yetis                      Expires 7 June 2027                 [Page 17]
-
-Internet-Draft              Figure Statements              December 2026
-
 
    Two observations from operating it bear on the design.
 
@@ -994,6 +1002,14 @@ Normative References
               Requirement Levels", BCP 14, RFC 2119, March 1997,
               <https://www.rfc-editor.org/info/rfc2119>.
 
+
+
+
+Yetis                      Expires 8 June 2027                 [Page 18]
+
+Internet-Draft              Figure Statements              December 2026
+
+
    [RFC3339]  Klyne, G. and C. Newman, "Date and Time on the Internet:
               Timestamps", RFC 3339, July 2002,
               <https://www.rfc-editor.org/info/rfc3339>.
@@ -1001,14 +1017,6 @@ Normative References
    [RFC8174]  Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC
               2119 Key Words", BCP 14, RFC 8174, May 2017,
               <https://www.rfc-editor.org/info/rfc8174>.
-
-
-
-
-Yetis                      Expires 7 June 2027                 [Page 18]
-
-Internet-Draft              Figure Statements              December 2026
-
 
    [RFC8785]  Rundgren, A., Jordan, B., and S. Erdtman, "JSON
               Canonicalization Scheme (JCS)", RFC 8785, June 2020,
@@ -1045,6 +1053,19 @@ Informative References
               <https://datatracker.ietf.org/doc/draft-fassbender-scitt-
               time-anchor/>.
 
+
+
+
+
+
+
+
+
+Yetis                      Expires 8 June 2027                 [Page 19]
+
+Internet-Draft              Figure Statements              December 2026
+
+
    [I-D.gruszka-scitt-statement-identification]
               Gruszka, K., "Requirements and Test Cases for Identifying
               SCITT Signed Statements", Work in Progress, Internet-
@@ -1058,13 +1079,6 @@ Informative References
               Progress, Internet-Draft, draft-moore-scitt-ciris-ceg-04,
               November 2026, <https://datatracker.ietf.org/doc/draft-
               moore-scitt-ciris-ceg/>.
-
-
-
-Yetis                      Expires 7 June 2027                 [Page 19]
-
-Internet-Draft              Figure Statements              December 2026
-
 
    [I-D.noa-scitt-ai-agent-receipt]
               Toraman, T., "A SCITT Profile for AI-Agent Action
@@ -1098,6 +1112,16 @@ Internet-Draft              Figure Statements              December 2026
               Claim Verification", arXiv 2509.06902, September 2025,
               <https://arxiv.org/abs/2509.06902>.
 
+
+
+
+
+
+Yetis                      Expires 8 June 2027                 [Page 20]
+
+Internet-Draft              Figure Statements              December 2026
+
+
    [RFC7942]  Sheffer, Y. and A. Farrel, "Improving Awareness of Running
               Code: The Implementation Status Section", BCP 205,
               RFC 7942, July 2016,
@@ -1117,4 +1141,36 @@ Author's Address
 
 
 
-Yetis                      Expires 7 June 2027                 [Page 20]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Yetis                      Expires 8 June 2027                 [Page 21]
