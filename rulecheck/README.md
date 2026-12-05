@@ -1,6 +1,6 @@
 # FRC Rule Watch
 
-**Moved.** The action is published from its own repository, https://github.com/financeratecalc/rule-watch, so that it can be listed on the GitHub Marketplace. This folder stays as the copy this site runs on itself; the table is still generated here.
+**Moved.** The action is published from its own repository, https://github.com/financeratecalc/rule-watch, and is listed on the GitHub Marketplace: https://github.com/marketplace/actions/frc-rule-watch (first release v0.2.1, 5 December 2026). This folder stays as the copy this site runs on itself; the table is still generated here.
 
 **For 1 January 2027.** From version 0.2.0 the table also holds ten retirement, tax and Social Security amounts that are replaced on 1 January 2027 (401(k) deferral and the age 60 to 63 catch-up, SIMPLE deferral, the three standard deductions, the gift exclusion, the Social Security taxable maximum and both earnings-test amounts). Until 31 December the check reports each use as `expiring`, with the amount that replaces it and the agency's document; from 1 January it reports a use presented as current as an error. Numbers written `24500`, `24,500` or `24_500` are all read. The list of what expires, as data: [expiring.json](https://financeratecalc.com/rules/expiring.json).
 
