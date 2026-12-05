@@ -58,7 +58,11 @@ def package(m, js):
 if __name__ == "__main__":
     t, m, js = build(); zp = os.path.join(X, "dist", f"frc-figure-check-{m['version']}.zip"); pkg = package(m, js)
     if "--check" in sys.argv:
-        bad = [p for p, s in ((os.path.join(X, "table.js"), js.encode()), (zp, pkg)) if not os.path.exists(p) or open(p, "rb").read() != s]
+        # The zip is compared by its members, not its bytes: zlib builds differ between machines and compress the same
+        # files to different bytes.
+        def members(b): z = zipfile.ZipFile(io.BytesIO(b)); return [(i.filename, i.date_time, z.read(i)) for i in z.infolist()]
+        bad = [p for p, s in ((os.path.join(X, "table.js"), js.encode()),) if not os.path.exists(p) or open(p, "rb").read() != s]
+        if not os.path.exists(zp) or members(open(zp, "rb").read()) != members(pkg): bad.append(zp)
         if bad: raise SystemExit("not current: " + ", ".join(os.path.relpath(p, R) for p in bad))
         print("extension current:", len(t["entries"]), "amounts, version", m["version"])
     else:
