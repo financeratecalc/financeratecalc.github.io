@@ -32,7 +32,7 @@ def page():
 <tr><td style="color:#8fb4ff">blue, dashed</td><td>Announced, not in force yet.</td></tr>
 <tr><td>grey, dotted</td><td>An old year&rsquo;s amount, labelled with its year.</td></tr></table>
 <p class="small">Version {E(m['version'])}. {len(t['entries'])} amounts, from the same table as <a href="https://github.com/marketplace/actions/frc-rule-watch">Rule Watch</a> (table of {E(t['generated'])}). Runs on: {E(', '.join(sites))}. An amount is marked only when a word about its subject (for example &ldquo;401(k)&rdquo; or &ldquo;standard deduction&rdquo;) is in the same paragraph, so 24,500 square feet is left alone.</p>
-<h2>Privacy</h2>
+<h2 id="privacy">Privacy</h2>
 <p>The extension reads the text of the pages listed above, in your browser, to find the amounts in its table. It sends nothing anywhere: it makes no network request, stores nothing, has no account, no analytics and no remote code. The table is inside the extension; a new table arrives only with a new version. It does not change the page; the underlines are drawn by the browser over the text. The only page it opens is the agency document you click.</p>
 <h2>Try it before it is in the Chrome Web Store</h2>
 <ol><li>Download <a href="https://github.com/financeratecalc/financeratecalc.github.io/raw/main/extension/dist/{E(zipname)}">{E(zipname)}</a> and unzip it into a folder.</li>
