@@ -29,7 +29,7 @@ What it reports, per line, as a GitHub annotation:
 
 Each finding names the value, what it was, the date it stopped being valid, its replacement, and the official source. The table is [`constants.json`](constants.json), derived from FinanceRateCalc's dated rule files (https://financeratecalc.com/rules/index.json), with every correction logged at https://financeratecalc.com/corrections.html.
 
-**Which table.** By default the check uses the table shipped with the version you pinned: nothing outside your runner can change its result, and it learns new amounts only when you move to a newer version. With `constants: live` it reads today's table from `financeratecalc.com/rulecheck/constants.json` at each run, so an amount announced by an agency is known to your CI without a version change; if the address cannot be reached it uses the shipped table and says so. That request carries nothing about your repository; we see a count of requests and no more.
+**Which table.** By default the check uses the table shipped with the version you pinned: nothing outside your runner can change its result, and it learns new amounts only when you move to a newer version. With `constants: live` it reads today's table from `financeratecalc.com/rulecheck/constants.json` at each run, so an amount announced by an agency is known to your CI without a version change; if the address cannot be reached it uses the shipped table and says so. That request names Rule Watch and its version (`rule-watch/0.2.1`) and carries nothing about your repository; we keep a count of requests per day and per version and no more, and publish it with our other usage counts.
 
 Ignore a line with `rulecheck:ignore`; ignore a file with `rulecheck:ignore-file` in its first 40 lines.
 

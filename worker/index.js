@@ -1318,7 +1318,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.65.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.65.1" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
@@ -1918,6 +1918,16 @@ const WORKER = {
     const { pathname: path, hostname } = new URL(request.url);
     if (SITE_HOSTS.has(hostname) && (path === "/" || path === "/index.html")) { if (ctx && ctx.passThroughOnException) ctx.passThroughOnException(); return siteHome(request); }
     if (path === "/.well-known/api-catalog" && (request.method === "GET" || request.method === "HEAD")) return apiCatalog(request);
+    // Rule Watch live table (v1.65.1): the file is still served by the static host; this only counts the request.
+    // Counted: the day and the Rule Watch version named in the User-Agent ("rule-watch/0.2.1"), or "other". Nothing about
+    // the calling repository is sent or kept (rulecheck/README.md says so); the count appears under /usage as rule-watch.
+    if (SITE_HOSTS.has(hostname) && path === "/rulecheck/constants.json" && request.method === "GET") {
+      if (ctx && ctx.passThroughOnException) ctx.passThroughOnException();
+      const rw = /^rule-watch\/([0-9]+\.[0-9]+\.[0-9]+)/.exec(request.headers.get("user-agent") || "");
+      const job = tally(env, "rule-watch", "live:" + (rw ? rw[1] : "other"));
+      if (ctx && ctx.waitUntil) ctx.waitUntil(job);
+      return fetch(request);
+    }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (path.startsWith("/radar/")) return radarHTTP(request, env, path);
     if (path.startsWith("/witness/")) return witnessHTTP(request, env, path);

@@ -27,11 +27,15 @@ TEST_RX = re.compile(r"(^|/)(test|tests|__tests__|spec|fixtures?|mocks?|bench|be
 
 
 LIVE = "https://financeratecalc.com/rulecheck/constants.json"
+VERSION = "0.2.1"
 
 
 def load_constants(src):
     if re.match(r"https?://", src):
-        return json.load(urllib.request.urlopen(src, timeout=20))
+        # The request names this tool and its version, so that requests can be counted by version. It carries nothing
+        # about the repository it runs in.
+        req = urllib.request.Request(src, headers={"User-Agent": "rule-watch/" + VERSION})
+        return json.load(urllib.request.urlopen(req, timeout=20))
     return json.load(open(src, encoding="utf-8"))
 
 
