@@ -212,7 +212,8 @@ self.FRC_TABLE = {
    ],
    "source": "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
    "now": "$132,900 (2026, IRS IR-2025-103 / Rev. Proc. 2025-32); $137,300 from 2027-01-01",
-   "now_year": 2027
+   "now_year": 2027,
+   "tax_year": true
   },
   {
    "value": 23400,
@@ -253,7 +254,8 @@ self.FRC_TABLE = {
    ],
    "source": "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions-individuals-and-workers",
    "now": "$24,150 (2026, IRS IR-2025-103 / Rev. Proc. 2025-32); $24,925 from 2027-01-01",
-   "now_year": 2027
+   "now_year": 2027,
+   "tax_year": true
   },
   {
    "value": 31500,
@@ -264,7 +266,8 @@ self.FRC_TABLE = {
    ],
    "source": "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions-individuals-and-workers",
    "now": "$32,200 (2026, IRS IR-2025-103 / Rev. Proc. 2025-32); $33,200 from 2027-01-01",
-   "now_year": 2027
+   "now_year": 2027,
+   "tax_year": true
   },
   {
    "value": 15750,
@@ -275,7 +278,8 @@ self.FRC_TABLE = {
    ],
    "source": "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions-individuals-and-workers",
    "now": "$16,100 (2026, IRS IR-2025-103 / Rev. Proc. 2025-32); $16,600 from 2027-01-01",
-   "now_year": 2027
+   "now_year": 2027,
+   "tax_year": true
   },
   {
    "value": 1249125,
@@ -445,7 +449,8 @@ self.FRC_TABLE = {
    "now": "$137,300 (2027, IRS IR-2026-133 / Rev. Proc. 2026-35)",
    "now_year": 2027,
    "next": "$137,300 (2027, IRS IR-2026-133 / Rev. Proc. 2026-35)",
-   "next_from": "2027-01-01"
+   "next_from": "2027-01-01",
+   "tax_year": true
   },
   {
    "value": 24480,
@@ -492,7 +497,8 @@ self.FRC_TABLE = {
    "now": "$24,925 (2027, IRS IR-2026-133 / Rev. Proc. 2026-35)",
    "now_year": 2027,
    "next": "$24,925 (2027, IRS IR-2026-133 / Rev. Proc. 2026-35)",
-   "next_from": "2027-01-01"
+   "next_from": "2027-01-01",
+   "tax_year": true
   },
   {
    "value": 32200,
@@ -505,7 +511,8 @@ self.FRC_TABLE = {
    "now": "$33,200 (2027, IRS IR-2026-133 / Rev. Proc. 2026-35)",
    "now_year": 2027,
    "next": "$33,200 (2027, IRS IR-2026-133 / Rev. Proc. 2026-35)",
-   "next_from": "2027-01-01"
+   "next_from": "2027-01-01",
+   "tax_year": true
   },
   {
    "value": 16100,
@@ -518,7 +525,8 @@ self.FRC_TABLE = {
    "now": "$16,600 (2027, IRS IR-2026-133 / Rev. Proc. 2026-35)",
    "now_year": 2027,
    "next": "$16,600 (2027, IRS IR-2026-133 / Rev. Proc. 2026-35)",
-   "next_from": "2027-01-01"
+   "next_from": "2027-01-01",
+   "tax_year": true
   },
   {
    "value": 17500,
@@ -611,7 +619,8 @@ self.FRC_TABLE = {
    ],
    "source": "https://content.govdelivery.com/accounts/USIRS/bulletins/431cc7e",
    "now": "$137,300",
-   "now_year": 2027
+   "now_year": 2027,
+   "tax_year": true
   },
   {
    "value": 25560,
@@ -655,7 +664,8 @@ self.FRC_TABLE = {
    ],
    "source": "https://content.govdelivery.com/accounts/USIRS/bulletins/431cc7e",
    "now": "$24,925",
-   "now_year": 2027
+   "now_year": 2027,
+   "tax_year": true
   },
   {
    "value": 33200,
@@ -667,7 +677,8 @@ self.FRC_TABLE = {
    ],
    "source": "https://content.govdelivery.com/accounts/USIRS/bulletins/431cc7e",
    "now": "$33,200",
-   "now_year": 2027
+   "now_year": 2027,
+   "tax_year": true
   },
   {
    "value": 16600,
@@ -679,7 +690,8 @@ self.FRC_TABLE = {
    ],
    "source": "https://content.govdelivery.com/accounts/USIRS/bulletins/431cc7e",
    "now": "$16,600",
-   "now_year": 2027
+   "now_year": 2027,
+   "tax_year": true
   }
  ]
 };

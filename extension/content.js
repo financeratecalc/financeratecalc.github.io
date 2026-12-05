@@ -38,6 +38,10 @@
       return { cls: days <= 45 && e.next ? "soon" : "ok", head: days <= 45 && e.next ? `Changes in ${days} days` : "In force",
                text: `${e.meaning}, in force until ${e.valid_to}.${next}` };
     }
+    // A tax-year amount (standard deduction, foreign earned income exclusion) still applies to that year's return, which is
+    // filed in the following year: until 15 April it is shown as last year's amount, not as out of date.
+    if (e.tax_year && today < new Date(Date.UTC(own + 1, 3, 16)) && !years.some((y) => y > own))
+      return { cls: "dated", head: `Tax year ${own} amount`, text: `${e.meaning}: the amount for tax year ${own} returns, filed in ${own + 1}. For tax year ${own + 1}: ${e.now}.` };
     // past its date: an old amount, unless the text says which year it belongs to and does not call it current
     if (years.includes(own) && !years.some((y) => y > own) && !CURRENT_WORD.test(ctx))
       return { cls: "dated", head: `A ${own} amount`, text: `${e.meaning}. Correct for ${own}; no longer in force.` };

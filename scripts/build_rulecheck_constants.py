@@ -18,6 +18,9 @@ KW = {"deferral": ["401(k)", "401k", "403(b)", "403b", "elective deferral", "def
       "earnings_test_under": ["earnings test", "earnings limit", "retirement earnings", "exempt amount", "social security"],
       "earnings_test_fra_year": ["earnings test", "earnings limit", "retirement earnings", "exempt amount", "social security"]}
 def usd(x): return f"${int(x):,}"
+# Amounts that belong to a tax year rather than to the calendar: a return for that year, filed in the next year, still
+# uses them. From 0.3.1 they carry tax_year: true so that a reader can tell "last year's return" from "out of date".
+TAX_YEAR_ROLES = {"std_mfj", "std_hoh", "std_single", "feie"}
 PRIOR = [("irs-retirement-plan-limits-2026", "https://www.irs.gov/newsroom/401k-limit-increases-to-23500-for-2025-ira-limit-remains-7000",
           "IRS News Release IR-2024-285 (2024-11-01), Notice 2024-80", {"deferral": 23500, "simple": 16500}),
          ("irs-inflation-adjustments-2026", "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions-individuals-and-workers",
@@ -41,7 +44,7 @@ def build():
         if v != int(v) or v < 10000: continue
         add.append({"value": int(v), "kind": "usd", "meaning": "2026 " + r["item"], "valid_to": r["current_until"], "current": True,
                     "replaced_by": f"{usd(r['value_from_then'])} (2027, {r['rule_from']['source_document']})", "rule": r["rule_until"]["id"],
-                    "keywords": KW[r["key"]], "source": r["rule_from"]["source_url"], "replacement_values": [int(r["value_from_then"])], "from_expiring": True})
+                    "keywords": KW[r["key"]], "source": r["rule_from"]["source_url"], "replacement_values": [int(r["value_from_then"])], "from_expiring": True, **({"tax_year": True} if r["key"] in TAX_YEAR_ROLES else {})})
     # From 0.3.0: the 2025 amounts that the 2026 rule files record as superseded, so that a 2025 amount still used as the
     # current one is reported today. The amount is read from the 2026 rule file (was_usd, or its 'supersedes' text, which
     # must contain it), the rule named is that 2026 file, and the source is the agency's own 2025 page.
@@ -60,7 +63,7 @@ def build():
             repl = f"{usd(v26)} (2026, {rule['source_document']})" + (f"; {usd(v27)} from 2027-01-01" if v27 else "")
             add.append({"value": v25, "kind": "usd", "meaning": "2025 " + c["item"], "valid_to": "2025-12-31",
                         "replaced_by": repl, "rule": rule["rule_id"], "keywords": KW[role], "source": src,
-                        "replacement_values": [v26] + ([v27] if v27 else []), "from_prior_year": True, "source_2025": doc25})
+                        "replacement_values": [v26] + ([v27] if v27 else []), "from_prior_year": True, "source_2025": doc25, **({"tax_year": True} if role in TAX_YEAR_ROLES else {})})
     d["constants"] = base + add; d["version"] = "0.3.1"; d["generated"] = "2026-12-05"
     d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA); from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01; from version 0.3.0, the 2025 amounts they replaced; from version 0.3.1, the foreign earned income exclusion. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
     return json.dumps(d, indent=1, ensure_ascii=False) + "\n"

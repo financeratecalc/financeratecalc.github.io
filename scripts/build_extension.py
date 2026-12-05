@@ -24,6 +24,7 @@ def table():
         row = {"value": int(e["value"]), "meaning": e["meaning"], "valid_to": e["valid_to"], "keywords": e["keywords"], "source": e["source"],
                "now": e["replaced_by"], "now_year": max(years) if years else to.year + 1}
         if e.get("current"): row.update({"next": e["replaced_by"], "next_from": nxt})
+        if e.get("tax_year"): row["tax_year"] = True
         out.append(row)
     kw = {e["meaning"]: e["keywords"] for e in c["constants"] if e.get("from_expiring")}
     seen = {r["value"] for r in out}
@@ -32,7 +33,8 @@ def table():
         v = r["value_from_then"]; key = "2026 " + r["item"]
         if v != int(v) or v < 10000 or key not in kw or int(v) in seen: continue
         out.append({"value": int(v), "meaning": "2027 " + r["item"], "valid_from": r["from"], "valid_to": f"{r['from'][:4]}-12-31",
-                    "keywords": kw[key], "source": r["rule_from"]["source_url"], "now": usd(v), "now_year": int(r["from"][:4])})
+                    "keywords": kw[key], "source": r["rule_from"]["source_url"], "now": usd(v), "now_year": int(r["from"][:4]),
+                    **({"tax_year": True} if any(c.get("tax_year") for c in c["constants"] if c.get("meaning") == key) else {})})
     return {"generated": c["generated"], "table_version": c["version"], "entries": sorted(out, key=lambda r: (r["meaning"], r["value"]))}
 
 
