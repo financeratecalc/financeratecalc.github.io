@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""figure-check.html: the page of the FRC Figure Check browser extension, with its privacy statement. The version, the
+sites it runs on and the number of amounts are read from extension/manifest.json and extension/table.js.
+
+    python3 scripts/build_figure_check_page.py [--check]
+"""
+import html, json, os, re, sys
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); E = html.escape; OUT = os.path.join(R, "figure-check.html")
+
+
+def page():
+    src = open(os.path.join(R, "claim-audit.html"), encoding="utf-8").read()
+    style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}td,th{vertical-align:top;text-align:left;padding:6px 8px}</style>")
+    nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
+    m = json.load(open(os.path.join(R, "extension", "manifest.json"), encoding="utf-8"))
+    t = json.loads(re.search(r"self\.FRC_TABLE = (\{.*\});", open(os.path.join(R, "extension", "table.js"), encoding="utf-8").read(), re.S).group(1))
+    sites = sorted({re.sub(r"^https://(www\.)?|/\*$", "", u) for u in m["content_scripts"][0]["matches"]})
+    zipname = f"frc-figure-check-{m['version']}.zip"
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FRC Figure Check: is that amount still in force? | FinanceRateCalc</title>
+<meta name="description" content="A browser extension that marks US official amounts in AI answers as in force or out of date: 401(k) limits, standard deduction, Social Security, loan limits. Nothing leaves your computer.">
+<link rel="canonical" href="https://financeratecalc.com/figure-check.html">
+{style}</head><body>{nav}
+<div class="wrap">
+<h1>FRC Figure Check</h1>
+<p>When an AI assistant tells you the 401(k) limit, the standard deduction or the Social Security wage base, it may be giving last year&rsquo;s amount. On 1 January 2027 twenty of these amounts change on the same day. This browser extension underlines each amount it recognises in the answer and tells you, when you point at it, whether it is in force on your own date, and links the agency&rsquo;s document.</p>
+<table><tr><th>Underline</th><th>Meaning</th></tr>
+<tr><td style="color:#ff8a80">red, wavy</td><td>Out of date: no longer in force on your date, and not labelled as an old year&rsquo;s amount. The note gives the amount that replaced it.</td></tr>
+<tr><td style="color:#c8a84b">gold, dotted</td><td>In force now, but changes within 45 days; the note gives the next amount and its date.</td></tr>
+<tr><td style="color:#6fcf97">green</td><td>In force on your date.</td></tr>
+<tr><td style="color:#8fb4ff">blue, dashed</td><td>Announced, not in force yet.</td></tr>
+<tr><td>grey, dotted</td><td>An old year&rsquo;s amount, labelled with its year.</td></tr></table>
+<p class="small">Version {E(m['version'])}. {len(t['entries'])} amounts, from the same table as <a href="https://github.com/marketplace/actions/frc-rule-watch">Rule Watch</a> (table of {E(t['generated'])}). Runs on: {E(', '.join(sites))}. An amount is marked only when a word about its subject (for example &ldquo;401(k)&rdquo; or &ldquo;standard deduction&rdquo;) is in the same paragraph, so 24,500 square feet is left alone.</p>
+<h2>Privacy</h2>
+<p>The extension reads the text of the pages listed above, in your browser, to find the amounts in its table. It sends nothing anywhere: it makes no network request, stores nothing, has no account, no analytics and no remote code. The table is inside the extension; a new table arrives only with a new version. It does not change the page; the underlines are drawn by the browser over the text. The only page it opens is the agency document you click.</p>
+<h2>Try it before it is in the Chrome Web Store</h2>
+<ol><li>Download <a href="https://github.com/financeratecalc/financeratecalc.github.io/raw/main/extension/dist/{E(zipname)}">{E(zipname)}</a> and unzip it into a folder.</li>
+<li>In Chrome, open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top right).</li>
+<li>Click <b>Load unpacked</b> and choose the folder.</li>
+<li>Ask an assistant &ldquo;What is the 401(k) contribution limit?&rdquo; and point at the amount in its answer.</li></ol>
+<h2>Limits</h2>
+<p>It knows only the amounts in its table: US federal retirement, tax, Social Security and national mortgage limits, not county limits, state amounts or anything else. It reads a paragraph, not the whole conversation, so an answer that names the year two paragraphs earlier may be marked as out of date. It is not tax, legal or financial advice. Errors: <a href="/corrections.html">corrections log</a>. Source code: <a href="https://github.com/financeratecalc/financeratecalc.github.io/tree/main/extension">extension/</a>.</p>
+<p class="small">Built by <code>scripts/build_figure_check_page.py</code>.</p>
+</div></body></html>
+"""
+
+
+if __name__ == "__main__":
+    h = page()
+    if "--check" in sys.argv:
+        if not os.path.exists(OUT) or open(OUT, encoding="utf-8").read() != h: raise SystemExit("figure-check.html is not current")
+        print("figure-check.html current")
+    else:
+        open(OUT, "w", encoding="utf-8").write(h); print("wrote figure-check.html")

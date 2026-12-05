@@ -1,0 +1,122 @@
+// FRC Figure Check — content script.
+// Marks US official amounts (401(k), standard deduction, Social Security, FHA and conforming limits ...) in the text of
+// AI assistant pages, by the date they are in force. The table (table.js) ships inside the extension: nothing is sent
+// anywhere, nothing is stored, no network request is made.
+//
+// The page itself is never changed: amounts are underlined with the CSS Custom Highlight API, and the note appears in a
+// small box added at the end of the document only while the pointer is over an amount. The assistant's own page code
+// therefore never sees a node it did not create.
+(() => {
+  "use strict";
+  const T = self.FRC_TABLE;
+  if (!T || !Array.isArray(T.entries) || !(window.CSS && CSS.highlights && window.Highlight)) return;
+  const DAY = 864e5;
+  const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+  const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEXTAREA", "INPUT", "SELECT", "CODE", "PRE", "SVG"]);
+  const BLOCK = /^(P|LI|TD|TH|DIV|SECTION|ARTICLE|BLOCKQUOTE|H[1-6]|DD|DT)$/;
+  const CURRENT_WORD = /\b(current|currently|today|now|this year)\b/i;
+  const CLASSES = ["stale", "soon", "ok", "dated", "future"];
+
+  // one pattern per amount: 24500, 24,500 and 24_500, with or without $; not part of a longer number
+  const ents = T.entries.map((e) => {
+    const s = Number(e.value).toLocaleString("en-US");
+    return { ...e, rx: new RegExp("(?<![\\d.,_])\\$?\\s?" + s.replace(/,/g, "[,_]?") + "(?![\\d_]|\\.\\d)", "g") };
+  });
+
+  // What the amount is on the reader's own date. Returns null when the text around it is about something else.
+  function judge(e, ctx) {
+    const low = ctx.toLowerCase();
+    if (!e.keywords.some((k) => low.includes(k))) return null;
+    const from = e.valid_from ? new Date(e.valid_from + "T00:00:00Z") : null;
+    const to = new Date(e.valid_to + "T00:00:00Z");
+    const years = (ctx.match(/(?<!\d)(20\d{2})(?!\d)/g) || []).map(Number);
+    const own = to.getUTCFullYear();
+    if (from && today < from) return { cls: "future", head: "Not yet in force", text: `${e.meaning}, in force from ${e.valid_from}.` };
+    if (today <= to) {
+      const days = Math.round((to - today) / DAY);
+      const next = e.next ? ` From ${e.next_from}: ${e.next}.` : "";
+      return { cls: days <= 45 && e.next ? "soon" : "ok", head: days <= 45 && e.next ? `Changes in ${days} days` : "In force",
+               text: `${e.meaning}, in force until ${e.valid_to}.${next}` };
+    }
+    // past its date: an old amount, unless the text says which year it belongs to and does not call it current
+    if (years.includes(own) && !years.some((y) => y > own) && !CURRENT_WORD.test(ctx))
+      return { cls: "dated", head: `A ${own} amount`, text: `${e.meaning}. Correct for ${own}; no longer in force.` };
+    // the table's newest known amount may itself be past its year by the time the reader looks: say so instead of calling it current
+    const now = today.getUTCFullYear() > e.now_year ? `the amount for ${today.getUTCFullYear()} (newest in this table: ${e.now}); see the agency source` : e.now;
+    return { cls: "stale", head: "Out of date", text: `${e.meaning}, in force until ${e.valid_to}. Now: ${now}.` };
+  }
+
+  function blockText(node) {
+    let n = node.parentElement;
+    while (n && !BLOCK.test(n.tagName)) n = n.parentElement;
+    return ((n || node.parentElement).textContent || "");
+  }
+
+  function skip(el) {
+    for (let n = el; n; n = n.parentElement) if (SKIP.has(n.tagName) || n.isContentEditable || n.id === "frc-fc-tip") return true;
+    return false;
+  }
+
+  let found = []; // {range, j, src}
+
+  function scan() {
+    const sets = Object.fromEntries(CLASSES.map((c) => [c, new Highlight()]));
+    const out = [];
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let tn;
+    while ((tn = w.nextNode())) {
+      const text = tn.nodeValue;
+      if (!text || text.length < 4 || !/\d{4}/.test(text.replace(/[,_]/g, ""))) continue;
+      if (!tn.parentElement || skip(tn.parentElement)) continue;
+      const bt = blockText(tn);
+      for (const e of ents) {
+        e.rx.lastIndex = 0; let m;
+        while ((m = e.rx.exec(text))) {
+          const at = bt.indexOf(m[0]);
+          const ctx = at >= 0 ? bt.slice(Math.max(0, at - 160), at + m[0].length + 160) : bt.slice(0, 400);
+          const j = judge(e, ctx);
+          if (!j) continue;
+          const r = new Range(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length);
+          sets[j.cls].add(r); out.push({ range: r, j, src: e.source });
+        }
+      }
+    }
+    for (const c of CLASSES) CSS.highlights.set("frc-" + c, sets[c]);
+    found = out;
+  }
+
+  // the note: one small box, shown only while the pointer is over a marked amount
+  const tip = document.createElement("div");
+  tip.id = "frc-fc-tip"; tip.hidden = true;
+  document.documentElement.appendChild(tip);
+  let hideTimer = null;
+  function show(hit, x, y) {
+    clearTimeout(hideTimer);
+    tip.className = "frc-tip-" + hit.j.cls;
+    tip.replaceChildren();
+    const b = document.createElement("b"); b.textContent = hit.j.head;
+    const p = document.createElement("div"); p.textContent = hit.j.text;
+    const a = document.createElement("a"); a.href = hit.src; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Agency source";
+    const f = document.createElement("div"); f.className = "frc-tip-foot"; f.textContent = "FRC Figure Check · table of " + T.generated;
+    tip.append(b, p, a, f);
+    tip.style.left = Math.min(x + 12, innerWidth - 340) + "px"; tip.style.top = (y + 16) + "px"; tip.hidden = false;
+  }
+  tip.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+  tip.addEventListener("mouseleave", () => { tip.hidden = true; });
+  document.addEventListener("mousemove", (ev) => {
+    if (tip.contains(ev.target)) return;
+    const hit = found.find((h) => [...h.range.getClientRects()].some((q) => ev.clientX >= q.left - 1 && ev.clientX <= q.right + 1 && ev.clientY >= q.top - 1 && ev.clientY <= q.bottom + 1));
+    if (hit) show(hit, ev.clientX, ev.clientY);
+    else if (!tip.hidden) { clearTimeout(hideTimer); hideTimer = setTimeout(() => { tip.hidden = true; }, 350); }
+  }, { passive: true });
+
+  // answers arrive word by word: scan again once the page has been quiet for a moment
+  let timer = null;
+  new MutationObserver((muts) => {
+    if (muts.every((m) => tip.contains(m.target))) return;
+    clearTimeout(timer); timer = setTimeout(scan, 900);
+  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  scan();
+  self.FRC_FC_SCAN = scan;   // used by the test page only
+  self.FRC_FC_FOUND = () => found.map((h) => ({ text: h.range.toString(), cls: h.j.cls }));
+})();
