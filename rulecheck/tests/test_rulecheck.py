@@ -15,6 +15,8 @@ CASES = [  # (file content, today, expected class for the value, value)
   ("// 2025 contribution limits\nconst LIMITS_2025 = {\n  traditional401k: 23500,\n};", "2026-12-05", "dated_correct", "23500"),
   ("export const TAX_YEAR = 2025;\n\n\n\nexport const CONTRIBUTION_LIMITS = {\n  '401k': { under50: 23_500, over50: 31_000 },\n};", "2026-12-05", "presented_as_current", "23_500"),
   ("Social Security wage base: $176,100", "2026-12-05", "presented_as_current", "176,100"),
+  ("FEIE_MAX = 130000  # foreign earned income exclusion", "2026-12-05", "presented_as_current", "130000"),
+  ("Foreign earned income exclusion for 2026: $132,900", "2026-12-05", "expiring", "132,900"),
 ]
 fails = 0
 for i, (text, today, want, val) in enumerate(CASES):

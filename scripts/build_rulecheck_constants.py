@@ -13,6 +13,7 @@ KW = {"deferral": ["401(k)", "401k", "403(b)", "403b", "elective deferral", "def
       "simple": ["simple ira", "simple 401", "simple plan", "simple retirement"],
       "std_mfj": ["standard deduction"], "std_hoh": ["standard deduction"], "std_single": ["standard deduction"],
       "gift": ["gift", "annual exclusion"],
+      "feie": ["foreign earned income", "feie", "form 2555", "2555"],
       "taxable_max": ["social security", "wage base", "taxable maximum", "oasdi", "fica"],
       "earnings_test_under": ["earnings test", "earnings limit", "retirement earnings", "exempt amount", "social security"],
       "earnings_test_fra_year": ["earnings test", "earnings limit", "retirement earnings", "exempt amount", "social security"]}
@@ -22,7 +23,10 @@ PRIOR = [("irs-retirement-plan-limits-2026", "https://www.irs.gov/newsroom/401k-
          ("irs-inflation-adjustments-2026", "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions-individuals-and-workers",
           "IRS, One, Big, Beautiful Bill provisions (2025 standard deduction)", {"std_mfj": 31500, "std_hoh": 23625, "std_single": 15750}),
          ("ssa-cola-and-wage-base-2026", "https://www.ssa.gov/news/en/cola/factsheets/2025.html",
-          "SSA 2025 COLA fact sheet", {"taxable_max": 176100, "earnings_test_under": 23400, "earnings_test_fra_year": 62160})]
+          "SSA 2025 COLA fact sheet", {"taxable_max": 176100, "earnings_test_under": 23400, "earnings_test_fra_year": 62160}),
+         # From 0.3.1. The 2025 amount is the one IR-2025-103 prints as superseded ("up from $130,000 for tax year 2025").
+         ("irs-inflation-adjustments-2026", "https://www.irs.gov/newsroom/irs-releases-tax-inflation-adjustments-for-tax-year-2026-including-amendments-from-the-one-big-beautiful-bill",
+          "IRS News Release IR-2025-103, which prints the 2025 amount", {"feie": 130000})]
 def build():
     d = json.load(open(P, encoding="utf-8")); exp = json.load(open(os.path.join(R, "rules", "expiring.json"), encoding="utf-8"))
     base = [c for c in d["constants"] if not c.get("from_expiring") and not c.get("from_prior_year")]
@@ -57,8 +61,8 @@ def build():
             add.append({"value": v25, "kind": "usd", "meaning": "2025 " + c["item"], "valid_to": "2025-12-31",
                         "replaced_by": repl, "rule": rule["rule_id"], "keywords": KW[role], "source": src,
                         "replacement_values": [v26] + ([v27] if v27 else []), "from_prior_year": True, "source_2025": doc25})
-    d["constants"] = base + add; d["version"] = "0.3.0"; d["generated"] = "2026-12-05"
-    d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA); from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01; from version 0.3.0, the 2025 amounts they replaced. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
+    d["constants"] = base + add; d["version"] = "0.3.1"; d["generated"] = "2026-12-05"
+    d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA); from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01; from version 0.3.0, the 2025 amounts they replaced; from version 0.3.1, the foreign earned income exclusion. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
     return json.dumps(d, indent=1, ensure_ascii=False) + "\n"
 out = build()
 if "--check" in sys.argv:
