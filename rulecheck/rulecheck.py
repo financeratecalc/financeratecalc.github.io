@@ -28,7 +28,7 @@ CHANGELOG_RX = re.compile(r"(^|/)(changelog|changes|history|release[-_ ]?notes)(
 
 
 LIVE = "https://financeratecalc.com/rulecheck/constants.json"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 
 def load_constants(src):
@@ -72,6 +72,9 @@ def classify(line, ctx, c, path, today):
         pat = (r"(?<![\d.])" + str(int(rv)) + r"(?![\d])") if c["kind"] == "usd" else (r"(?<![\d.])" + ("%g" % rv).replace(".", r"\.") + r"0?\s?%")
         if re.search(pat, flat):
             return ("changelog", "the replacement value appears beside it")
+    # the line stores it under a name that says it is the earlier value (was_usd, previous_limit, prior_year_max, old_cap)
+    if re.search(r"(?<![a-z0-9])(was|prev|previous|prior|old|former|superseded)_[a-z0-9_]*", low):
+        return ("changelog", "stored as the earlier value (its name says so)")
     if c.get("role_check"):
         if re.search(r"\b(loan limit|lending limit|max(imum)? loan|borrow up to|conforming limit)\b", win) and not re.search(r"\b(mip|mortgage insurance|premium|threshold)\b", win):
             return ("role_misuse", "$726,200 used as a loan limit; it is the FHA annual-MIP base-loan threshold (and the 2023 conforming baseline)")

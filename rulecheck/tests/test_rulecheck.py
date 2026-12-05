@@ -17,6 +17,8 @@ CASES = [  # (file content, today, expected class for the value, value)
   ("Social Security wage base: $176,100", "2026-12-05", "presented_as_current", "176,100"),
   ("FEIE_MAX = 130000  # foreign earned income exclusion", "2026-12-05", "presented_as_current", "130000"),
   ("Foreign earned income exclusion for 2026: $132,900", "2026-12-05", "expiring", "132,900"),
+  ('{\n "item": "foreign earned income exclusion",\n "limit_usd": 132900,\n "match": "foreign earned income exclusion",\n "added": "2026-12-05",\n "was_usd": 130000\n}', "2026-12-05", "changelog", "130000"),
+  ("previous_feie = 130000  # foreign earned income exclusion", "2026-12-05", "changelog", "130000"),
 ]
 fails = 0
 for i, (text, today, want, val) in enumerate(CASES):
