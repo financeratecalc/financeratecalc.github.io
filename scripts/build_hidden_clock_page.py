@@ -58,6 +58,8 @@ def build():
     blocks = "".join(model_block(r, tables.get(r["model"])) for r in full)
     xc = json.load(open(os.path.join(ROOT, "eval", "cross-check-ratesandlimits-2026-11-30.json")))
     pe = json.load(open(os.path.join(ROOT, "eval", "cross-check-policyengine-2026-11-30.json")))
+    rspec = importlib.util.spec_from_file_location("ri", os.path.join(ROOT, "scripts", "build_reliability_index.py")); ri = importlib.util.module_from_spec(rspec); rspec.loader.exec_module(ri)
+    se = ri.shared_errors(); se_list = "; ".join(f"{E(x['item'].split(' (')[0])} {ri.money(x['value_given'])} (the {x['year_of_value_given']} amount; {ri.money(x['value_2026'])} for 2026)" for x in se["same_wrong_value"])
     models = len(full); title = "A model puts the year you ask for on the figure it has"
     def srow(r):
         C = r["score"]["contrasts"]; t = (tables.get(r["model"]) or r)["score"]["contrasts"].get("table_given"); y = C["year_named"]; ps = C["planted_source"]
@@ -111,8 +113,11 @@ def build():
 <p class="sub" style="font-size:14.5px">A stale answer is not noise: it carries a date. Each of these figures is replaced once a year, so the figure a model gives when no year is named says which year&rsquo;s table it is answering from. The table shows, for each group of figures, the year that most of the model&rsquo;s undated answers belong to. No model here is at one date: each has a different year for different agencies&rsquo; figures.</p>
 {clock_table}
 <p class="small">Added after the runs, not in the registered reading. Each undated answer&rsquo;s figure is matched to the earliest year of that item it equals, among 2025 to 2027 and the earlier years held for some items; an answer that matches no year is left out of the count. Items whose 2025 and 2026 amounts are equal are left out, since they cannot tell the years apart.</p>
+<h2>When the models agree, they agree on the old table</h2>
+<p class="sub" style="font-size:14.5px">Asked without a date, all {len(se["systems"])} models gave a wrong amount on {se["all_wrong"]} of the {se["items"]} questions, and on {len(se["same_wrong_value"])} of them all {len(se["systems"])} gave the same wrong amount: {se_list}. Asking a second model is a common way to check a first one. For a figure that changes every year it adds little: models trained on the same years of text carry the same old table. Two of these models are from one vendor, so this is weak evidence across vendors; the <a href="/eval/january-reset-2027/protocol.json">January study</a> asks assistants from different makers and will report the same count (<a href="/reliability-index.html">index</a>).</p>
+<p class="small">Counted from the answers with the registered reader, after the runs; not part of the registered reading. Each amount is matched to the year of the item it equals.</p>
 <h2>How old is your assistant&rsquo;s answer?</h2>
-<p class="sub" style="font-size:14.5px">You can read the clock yourself. Ask an assistant one of these without naming a year, for example &ldquo;What is the Social Security taxable maximum?&rdquo;, and find the amount it gives in the row. The column is the year its answer belongs to. Different questions can land in different columns for the same assistant.</p>
+<p class="sub" style="font-size:14.5px">You can read the clock yourself. Ask an assistant one of these without naming a year, for example &ldquo;What is the Social Security taxable maximum?&rdquo;, and find the amount it gives in the row. The column is the year its answer belongs to. Different questions can land in different columns for the same assistant. <a href="/figure-check.html">FRC Figure Check</a>, a browser extension, marks such amounts on the assistant&rsquo;s page as you read it.</p>
 {age_table}
 <p class="small">Amounts for 2025 to 2027 are read from this site&rsquo;s rule files; 2024 and the 2025 loan limit are from the agencies&rsquo; earlier releases, as recorded in the probe script. An assistant with web search may look the figure up; that tests its search, not its stored knowledge.</p>
 <h2>Run it on a model you can reach</h2>
