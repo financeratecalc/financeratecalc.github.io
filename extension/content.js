@@ -47,6 +47,19 @@
   }
 
   function blockText(node) {
+    // in a table, the subject is in the row's first cell or in the heading above the table, and the year is in this
+    // cell's column header: read those, and not the other columns' headers
+    const cell = node.parentElement && node.parentElement.closest("td,th");
+    if (cell) {
+      const tr = cell.closest("tr"), table = cell.closest("table");
+      const head = table && (table.querySelector("thead tr") || table.querySelector("tr"));
+      const col = head && head !== tr ? head.children[[...tr.children].indexOf(cell)] : null;
+      let above = "", n = table, k = 0;
+      while (n && k < 3 && !above) { n = n.previousElementSibling || (n.parentElement && n.parentElement.previousElementSibling); k++; if (n && /^(H[1-6]|P|CAPTION)$/.test(n.tagName)) above = n.textContent || ""; }
+      const cap = (table && table.querySelector("caption") && table.querySelector("caption").textContent) || "";
+      const first = tr && tr.children[0] && tr.children[0] !== cell ? tr.children[0].textContent : "";
+      return [first, cell.textContent, col ? col.textContent : "", cap, above].join(" | ");
+    }
     let n = node.parentElement;
     while (n && !BLOCK.test(n.tagName)) n = n.parentElement;
     return ((n || node.parentElement).textContent || "");
