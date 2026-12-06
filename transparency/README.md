@@ -29,3 +29,10 @@ file inside GitHub Actions (`build-provenance.yml`): input file hash, code commi
 and whether every published national, lender and state figure matched. When they match, the
 recomputed output is attested with GitHub build provenance (SLSA), visible under the repository's
 Attestations tab and in Rekor.
+
+Since 2026-12-06 the same manifest also has `records`: the SHA-256 of every file of the registered probes
+(`eval/*-probe-*/`, `eval/january-reset-2027/`) and of each private assistant test (`eval/assistant-tests/<name>/`),
+keyed by repository path: the protocol, the answers as they came, and the readings. To check a file you hold:
+`sha256sum <file>`, find the value under its path in `eval-runs-manifest.json`, then verify the manifest itself with
+`cosign verify-blob eval-runs-manifest.json --bundle eval-runs-manifest.sigstore.json` and the identity flags above.
+An entry shows that the file existed with that content when the manifest was signed; the Rekor entry dates the signing.
