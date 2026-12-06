@@ -20,7 +20,8 @@ def get(**p):
     url = "https://api.adzuna.com/v1/api/jobs/us/search/1?" + urllib.parse.urlencode(q)
     try: return json.load(urllib.request.urlopen(url, timeout=60))
     except urllib.error.HTTPError as x:
-        sys.exit(f"call {calls} failed: HTTP {x.code} {re.sub(r'\\s+', ' ', x.read().decode('utf-8', 'replace'))[:300]} | parameters: {sorted(p)}")
+        body = x.read().decode("utf-8", "replace"); t = re.search(r"<title>(.*?)</title>", body, re.S)
+        print(f"\n== call {calls} refused: HTTP {x.code} ({(t.group(1) if t else body[:120]).strip()}) | parameters sent: {sorted(p)}"); return None
 
 def describe(tag, d, floor_year):
     rs = d.get("results", []); print(f"\n== {tag}: top-level keys {sorted(k for k in d if not k.startswith('__'))}, count={d.get('count')}, results on page={len(rs)}")
@@ -38,9 +39,17 @@ def describe(tag, d, floor_year):
 def main():
     st = sys.argv[1]; floor = [p["amount"] for p in H[st]["periods"] if p["effective_from"] == "2026-01-01"][0]; fy = floor * 2080
     print(f"{st}: 2026 general rate ${floor:.2f}; x 2080 = ${fy:,.0f}")
-    describe("lowest stated pay, 50 ads", get(where=st, results_per_page=50, sort_by="salary", sort_dir="up", salary_include_unknown=0), fy)
-    describe("newest 50 ads, any pay", get(where=st, results_per_page=50, sort_by="date"), fy)
-    for tag, p in (("all ads", {}), ("ads with stated or estimated pay at or below the annualised floor", {"salary_max": int(fy)})):
-        d = get(where=st, results_per_page=1, **p); print(f"\n== count, {tag}: {d.get('count')}")
+    # only parameters shown in the provider's own examples first; each unverified parameter gets its own call so a refusal names it
+    d = get(where=st, results_per_page=50)
+    if d is None: print("the plainest request was refused; nothing else is asked"); return
+    describe("50 ads, default order", d, fy)
+    d = get(where=st, results_per_page=50, sort_by="salary")
+    if d: describe("50 ads, sort_by=salary (documented; highest first is expected)", d, fy)
+    d = get(where=st, results_per_page=50, sort_by="salary", sort_dir="up")
+    if d: describe("50 ads, lowest pay first (sort_dir is not in the page we read)", d, fy)
+    d = get(where=st, results_per_page=1, salary_max=int(fy))
+    if d: print(f"\n== count with salary_max={int(fy)} (not in the page we read): {d.get('count')}")
+    d = get(where=st, results_per_page=1, salary_max=int(fy), salary_include_unknown=0)
+    if d: print(f"\n== same, salary_include_unknown=0: {d.get('count')}")
     print(f"\ncalls used: {calls} of {MAX_CALLS}")
 main()
