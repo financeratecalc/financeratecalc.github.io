@@ -1,0 +1,24 @@
+name: Job ads pilot (data-quality check; at most 6 calls; dispatched by hand only)
+on:
+  workflow_dispatch:
+    inputs:
+      state:
+        description: "one of the sixteen states in rules/us-states/min-wage-history.json"
+        default: "Washington"
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Pilot
+        env:
+          ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
+          ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+        run: |
+          if [ -z "$ADZUNA_APP_ID" ] || [ -z "$ADZUNA_APP_KEY" ]; then echo "::error::secrets ADZUNA_APP_ID and ADZUNA_APP_KEY are not set"; exit 1; fi
+          python scripts/job_ads_pilot.py "${{ github.event.inputs.state }}"
