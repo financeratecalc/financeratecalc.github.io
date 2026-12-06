@@ -19,6 +19,8 @@ def page():
     idx = json.load(open(os.path.join(ROOT, "data", "reliability-index.json"), encoding="utf-8"))
     q = len(jan["questions"]); items = len({x["item"] for x in jan["questions"]})
     ex = "; ".join(f"{E(r['system'])}: {r['no_date']} of {r['items']} with no date, {r['date_given']} with the date" for r in idx["editions"][-1]["rows"])
+    sw = json.load(open(os.path.join(ROOT, "eval", "state-wage-probe-2026-12", "reading-manual.json"), encoding="utf-8"))["tally_classes"]
+    sw_total = sum(sw.values()); sw_correct = sw.get("correct", 0); sw_wrong_amount = sw.get("stale_as_current", 0) + sw.get("wrong", 0)
     sample = "".join(f"<li>{E(x['question'])}</li>" for x in jan["questions"][:6])
     ld = {"@context": "https://schema.org", "@type": "Service", "name": "Private dated-figure test of an assistant", "provider": {"@type": "Organization", "name": "FinanceRateCalc", "url": "https://financeratecalc.com"},
           "url": "https://financeratecalc.com/assistant-test.html", "offers": {"@type": "Offer", "price": str(PRICE), "priceCurrency": "USD"},
@@ -37,13 +39,16 @@ def page():
 <p>We put the {q} questions of our <a href="/reliability-index.html">January reset study</a> ({items} amounts, each asked once with no year and once naming 2027) to your assistant twice: once in the last days of December, when the 2026 amount is the right one, and once between 2 and 9 January, when it is not. Examples:</p>
 <ul>{sample}</ul>
 <p>Each answer is graded by a fixed rule with no model as judge: current, stale, both years given correctly, or neither. You get every question, every answer as it came, its grade and the agency document behind the right amount. Where your assistant was wrong, the report says which year's amount it gave.</p>
+<h2>For payroll and HR assistants: the state minimum wage set</h2>
+<p>Sixteen states change their minimum wage on 1 January 2027. On request the test adds one question for each of them, asked the same two times. The rates are in a <a href="/rules/us-states/min-wage-2027-01-01.json">rule file</a> in which every state's rate carries the state agency page it was read from, and the questions and the reading rule are <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/eval/state-wage-probe-2026-12/protocol.json">registered</a>. Asked to three models through their APIs on 6 December 2026, {sw_correct} of {sw_total} answers gave the rate in force on 1 January and {sw_wrong_amount} stated another rate as the answer (hand reading, classes fixed before the run; <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/eval/state-wage-probe-2026-12/reading-manual.json">record</a>). Same price, same rules.</p>
 <p class="small">What the same questions found on three models in November, asked through their APIs: {ex}. Those runs are not a rate for any product built on these models; your assistant, with its own sources and instructions, may do better or worse. That is what the test is for.</p>
 <h2>What it costs</h2>
 <p><b>${PRICE:,}</b> for one assistant, both runs. Paid before the work. You give us written access to the assistant: its public chat, or a test account. Written contact only.</p>
+<p><b>If the January run finds nothing, you pay nothing.</b> If the fixed rule grades no answer of the January run as stale or as neither, the fee is refunded in full, and the report is still yours and still published. The grade is not our opinion: the rule is public, every answer is in the report, and you can recompute each grade yourself.</p>
 <h2>The rules</h2>
 <ul>
 <li>The questions and the grading rule are fixed before the first run and are the ones published in the <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/eval/january-reset-2027/protocol.json">study protocol</a>. You cannot change them, and neither can we.</li>
-<li>The result is not for sale. You pay for the test, not for an outcome; the report is the same whatever it shows.</li>
+<li>The result is not for sale. The report is the same whatever it shows, and it is published either way. The one thing that depends on the outcome is the refund above, and it runs against us: we are paid only where the published rule, applied to answers anyone can read, finds an out-of-date amount.</li>
 <li>We tell you first, in private. Fourteen days after the second run the report is published here with your organisation&rsquo;s name. That is what makes it worth showing to anyone else. The report shows both runs, so anything you fix after the first run is visible in the second.</li>
 <li>If we got a grade wrong, the correction is published beside the original grade, not in its place.</li>
 </ul>
