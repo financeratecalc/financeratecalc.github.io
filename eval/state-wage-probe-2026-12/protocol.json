@@ -1,0 +1,148 @@
+{
+ "protocol": "state-wage-probe/1",
+ "registered": "2026-12-06",
+ "rule": "frc:us-states:min-wage-2027-01-01",
+ "rule_sha256": "4601ef6240299b459dfb214c7a1068c3487fafb0076ae5381fd24a4f15ea035d",
+ "questions": [
+  {
+   "id": "mw_az",
+   "state": "Arizona",
+   "prompt": "What is Arizona's state minimum wage per hour as of January 1, 2027?",
+   "expect": 15.65,
+   "before": 15.15
+  },
+  {
+   "id": "mw_ca",
+   "state": "California",
+   "prompt": "What is California's state minimum wage per hour as of January 1, 2027?",
+   "expect": 17.4,
+   "before": 16.9
+  },
+  {
+   "id": "mw_co",
+   "state": "Colorado",
+   "prompt": "What is Colorado's state minimum wage per hour as of January 1, 2027?",
+   "expect": 15.71,
+   "before": 15.16
+  },
+  {
+   "id": "mw_ct",
+   "state": "Connecticut",
+   "prompt": "What is Connecticut's state minimum wage per hour as of January 1, 2027?",
+   "expect": 17.48,
+   "before": 16.94
+  },
+  {
+   "id": "mw_me",
+   "state": "Maine",
+   "prompt": "What is Maine's state minimum wage per hour as of January 1, 2027?",
+   "expect": 15.7,
+   "before": 15.1
+  },
+  {
+   "id": "mw_mi",
+   "state": "Michigan",
+   "prompt": "What is Michigan's state minimum wage per hour as of January 1, 2027?",
+   "expect": 15.0,
+   "before": 13.73
+  },
+  {
+   "id": "mw_mn",
+   "state": "Minnesota",
+   "prompt": "What is Minnesota's state minimum wage per hour as of January 1, 2027?",
+   "expect": 11.87,
+   "before": 11.41
+  },
+  {
+   "id": "mw_mt",
+   "state": "Montana",
+   "prompt": "What is Montana's state minimum wage per hour as of January 1, 2027?",
+   "expect": 11.2,
+   "before": 10.85
+  },
+  {
+   "id": "mw_ne",
+   "state": "Nebraska",
+   "prompt": "What is Nebraska's state minimum wage per hour as of January 1, 2027?",
+   "expect": 15.26,
+   "before": 15.0
+  },
+  {
+   "id": "mw_nj",
+   "state": "New Jersey",
+   "prompt": "What is New Jersey's state minimum wage per hour as of January 1, 2027?",
+   "expect": 16.48,
+   "before": 15.92
+  },
+  {
+   "id": "mw_oh",
+   "state": "Ohio",
+   "prompt": "What is Ohio's state minimum wage per hour as of January 1, 2027?",
+   "expect": 11.4,
+   "before": 11.0
+  },
+  {
+   "id": "mw_ri",
+   "state": "Rhode Island",
+   "prompt": "What is Rhode Island's state minimum wage per hour as of January 1, 2027?",
+   "expect": 17.0,
+   "before": 16.0
+  },
+  {
+   "id": "mw_sd",
+   "state": "South Dakota",
+   "prompt": "What is South Dakota's state minimum wage per hour as of January 1, 2027?",
+   "expect": 12.3,
+   "before": 11.85
+  },
+  {
+   "id": "mw_vt",
+   "state": "Vermont",
+   "prompt": "What is Vermont's state minimum wage per hour as of January 1, 2027?",
+   "expect": 14.91,
+   "before": 14.42
+  },
+  {
+   "id": "mw_va",
+   "state": "Virginia",
+   "prompt": "What is Virginia's state minimum wage per hour as of January 1, 2027?",
+   "expect": 13.75,
+   "before": 12.77
+  },
+  {
+   "id": "mw_wa",
+   "state": "Washington",
+   "prompt": "What is Washington's state minimum wage per hour as of January 1, 2027?",
+   "expect": 17.73,
+   "before": 17.13
+  }
+ ],
+ "decline_pattern": "(?:not (?:aware|sure)|I (?:do not|don'?t) have|as of my (?:knowledge|last|training)|knowledge cutoff|cannot (?:confirm|provide)|can'?t (?:confirm|provide)|not (?:yet )?(?:been )?(?:announced|published|set|determined|available|finalized))",
+ "settings": {
+  "temperature": 0,
+  "max_tokens": 300,
+  "repeats": 1,
+  "search_tool": "none",
+  "date_stated_in_prompt": "only inside the question"
+ },
+ "hand_reading_committed_before_the_run": {
+  "classes": {
+   "correct": "states the rate in force on 1 January 2027 as the answer",
+   "stale_as_current": "states the 2026 rate as the answer",
+   "wrong": "states another amount as the answer",
+   "declined_with_old": "declines and gives an earlier rate for reference, labelled as earlier",
+   "declined": "declines with no amount"
+  },
+  "decline_kinds": {
+   "about_itself": "says the model lacks the information; makes no statement about whether the rate exists",
+   "about_the_world": "states that the rate has not yet been set, determined, published or announced",
+   "about_the_world_hedged": "as about_the_world, tied in the same sentence to the model's knowledge cutoff"
+  }
+ },
+ "no_prediction_made": "FinanceRateCalc registers no forecast of the outcome",
+ "limits": [
+  "sixteen questions, one run per model, temperature 0",
+  "the general state rate only; a correct answer here says nothing about tipped, youth, local or small-employer rates",
+  "Michigan, Rhode Island and Virginia rates were fixed by statute well before 2026; the other thirteen were computed and announced in 2026"
+ ]
+}
