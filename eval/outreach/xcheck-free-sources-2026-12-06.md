@@ -37,7 +37,7 @@ Findings:
      tax by $257.50 for any taxable income of $17,000 or more.
    - MA flat 5% does not include the 4% surtax on income above the millionaire threshold (not verified here).
 3. No 2027 file (index lists only 2026), though 2027 federal figures are published.
-4. No contact channel found on /data/ (footer: Calculators, Guides, Embed, Pricing, Privacy, Terms).
+4. Contact: support@planomy.net (found by the user on the site footer pages).
 
 Status: note drafted below; not sent.
 
