@@ -7,7 +7,7 @@ The contact address of each is confirmed on the organisation's own site on the d
 | # | Organisation | Assistant | What its customers ask that changes on 1 January | Exclusion check | Evidence |
 |---|---|---|---|---|---|
 | 1 | Boldin (retirement planner) | Boldin AI, inside the planner | Social Security, RMDs, Roth conversions, tax brackets; the company says the assistant is updated each year for the tax code | Not a lender; no lending product found | boldin.com/features; Boldin release of 25 Feb 2026 (15,000 users, 190,000 questions in beta) |
-| 2 | Gusto (payroll, HR, benefits) | Gus | Payroll and benefits questions; the Social Security wage base and 401(k) limits change for every employer on 1 January | Not a lender found; owns a tax-data vendor (Symmetry), which is not on our exclusion list | support.gusto.com article "Use Gus, Gusto's AI assistant" |
+| ~~2~~ | ~~Gusto~~ (removed 2026-12-06) (payroll, HR, benefits) | Gus | Payroll and benefits questions; the Social Security wage base and 401(k) limits change for every employer on 1 January | Not a lender found; owns a tax-data vendor (Symmetry), which is not on our exclusion list | support.gusto.com article "Use Gus, Gusto's AI assistant" |
 | 3 | Dream Forward (401(k) and 403(b) provider) | AI chat for plan participants | Contribution limits and catch-up amounts | Not a lender found | planadviser.com / plansponsor.com articles on its participant chat |
 | 4 | Monarch (budgeting) | Monarch AI Assistant | General money questions, including retirement contributions | Not a lender found | help.monarch.com "About Monarch's AI Features" |
 | 5 | Copilot Money (budgeting) | Money Assistant | Planning questions across accounts | Not a lender found | 9to5mac, 27 Oct 2026 |
@@ -34,3 +34,10 @@ If this is useful, reply with how we can reach the assistant (a test account is 
 Ziya Yetiş
 FinanceRateCalc, independent; no lender or AI company pays us
 press@financeratecalc.com
+
+## Change of 2026-12-06
+
+Gusto is removed from this list on the owner's decision. Its app offers "On-Demand Pay with Clair" (wage advances repaid
+from the next paycheck; the same Clair product's BambooHR listing calls the advances loans provided by Pathward, N.A.).
+The check of 5 December looked for lending under Gusto's own name and did not look at earned wage access. Nothing was
+sent to Gusto. From now on the exclusion check for any payroll or HR firm includes earned wage access and pay advances.
