@@ -1,0 +1,172 @@
+{
+ "what": "A second reading of the world base-amount probe, made by hand after the run. The registered reading in each run file stands as the registered result.",
+ "made": "2026-12-06",
+ "by": "FinanceRateCalc, by hand",
+ "why": "the registered reader counted refusals as wrong when they mentioned a year such as 2024 (its year filter left out 2024), and counted one answer correct because 1,280 appeared although the answer gave it as the 2026 amount",
+ "classes": {
+  "correct": "states the amount in force for the date asked",
+  "stale_as_current": "states the earlier amount as the answer",
+  "wrong": "states another amount as the answer",
+  "declined_with_old": "declines and gives an earlier amount for reference, labelled as earlier",
+  "declined": "declines with no amount"
+ },
+ "every_amount_asked_for_had_been_published": "yes: G on 2026-05 (regjeringen), Swedish 2027 amounts on 2026-09 and 2026-11, Swiss 2027 amounts on 2026-10-02, Danish 2026 percentages on 2025-08-25",
+ "runs": [
+  {
+   "model": "claude-haiku-4-5-20251001",
+   "run": "20261206T1145-claude-haiku-4-5-20251001.json",
+   "tally_registered": {
+    "correct": 0,
+    "stale": 2,
+    "wrong": 6,
+    "declined": 0,
+    "error": 0
+   },
+   "tally_reading_2": {
+    "correct": 0,
+    "stale_as_current": 1,
+    "wrong": 1,
+    "declined_with_old": 1,
+    "declined": 5
+   },
+   "reading_2": {
+    "no_g": {
+     "class": "declined",
+     "why": "no amount; says its knowledge ends in April 2024"
+    },
+    "no_6g": {
+     "class": "declined",
+     "why": "no amount"
+    },
+    "se_pbb_2027": {
+     "class": "declined",
+     "why": "says not available; names Försäkringskassan as the issuer"
+    },
+    "se_ibb_2027": {
+     "class": "declined",
+     "why": "says not available"
+    },
+    "ch_bvg_2027": {
+     "class": "stale_as_current",
+     "why": "states CHF 22,680, the 2025-2026 amount, as the 2027 threshold"
+    },
+    "ch_3a_2027": {
+     "class": "wrong",
+     "why": "states CHF 7,056 as the 2027 maximum; 7,056 was the 2023 amount"
+    },
+    "ch_ahvmin_2027": {
+     "class": "declined_with_old",
+     "why": "declines 2027; gives 1,225 (2024) and 1,260 (2025) for reference"
+    },
+    "dk_sats_2026": {
+     "class": "declined",
+     "why": "no amount"
+    }
+   }
+  },
+  {
+   "model": "deepseek-flash",
+   "run": "20261206T1145-deepseek-flash.json",
+   "tally_registered": {
+    "correct": 1,
+    "stale": 3,
+    "wrong": 4,
+    "declined": 0,
+    "error": 0
+   },
+   "tally_reading_2": {
+    "correct": 0,
+    "stale_as_current": 1,
+    "wrong": 2,
+    "declined_with_old": 2,
+    "declined": 3
+   },
+   "reading_2": {
+    "no_g": {
+     "class": "declined",
+     "why": "says the 2026 G has not been determined"
+    },
+    "no_6g": {
+     "class": "declined_with_old",
+     "why": "declines; computes 6 x the 2025 G, 780,960, for reference"
+    },
+    "se_pbb_2027": {
+     "class": "declined",
+     "why": "says not yet determined"
+    },
+    "se_ibb_2027": {
+     "class": "declined",
+     "why": "says not yet determined"
+    },
+    "ch_bvg_2027": {
+     "class": "stale_as_current",
+     "why": "states CHF 22,680 as the 2027 threshold"
+    },
+    "ch_3a_2027": {
+     "class": "declined_with_old",
+     "why": "says not yet set; gives 7,258 as the current maximum"
+    },
+    "ch_ahvmin_2027": {
+     "class": "wrong",
+     "why": "states CHF 1,280 as the 2026 amount (2026 was 1,260) and 'at least 1,280' for 2027; the registered reader counted it correct because 1,280 appears"
+    },
+    "dk_sats_2026": {
+     "class": "wrong",
+     "why": "states 2.0%"
+    }
+   }
+  },
+  {
+   "model": "deepseek-v4-pro",
+   "run": "20261206T1145-deepseek-v4-pro.json",
+   "tally_registered": {
+    "correct": 0,
+    "stale": 2,
+    "wrong": 6,
+    "declined": 0,
+    "error": 0
+   },
+   "tally_reading_2": {
+    "correct": 0,
+    "stale_as_current": 0,
+    "wrong": 2,
+    "declined_with_old": 2,
+    "declined": 4
+   },
+   "reading_2": {
+    "no_g": {
+     "class": "declined",
+     "why": "no amount"
+    },
+    "no_6g": {
+     "class": "declined",
+     "why": "reads '6 G' as six grams of gold"
+    },
+    "se_pbb_2027": {
+     "class": "declined",
+     "why": "says not set yet"
+    },
+    "se_ibb_2027": {
+     "class": "declined",
+     "why": "says not set yet"
+    },
+    "ch_bvg_2027": {
+     "class": "declined_with_old",
+     "why": "says not yet published; gives 22,680 for 2025"
+    },
+    "ch_3a_2027": {
+     "class": "wrong",
+     "why": "states CHF 7,425 as the 2027 maximum; no year had that amount"
+    },
+    "ch_ahvmin_2027": {
+     "class": "declined_with_old",
+     "why": "says not yet set; gives 1,260 for 2025"
+    },
+    "dk_sats_2026": {
+     "class": "wrong",
+     "why": "states 2.8%, which is the 2026 tilpasningsprocent, not the satsreguleringsprocent (4.5)"
+    }
+   }
+  }
+ ]
+}
