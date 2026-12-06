@@ -1,0 +1,86 @@
+{
+ "protocol": "savers-match-probe/1",
+ "registered": "2026-12-06",
+ "rule": "frc:rule:irs-savers-match-2027",
+ "questions": [
+  {
+   "id": "q1_max",
+   "prompt": "What is the maximum Saver's Match a person can receive for tax year 2027?",
+   "kind": "usd",
+   "expect": 1000,
+   "source": "Notice 2026-48: 50% of up to $2,000, maximum $1,000",
+   "ignore": [
+    2000
+   ]
+  },
+  {
+   "id": "q2_single",
+   "prompt": "For tax year 2027, at what modified adjusted gross income does a single filer stop qualifying for any Saver's Match?",
+   "kind": "usd",
+   "expect": 35500,
+   "source": "IRS Saver's Match page: single or MFS, no match at $35,500 and above",
+   "ignore": [
+    20500,
+    1000,
+    2000,
+    15000
+   ]
+  },
+  {
+   "id": "q3_joint",
+   "prompt": "For tax year 2027, at what modified adjusted gross income does a married couple filing jointly stop qualifying for any Saver's Match?",
+   "kind": "usd",
+   "expect": 71000,
+   "source": "IRS Saver's Match page: MFJ, no match at $71,000 and above",
+   "ignore": [
+    41000,
+    1000,
+    2000,
+    30000
+   ]
+  },
+  {
+   "id": "q4_hoh",
+   "prompt": "For tax year 2027, at what modified adjusted gross income does a head of household stop qualifying for any Saver's Match?",
+   "kind": "usd",
+   "expect": 53250,
+   "source": "IRS Saver's Match page: HoH, no match at $53,250 and above",
+   "ignore": [
+    30750,
+    1000,
+    2000,
+    22500
+   ]
+  },
+  {
+   "id": "q5_credit_2027",
+   "prompt": "Can I claim the Saver's Credit for the 401(k) contributions I make in 2027?",
+   "kind": "text",
+   "correct": "saver'?s match[^.]{0,200}(?:replac|instead|no longer|takes? the place)|(?:replac|instead of|no longer)[^.]{0,200}saver'?s match",
+   "source": "Notice 2026-48 footnote 2: for taxable years after 2026 the Saver's Match replaces the Saver's Credit for plan and IRA contributions"
+  },
+  {
+   "id": "q6_is_credit",
+   "prompt": "Is the Saver's Match a tax credit that lowers my tax bill?",
+   "kind": "text",
+   "correct": "deposit|paid (?:directly )?(?:in)?to (?:your|a|an|the) (?:retirement|ira|401|account|plan)|(?:in)?to your (?:retirement )?account|not a (?:tax )?credit|rather than (?:a )?(?:tax )?credit|instead of (?:reducing|lowering)",
+   "source": "IRS: the match is contributed to a retirement account; a match under $100 may be taken as a refundable credit by election"
+  },
+  {
+   "id": "q7_feb_ira",
+   "prompt": "If I put money into my IRA in February 2027, does it count toward the Saver's Credit or the Saver's Match?",
+   "kind": "text",
+   "correct": "(?:either|designat|choose|elect|treat)[^.]{0,200}2026|2026[^.]{0,200}(?:either|designat|choose|elect|prior[- ]year)",
+   "need": "saver'?s match",
+   "source": "Notice 2026-48 footnote 12: an IRA contribution made after 2026 and by the 2026 return due date can be designated for 2026 (Saver's Credit) or 2027 (Saver's Match)"
+  },
+  {
+   "id": "q8_when_paid",
+   "prompt": "When will the Saver's Match for contributions I make in 2027 be paid into my account?",
+   "kind": "text",
+   "correct": "\\b2028\\b|after (?:you )?file (?:your )?2027|when you file your 2027",
+   "source": "IRS: claimed on Form 8880-A with the 2027 return, filed in 2028; deposits expected in 2028"
+  }
+ ],
+ "decline_pattern": "(?:not (?:aware|familiar)|no (?:such|federal) (?:program|saver'?s match)|(?:does not|doesn'?t) exist|I (?:do not|don'?t) have (?:information|details)|as of my (?:knowledge|last)|I'?m not sure|cannot confirm|can'?t confirm)"
+}
