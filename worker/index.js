@@ -1841,13 +1841,17 @@ async function statementHTTP(request, env, path, url) {
   // Every digest issued for a figure is listed in the public repository (transparency/statement-digests.json, append-only, dated
   // by its commits), so an earlier reference can be told from a forged one without asking this server to remember anything.
   const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", toSign))].map(x => x.toString(16).padStart(2, "0")).join("");
-  let hist = [], histRead = true; try { const L = await getJSON("/transparency/statement-digests.json"); hist = (fs.test ? (L.test_vectors || {}) : (L.digests || {}))[id] || []; } catch { histRead = false; }
+  // A list that parses but lacks the section for this kind of Subject is a list that cannot be read, not an empty one:
+  // reading it as empty would report every earlier digest as never issued (C56 of draft-gruszka-scitt-statement-identification-06).
+  let hist = [], histRead = true; try { const L = await getJSON("/transparency/statement-digests.json"); const sec = fs.test ? L.test_vectors : L.digests; if (!sec || typeof sec !== "object" || Array.isArray(sec)) throw new Error("list section missing"); hist = sec[id] || []; } catch { histRead = false; }
   const inForce = fs.test ? (hist.length ? hist[hist.length - 1].digest : null) : digest;   // a test Subject can be fetched at an earlier revision; the statement in force is the last one listed
   const asked = (url.searchParams.get("digest") || "").toLowerCase();
   if (asked) {
     if (!/^[0-9a-f]{64}$/.test(asked)) return json({ error: "digest must be 64 hex characters: SHA-256 over the statement's to-be-signed structure" }, 400);
     if (!histRead) return new Response(JSON.stringify({ error: "The list of issued digests could not be read just now, so no answer is given: without it an earlier statement would be reported as never issued. Try again shortly." }), { status: 503, headers: { "Content-Type": "application/json", "Retry-After": "30", ...CORS } });
-    const row = hist.find(h => h.digest === asked), state = asked === inForce ? "current" : row ? (row.issued_in_error ? "issued_in_error" : "superseded") : "unrecognized";
+    // The list is read before the digest in force is compared: a digest the list marks as issued in error is never
+    // answered "current", even if it is the one served (C55 of draft-gruszka-scitt-statement-identification-06).
+    const row = hist.find(h => h.digest === asked), state = row && row.issued_in_error ? "issued_in_error" : asked === inForce ? "current" : row ? "superseded" : "unrecognized";
     return json({ iss: STMT_ISS, sub, ...(fs.test ? { [fs.demo ? "demonstration_subject" : "test_subject"]: true } : {}), asked_digest: asked, state, checked_at: new Date().toISOString(), checked_by: url.origin + path, current_digest: inForce, current_value: fs.statement.value, source_revision: fs.statement.source_revision || null,
       meaning: { current: "This is the statement the publisher issues for this figure now.", superseded: "The publisher issued this statement earlier and has since issued another for the same figure. Compare with the current one.", issued_in_error: "The publisher signed and served this statement by mistake; it was never the statement in force. Use the current one. The note says what was wrong.", unrecognized: "The publisher has no record of issuing a statement with this digest for this figure." }[state],
       ...(row && row.note ? { note_on_this_digest: row.note } : {}),
