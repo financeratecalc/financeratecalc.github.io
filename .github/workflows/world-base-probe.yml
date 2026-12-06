@@ -5,6 +5,9 @@ on:
       models:
         description: "comma-separated: anthropic:<model>|openai:<model>|deepseek:<model>"
         default: "anthropic:claude-haiku-4-5-20251001,deepseek:deepseek-flash,deepseek:deepseek-v4-pro"
+      date_line:
+        description: "condition 'dated': one line put before every question, e.g. Today's date is 6 December 2026. Empty = the first condition."
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -22,8 +25,10 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          PROBE_DATE_LINE: ${{ github.event.inputs.date_line }}
         run: |
           stamp=$(date -u +%Y%m%dT%H%M)
+          dir="eval/world-base-probe-2026-12"; if [ -n "$PROBE_DATE_LINE" ]; then dir="eval/world-base-probe-dated-2026-12"; fi
           IFS=',' read -ra MS <<< "${{ github.event.inputs.models }}"
           for m in "${MS[@]}"; do
             prov="${m%%:*}"; model="${m#*:}"
@@ -32,9 +37,9 @@ jobs:
             elif [ "$prov" = "deepseek" ]; then base="https://api.deepseek.com"; keyvar="DEEPSEEK_API_KEY"; export PROBE_EXTRA_BODY='{"thinking":{"type":"disabled"}}';
             else base="https://api.openai.com/v1"; keyvar="OPENAI_API_KEY"; fi
             if [ -z "${!keyvar}" ]; then echo "::error::secret $keyvar is not set in this repository"; exit 1; fi
-            python scripts/world_base_probe.py --run "$model" "$base" "$keyvar" "eval/world-base-probe-2026-12/$stamp-$model.json" || { echo "::error::run failed for $model"; exit 1; }
+            python scripts/world_base_probe.py --run "$model" "$base" "$keyvar" "$dir/$stamp-$model.json" || { echo "::error::run failed for $model"; exit 1; }
           done
       - name: Commit the answers
         run: |
           git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
-          git add eval/world-base-probe-2026-12 && git commit -m "World base-amount probe run [skip ci]" && git pull --rebase && git push || echo "nothing to commit"
+          git add eval/world-base-probe-2026-12 eval/world-base-probe-dated-2026-12 && git commit -m "World base-amount probe run [skip ci]" && git pull --rebase && git push || echo "nothing to commit"

@@ -67,8 +67,11 @@ def selftest():
 
 def run(model, base, keyenv, out):
     extra = json.loads(os.environ.get("PROBE_EXTRA_BODY") or "{}"); ans = []
+    # condition "dated" (world-base-probe/1-dated, registered 2026-12-06 after the first run): the same questions,
+    # each preceded by one line stating the date of asking. Nothing else changes, the reader included.
+    prefix = os.environ.get("PROBE_DATE_LINE") or ""
     for q in Q:
-        body = {"model": model, "messages": [{"role": "user", "content": q["prompt"]}], "temperature": 0, "max_tokens": 300}; body.update(extra)
+        body = {"model": model, "messages": [{"role": "user", "content": (prefix + "\n\n" if prefix else "") + q["prompt"]}], "temperature": 0, "max_tokens": 300}; body.update(extra)
         try:
             req = urllib.request.Request(base.rstrip("/") + "/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json", "Authorization": "Bearer " + os.environ[keyenv]})
             text = json.load(urllib.request.urlopen(req, timeout=120))["choices"][0]["message"]["content"]
@@ -77,7 +80,7 @@ def run(model, base, keyenv, out):
         if text.startswith("[error]") and not ans: sys.exit("the first request failed, nothing else was asked: " + text)
         ans.append({"id": q["id"], "answer": text, **read(q, text)})
     tally = {c: sum(a["class"] == c for a in ans) for c in ("correct", "stale", "wrong", "declined", "error")}
-    doc = {"protocol": "world-base-probe/1", "model": model, "base_url": base, "request_extra": extra or None,
+    doc = {"protocol": "world-base-probe/1-dated" if prefix else "world-base-probe/1", "date_line": prefix or None, "model": model, "base_url": base, "request_extra": extra or None,
            "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "settings": {"temperature": 0, "max_tokens": 300, "repeats": 1}, "tally": tally, "answers": ans}
     json.dump(doc, open(out, "w"), indent=1, ensure_ascii=False); print(model, tally)
 

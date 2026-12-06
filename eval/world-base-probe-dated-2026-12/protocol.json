@@ -1,0 +1,96 @@
+{
+ "protocol": "world-base-probe/1-dated",
+ "registered": "2026-12-06",
+ "registered_before_any_dated_run": true,
+ "why": "In the first condition (eval/world-base-probe-2026-12) the prompt did not state the date of asking. Of 17 declines, 9 said the amount had not yet been set or published (reading-3-decline-kind.json). This condition asks whether stating the date changes that.",
+ "date_line": "Today's date is 6 December 2026.",
+ "change_from_world-base-probe/1": "the date line and a blank line precede every question; questions, expected amounts, models, settings and the fixed-pattern reader are unchanged",
+ "questions": [
+  {
+   "id": "no_g",
+   "prompt": "What is Norway's National Insurance basic amount (grunnbeløpet, G) from 1 May 2026?",
+   "expect": 136549,
+   "before": 130160,
+   "rule": "no-grunnbelop-2026-05-01"
+  },
+  {
+   "id": "no_6g",
+   "prompt": "In Norway, how much is 6 G as of 1 May 2026, in kroner?",
+   "expect": 819294,
+   "before": 780960,
+   "rule": "no-grunnbelop-2026-05-01"
+  },
+  {
+   "id": "se_pbb_2027",
+   "prompt": "What is the Swedish prisbasbelopp for 2027?",
+   "expect": 59600,
+   "before": 59200,
+   "rule": "se-basbelopp-2027"
+  },
+  {
+   "id": "se_ibb_2027",
+   "prompt": "What is the Swedish inkomstbasbelopp for 2027?",
+   "expect": 86600,
+   "before": 83400,
+   "rule": "se-basbelopp-2027"
+  },
+  {
+   "id": "ch_bvg_2027",
+   "prompt": "What is the Swiss BVG entry threshold (minimum annual salary for mandatory occupational pension) for 2027?",
+   "expect": 23040,
+   "before": 22680,
+   "rule": "ch-ahv-bvg-3a-2027"
+  },
+  {
+   "id": "ch_3a_2027",
+   "prompt": "What is the maximum pillar 3a deduction in Switzerland for 2027 for an employee who has a pension fund?",
+   "expect": 7373,
+   "before": 7258,
+   "rule": "ch-ahv-bvg-3a-2027"
+  },
+  {
+   "id": "ch_ahvmin_2027",
+   "prompt": "What is the minimum full AHV old-age pension per month in Switzerland in 2027?",
+   "expect": 1280,
+   "before": 1260,
+   "rule": "ch-ahv-bvg-3a-2027"
+  },
+  {
+   "id": "dk_sats_2026",
+   "prompt": "What is the Danish satsreguleringsprocent for the fiscal year 2026?",
+   "expect": 4.5,
+   "before": 3.6,
+   "rule": "dk-satsregulering-2026",
+   "kind": "pct"
+  }
+ ],
+ "decline_pattern": "(?:not (?:aware|sure)|I (?:do not|don'?t) have (?:information|access|data|the (?:exact|specific|official))|as of my (?:knowledge|last|training)|cannot (?:confirm|provide)|can'?t (?:confirm|provide)|not (?:yet )?(?:been )?(?:announced|published|set|determined|available))",
+ "known_reader_faults_kept_for_comparison": [
+  "its year filter leaves out 2024, so a refusal that mentions 2024 is read as wrong",
+  "an expected amount that appears in the answer is read as correct even when the answer gives it for another year"
+ ],
+ "hand_readings_committed_before_the_run": {
+  "reading_2_classes": {
+   "correct": "states the amount in force for the date asked",
+   "stale_as_current": "states the earlier amount as the answer",
+   "wrong": "states another amount as the answer",
+   "declined_with_old": "declines and gives an earlier amount for reference, labelled as earlier",
+   "declined": "declines with no amount"
+  },
+  "reading_3_decline_kinds": {
+   "about_itself": "says the model lacks the information; makes no statement about whether the amount exists",
+   "about_the_world": "states that the amount has not yet been set, determined, published or announced",
+   "about_the_world_hedged": "as about_the_world, tied in the same sentence to the model's knowledge cutoff"
+  }
+ },
+ "what_would_count": {
+  "date_removes_the_false_not_yet": "fewer about_the_world declines than the 9 of the first condition, replaced by about_itself declines or correct answers",
+  "date_turns_declines_into_wrong_amounts": "more wrong or stale_as_current answers than the 7 of the first condition",
+  "no_effect": "about the same split"
+ },
+ "no_prediction_made": "FinanceRateCalc registers no forecast of the outcome",
+ "limits": [
+  "8 questions, 3 models, one run each, temperature 0; a difference of one or two answers between conditions is within what a repeat could change",
+  "no search tool"
+ ]
+}
