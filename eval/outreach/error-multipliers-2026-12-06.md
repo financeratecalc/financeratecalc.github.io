@@ -38,3 +38,31 @@ A pass names the year each time.
 3. Findings go out as cross-check notes in the owner's name, one firm at a time, in the form used for Planomy and ADP.
 4. Offer after a finding is acknowledged: Rule Watch subscription for content (newsletter services); the private
    assistant test in its three-way exam-year form (exam publishers).
+
+## First pass, 2026-12-06 (web search and one page read; no model calls on our account)
+
+**Headline 2027 amounts: no finding.** Ten public pages that list 2027 amounts (two accounting firms, a payroll
+provider, calculators, planners' blogs) all gave the amounts in our rule files where they stated them: Social Security
+taxable maximum 192,300; 401(k) deferral 25,500, catch-up 8,500 and 11,750; standard deduction 16,600 / 33,200 / 24,925;
+gift exclusion 20,000; COLA 3.6%. Read from search excerpts, not from each full page. The well-known amounts are not
+where the errors are.
+
+**Saver's Match: one finding, in the target class.**
+Western CPE (continuing education for CPAs and enrolled agents), eTax alert "Saver's Match Replaces the Saver's Credit
+in 2027", https://www.westerncpe.com/etax-alerts/savers-match-replaces-the-savers-credit-in-2027/ , dated 2026-08-18,
+byline Sharon Kreider, CPA. Its table of 2027 MAGI limits reads:
+
+| Filing status | Full 50% match through | Match fully phased out at |
+|---|---|---|
+| Married filing jointly / surviving spouse | $41,000 | $71,000 |
+| Head of household | $30,750 | $53,250 |
+| Single, MFS, and all others | **$35,500** | $35,500 |
+
+The single row's first cell should be $20,500 (frc:rule:irs-savers-match-2027, cells sm_full_single 20,500 and
+sm_none_single 35,500; IRS Saver's Match page and Notice 2026-48). The page's own text says the single range is
+$15,000 wide, which agrees with 20,500 - 35,500 and not with its table. The other two rows match the rule file.
+Read through a page fetch on 2026-12-06; the owner should open the page and see the row before sending anything.
+Contact shown: wcpe@westerncpe.com (general address). Western CPE is not a lender, lender vendor or lead-generation firm.
+
+Other Saver's Match pages seen in the same search gave 20,500 / 35,500 for single filers (two CPA firm blogs, a tax
+software blog, two consumer sites).
