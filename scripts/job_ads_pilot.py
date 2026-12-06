@@ -9,7 +9,7 @@ published as a finding. Dispatched by hand.
 """
 import collections, json, os, re, sys, urllib.parse, urllib.request, urllib.error
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-MAX_CALLS = 3; calls = 0
+MAX_CALLS = 2; calls = 0
 H = {s["state"]: s for s in json.load(open(os.path.join(R, "rules", "us-states", "min-wage-history.json"), encoding="utf-8"))["states"]}
 
 def get(**p):
@@ -51,9 +51,9 @@ def main():
     print(f"{st}: 2026 general rate ${floor:.2f}; x 2080 = ${fy:,.0f}")
     # second pilot, 3 calls: the first showed that where=Washington returns the Washington, D.C. area, that pay is annualised (hourly x 2080),
     # that salary_max works as a filter and sort_dir is refused
-    city = sys.argv[2] if len(sys.argv) > 2 else "Spokane"
-    d = get(where=city, results_per_page=1); print(f"\n== all ads, where={city}: count={d.get('count') if d else None}")
-    below(f"where={city}, salary_max={int(fy)}", get(where=city, results_per_page=50, salary_max=int(fy)), floor, fy)
-    below(f"location0=US, location1={st}, salary_max={int(fy)} (location0/1 not in the page we read)", get(location0="US", location1=st, results_per_page=50, salary_max=int(fy)), floor, fy)
+    # third pass, 2 calls: the second showed that salary_max alone returns mostly ads with pay 0 (no pay stored); a lower bound of $5 x 2080 removes them
+    lo = 5 * 2080; hi = int((floor - 0.01) * 2080)
+    below(f"location1={st}, pay from $5.00 to ${floor - 0.01:.2f} an hour (salary {lo}..{hi})", get(location0="US", location1=st, results_per_page=50, salary_min=lo, salary_max=hi), floor, fy)
+    d = get(location0="US", location1=st, results_per_page=1); print(f"\n== all ads, location1={st}: count={d.get('count') if d else None}")
     print(f"\ncalls used in this run: {calls} of {MAX_CALLS}")
 main()
