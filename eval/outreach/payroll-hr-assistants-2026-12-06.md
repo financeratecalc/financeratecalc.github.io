@@ -69,3 +69,26 @@ remaining firm in the table needs the same check, and several will fail it.
   excluded firm excluded? Not decided here.
 - Mitratech Mineral (ARIES assistant over an attorney-written library): Mitratech sells compliance software widely,
   possibly to lenders; to be checked before anything is written.
+
+## Further checks, 2026-12-06 (later)
+
+**Gusto: fails the same check as BambooHR.** Gusto offers "On-Demand Pay with Clair" in its own app and help pages
+(advances of up to $200 each, repaid from the next paycheck; its help page speaks of "the borrowed amount"). It is the
+same Clair product whose BambooHR listing says the advances are loans provided by Pathward, N.A. The 5 December check
+("no lender found") did not look at earned wage access. Nothing has been sent to Gusto. Recommendation: take Gusto off
+the assistant-test list; the owner decides.
+**Rippling:** on-demand pay reaches Rippling customers through outside firms' integrations (Tapcheck, Branch), not a
+Rippling product, as far as two vendor pages show. Grey; not checked further.
+**Conclusion for the class:** payroll platforms are mostly inside or next to earned wage access. The class to write to
+is the employment-law answer services, starting with VirgilHR.
+
+**OLG Hamm, finality.** The court admitted an appeal on points of law to the Federal Court of Justice (press reports of
+12-13 May 2026 say the judgment was not yet final). The plaintiff's own page (Verbraucherzentrale NRW, as of 1 June 2026)
+says "Das Urteil ist rechtskräftig", and a November report says the same. So: final, on the plaintiff's statement; the
+court's database entry was not read.
+
+**Munich Re aiSure, from its own pages.** It insures a model's performance after its own review: Munich Re's scientists
+assess the model and agree key performance indicators with the client, and the cover pays when the model falls below
+them. The tests are set between insurer and insured, case by case. A fixed outside test has no obvious place in that
+process. Verdict: weak fit; no note drafted. Armilla remains the one insurer whose model (cover paired with independent
+verification) could use an outside dated test; not read from its own pages yet.
