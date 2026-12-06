@@ -12,6 +12,7 @@ def page():
     src = open(os.path.join(R, "claim-audit.html"), encoding="utf-8").read()
     style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}td,th{vertical-align:top;text-align:left;padding:6px 8px}</style>")
     nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
+    STORE_URL, STORE_VERSION = "https://chromewebstore.google.com/detail/frc-figure-check/hpbafjckklbdceefdakcbmllkjdofilf", "0.1.4"  # as published, 6 December 2026
     m = json.load(open(os.path.join(R, "extension", "manifest.json"), encoding="utf-8"))
     t = json.loads(re.search(r"self\.FRC_TABLE = (\{.*\});", open(os.path.join(R, "extension", "table.js"), encoding="utf-8").read(), re.S).group(1))
     sites = sorted({re.sub(r"^https://(www\.)?|/\*$", "", u) for u in m["content_scripts"][0]["matches"]})
@@ -36,7 +37,10 @@ def page():
 <p class="small">Version {E(m['version'])}. {len(t['entries'])} amounts, from the same table as <a href="https://github.com/marketplace/actions/frc-rule-watch">Rule Watch</a> (table of {E(t['generated'])}). Runs on: {E(', '.join(sites))}. An amount is marked only when a word about its subject (for example &ldquo;401(k)&rdquo; or &ldquo;standard deduction&rdquo;) is in the same paragraph, so 24,500 square feet is left alone.</p>
 <h2 id="privacy">Privacy</h2>
 <p>The extension reads the text of the pages listed above, in your browser, to find the amounts in its table. It sends nothing anywhere: it makes no network request, stores nothing, has no account, no analytics and no remote code. The table is inside the extension; a new table arrives only with a new version. It does not change the page; the underlines are drawn by the browser over the text. The only page it opens is the agency document you click.</p>
-<h2>Try it before it is in the Chrome Web Store</h2>
+<h2>Install</h2>
+<p><a href="{STORE_URL}"><b>Add FRC Figure Check from the Chrome Web Store</b></a>. Then ask an assistant &ldquo;What is the 401(k) contribution limit?&rdquo; and point at the amount in its answer.</p>
+{"" if STORE_VERSION == m["version"] else f'<p class="small">The Store has version {E(STORE_VERSION)}; version {E(m["version"])} (described on this page) is waiting to be published there. To use it now, load it by hand as below.</p>'}
+<h2>Load a version by hand</h2>
 <ol><li>Download <a href="https://github.com/financeratecalc/financeratecalc.github.io/raw/main/extension/dist/{E(zipname)}">{E(zipname)}</a> and unzip it into a folder.</li>
 <li>In Chrome, open <code>chrome://extensions</code> and turn on <b>Developer mode</b> (top right).</li>
 <li>Click <b>Load unpacked</b> and choose the folder.</li>
