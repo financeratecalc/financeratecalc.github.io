@@ -12,7 +12,7 @@ def page():
     src = open(os.path.join(R, "claim-audit.html"), encoding="utf-8").read()
     style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}td,th{vertical-align:top;text-align:left;padding:6px 8px}</style>")
     nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
-    STORE_URL, STORE_VERSION = "https://chromewebstore.google.com/detail/frc-figure-check/hpbafjckklbdceefdakcbmllkjdofilf", "0.1.4"  # as published, 6 December 2026
+    STORE_URL, STORE_VERSION = "https://chromewebstore.google.com/detail/frc-figure-check/hpbafjckklbdceefdakcbmllkjdofilf", "0.1.6"  # as published, 6 December 2026 (0.1.4 first, 0.1.6 the same day)
     m = json.load(open(os.path.join(R, "extension", "manifest.json"), encoding="utf-8"))
     t = json.loads(re.search(r"self\.FRC_TABLE = (\{.*\});", open(os.path.join(R, "extension", "table.js"), encoding="utf-8").read(), re.S).group(1))
     sites = sorted({re.sub(r"^https://(www\.)?|/\*$", "", u) for u in m["content_scripts"][0]["matches"]})
