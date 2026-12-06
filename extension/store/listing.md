@@ -12,7 +12,7 @@ Marks US official amounts in AI answers (401(k), standard deduction, Social Secu
 **Language:** English
 
 **Description:**
-When an AI assistant tells you the 401(k) limit, the standard deduction or the Social Security wage base, it may be giving last year's amount. On 1 January 2027 twenty of these US amounts change on the same day.
+When an AI assistant tells you the 401(k) limit, the Social Security wage base or the gift exclusion, it may be giving last year's amount. On 1 January 2027 thirty-one of these US amounts change on the same day.
 
 FRC Figure Check marks each amount it recognises in the answer:
 - red: out of date on your date, with the amount that replaced it
@@ -21,7 +21,7 @@ FRC Figure Check marks each amount it recognises in the answer:
 - blue: announced, not in force yet
 Point at an amount to see what it is, until when it is in force, and a link to the agency's own document (IRS, SSA, HUD, FHFA). A small note in the corner counts the out-of-date amounts on the page.
 
-It works on ChatGPT, Claude, Gemini and Perplexity. It covers US federal retirement, tax and Social Security amounts, national mortgage loan limits and, from version 0.1.7, the state minimum wage of thirteen states that change theirs on 1 January 2027 (marked only where the state is named beside the rate), from the dated rule tables published by FinanceRateCalc.
+It works on ChatGPT, Claude, Gemini and Perplexity. It covers US federal retirement, tax and Social Security amounts, national mortgage loan limits and, from version 0.1.7, the state minimum wage of fifteen states that change theirs on 1 January 2027 (marked only where the state is named beside the rate), from the dated rule tables published by FinanceRateCalc.
 
 Privacy: the table is inside the extension. It sends nothing anywhere, makes no network request, stores nothing, and does not change the page; the marks are drawn by the browser over the text.
 
