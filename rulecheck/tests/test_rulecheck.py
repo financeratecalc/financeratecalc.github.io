@@ -20,6 +20,19 @@ CASES = [  # (file content, today, expected class for the value, value)
   ('{\n "item": "foreign earned income exclusion",\n "limit_usd": 132900,\n "match": "foreign earned income exclusion",\n "added": "2026-12-05",\n "was_usd": 130000\n}', "2026-12-05", "changelog", "130000"),
   ("previous_feie = 130000  # foreign earned income exclusion", "2026-12-05", "changelog", "130000"),
   ("ROTH_PHASEOUT_SINGLE_START = 150000  # Roth IRA income limit", "2026-12-06", "presented_as_current", "150000"),
+  # 0.4.0: state minimum wages (a wage keyword and the state name are both required)
+  ("Michigan minimum wage: $13.73 per hour", "2026-12-06", "expiring", "13.73"),
+  ("Michigan minimum wage: $13.73 per hour", "2027-01-02", "presented_as_current", "13.73"),
+  ("In 2026 the Michigan minimum wage was $13.73.", "2027-01-02", "dated_correct", "13.73"),
+  ("Michigan minimum wage rose from $13.73 to $15.00.", "2027-01-02", "changelog", "13.73"),
+  ("Our Michigan store sells the mug for $13.73.", "2027-01-02", None, "13.73"),
+  ("The minimum wage here is $13.73 per hour.", "2027-01-02", None, "13.73"),
+  ("minimum_wage = {\n  'michigan': 13.73,\n  'ohio': 11.00,\n}", "2027-01-02", "presented_as_current", "13.73"),
+  ("Nebraska minimum wage: $15.00", "2027-01-02", "presented_as_current", "15.00"),
+  ("Illinois minimum wage: $15.00", "2027-01-02", None, "15.00"),
+  ("Nebraska and Illinois\nIllinois minimum wage: $15.00", "2027-01-02", None, "15.00"),
+  ("Nebraska minimum wage: $15.26", "2027-01-02", None, "15.26"),
+  ("Washington minimum wage is $17.13 an hour; 15 employees work here.", "2027-01-02", "presented_as_current", "17.13"),
 ]
 fails = 0
 for i, (text, today, want, val) in enumerate(CASES):

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Builds the table that ships inside the FRC Figure Check browser extension (extension/table.js) from the same files as
-Rule Watch: rulecheck/constants.json (amounts and their validity dates) and rules/expiring.json (the 2027 amounts).
+Rule Watch: rulecheck/constants.json (amounts and their validity dates), rules/expiring.json (the 2027 amounts) and, from 0.1.7,
+rules/us-states/min-wage-2027-01-01.json (state minimum wages).
 Writes the upload package extension/dist/frc-figure-check-<version>.zip. No amount is typed here.
 
     python3 scripts/build_extension.py [--check]
@@ -18,6 +19,14 @@ def table():
     exp = json.load(open(os.path.join(R, "rules", "expiring.json"), encoding="utf-8"))
     out = []
     for e in c["constants"]:
+        if e["kind"] == "usd_cents":
+            # state minimum wages (from 0.1.7). Only rates with cents: a whole-dollar rate such as $15.00 is in force in
+            # several states at once, and a paragraph that names two states would be marked wrongly.
+            if float(e["value"]) == int(e["value"]): continue
+            to = datetime.date.fromisoformat(e["valid_to"]); nxt = (to + datetime.timedelta(days=1)).isoformat()
+            out.append({"value": e["value"], "cents": True, "meaning": e["meaning"], "valid_to": e["valid_to"], "keywords": e["keywords"], "require": e["require"],
+                        "source": e["source"], "now": e["replaced_by"], "now_year": to.year + 1, "next": e["replaced_by"], "next_from": nxt})
+            continue
         if e["kind"] != "usd" or e.get("role_check"): continue      # percentages and the dual-role amount are left to Rule Watch
         to = datetime.date.fromisoformat(e["valid_to"]); nxt = (to + datetime.timedelta(days=1)).isoformat()
         years = [int(y) for y in re.findall(r"(?<!\d)(20\d{2})(?!\d)", e["replaced_by"])]
@@ -35,6 +44,13 @@ def table():
         out.append({"value": int(v), "meaning": "2027 " + r["item"], "valid_from": r["from"], "valid_to": f"{r['from'][:4]}-12-31",
                     "keywords": kw[key], "source": r["rule_from"]["source_url"], "now": usd(v), "now_year": int(r["from"][:4]),
                     **({"tax_year": True} if any(c.get("tax_year") for c in c["constants"] if c.get("meaning") == key) else {})})
+    # the state rates in force from 2027-01-01, read from the rule file (rates with cents only, as above)
+    sw = json.load(open(os.path.join(R, "rules", "us-states", "min-wage-2027-01-01.json"), encoding="utf-8"))
+    wk = next(e["keywords"] for e in c["constants"] if e.get("from_state_wage"))
+    for cell in sw["cells"]:
+        if float(cell["amount"]) == int(cell["amount"]): continue
+        out.append({"value": cell["amount"], "cents": True, "meaning": f"2027 {cell['state']} state minimum wage", "valid_from": sw["effective_from"], "valid_to": "2027-12-31",
+                    "keywords": wk, "require": [[cell["state"].lower()]], "source": cell["source_url"], "now": f"${cell['amount']:.2f}", "now_year": 2027})
     return {"generated": c["generated"], "table_version": c["version"], "entries": sorted(out, key=lambda r: (r["meaning"], r["value"]))}
 
 

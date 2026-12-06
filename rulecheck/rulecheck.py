@@ -2,7 +2,7 @@
 """FRC Rule Watch — finds US rule constants in a codebase that are stale, or about to be.
 
 Like Dependabot, but for regulatory numbers: FHA and conforming loan limits, FHA annual MIP, the VA
-funding fee. Every constant in constants.json carries the date after which it stops being valid.
+funding fee, retirement, tax and Social Security amounts, and (from 0.4.0) state minimum wages. Every constant in constants.json carries the date after which it stops being valid.
 A value past that date, used as if it were current, is reported (and fails the check with
 --fail-on stale). A current value whose expiry is near is reported as a warning, so the update can
 be made before 1 January rather than after.
@@ -28,7 +28,7 @@ CHANGELOG_RX = re.compile(r"(^|/)(changelog|changes|history|release[-_ ]?notes)(
 
 
 LIVE = "https://financeratecalc.com/rulecheck/constants.json"
-VERSION = "0.3.1"
+VERSION = "0.4.0"
 
 
 def load_constants(src):
@@ -45,36 +45,57 @@ def needle(c):
     if c["kind"] == "usd":
         s = f"{int(v):,}"
         return re.compile(r"(?<![\d.,_])\$?\s?" + s.replace(",", "[,_]?") + r"(?![\d_])")  # 24,500 / 24500 / 24_500
+    if c["kind"] == "usd_cents":  # hourly rates: 13.73 / $13.73; a whole-dollar rate only as $15, $15.00 or 15.00
+        whole, cents = ("%.2f" % v).split(".")
+        if cents != "00":
+            return re.compile(r"(?<![\d.,_])\$?\s?" + whole + r"\." + cents + r"(?![\d])")
+        return re.compile(r"\$\s?" + whole + r"(?:\.00)?(?![\d.,_])|(?<![\d.,_$])" + whole + r"\.00(?![\d])")
     s = ("%g" % v).replace(".", r"\.")
     return re.compile(r"(?<![\d.])" + s + r"0?\s?%")  # percentages need the % sign to avoid matching any 2.3
+
+
+def _replacement_beside(c, ctx):
+    flat = ctx.replace(",", "")
+    for rv in c.get("replacement_values", []):
+        pat = ((r"(?<![\d.])" + str(int(rv)) + r"(?![\d])") if c["kind"] == "usd" else
+               (r"(?<![\d.])" + ("%.2f" % rv).replace(".", r"\.") + r"(?![\d])" + (r"|\$\s?%d(?![\d.])" % rv if rv == int(rv) else "")) if c["kind"] == "usd_cents" else
+               (r"(?<![\d.])" + ("%g" % rv).replace(".", r"\.") + r"0?\s?%"))
+        if re.search(pat, flat):
+            return True
+    return False
 
 
 def classify(line, ctx, c, path, today):
     low, win = line.lower(), ctx.lower()
     if not any(k in win for k in c["keywords"]):
         return None  # same digits, different subject
+    # 'require': every group must be named too (a state rate is only that state's). A whole-dollar rate is common to
+    # many states, so its state has to be on the same line; a rate with cents may be named on a neighbouring line.
+    if c.get("require"):
+        where = low if (c["kind"] == "usd_cents" and float(c["value"]) == int(c["value"])) else win
+        if not all(any(a in where for a in alts) for alts in c["require"]):
+            return None
     valid_to = datetime.date.fromisoformat(c["valid_to"])
     year = valid_to.year
     # (?<!\d) rather than \b, so that a year inside a name (LIMITS_2025, ty2025) counts as a label
     years_line = [int(y) for y in re.findall(r"(?<!\d)(20\d{2})(?!\d)", line)]
     years_near = [int(y) for y in re.findall(r"(?<!\d)(20\d{2})(?!\d)", ctx)]
     current_word = re.search(r"\b(current|currently|today|now|this year|latest|as of)\b", win)
+    # the line stores it under a name that says it is the earlier value (was_usd, previous_limit, prior_year_max, old_cap)
+    if re.search(r"(?<![a-z0-9])(was|prev|previous|prior|old|former|superseded)_[a-z0-9_]*", low):
+        return ("changelog", "stored as the earlier value (its name says so)")
     if c.get("current"):
         days = (valid_to - today).days
         if days < 0:
             if year in years_line and not re.search(r"\b(current|currently|today|now|this year)\b", low):
                 return ("dated_correct", f"labelled {year} on the same line")
+            if _replacement_beside(c, ctx):  # from 0.4.0: "rose from $13.73 to $15.00" names the change, it does not hide it
+                return ("changelog", "the replacement value appears beside it")
             return ("presented_as_current", f"{c['meaning']} expired on {c['valid_to']}; replace with {c['replaced_by']}")
         return ("expiring", f"{c['meaning']} is valid until {c['valid_to']} ({days} days); then {c['replaced_by']}")
     repl = c.get("replaced_by", "")
-    flat = ctx.replace(",", "")
-    for rv in c.get("replacement_values", []):
-        pat = (r"(?<![\d.])" + str(int(rv)) + r"(?![\d])") if c["kind"] == "usd" else (r"(?<![\d.])" + ("%g" % rv).replace(".", r"\.") + r"0?\s?%")
-        if re.search(pat, flat):
-            return ("changelog", "the replacement value appears beside it")
-    # the line stores it under a name that says it is the earlier value (was_usd, previous_limit, prior_year_max, old_cap)
-    if re.search(r"(?<![a-z0-9])(was|prev|previous|prior|old|former|superseded)_[a-z0-9_]*", low):
-        return ("changelog", "stored as the earlier value (its name says so)")
+    if _replacement_beside(c, ctx):
+        return ("changelog", "the replacement value appears beside it")
     if c.get("role_check"):
         if re.search(r"\b(loan limit|lending limit|max(imum)? loan|borrow up to|conforming limit)\b", win) and not re.search(r"\b(mip|mortgage insurance|premium|threshold)\b", win):
             return ("role_misuse", "$726,200 used as a loan limit; it is the FHA annual-MIP base-loan threshold (and the 2023 conforming baseline)")

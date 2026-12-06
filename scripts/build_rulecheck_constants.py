@@ -40,7 +40,7 @@ PRIOR = [("irs-retirement-plan-limits-2026", "https://www.irs.gov/newsroom/401k-
            "ira_ded_spouse_hi": 246000, "roth_single_lo": 150000, "roth_single_hi": 165000, "roth_mfj_lo": 236000, "roth_mfj_hi": 246000})]
 def build():
     d = json.load(open(P, encoding="utf-8")); exp = json.load(open(os.path.join(R, "rules", "expiring.json"), encoding="utf-8"))
-    base = [c for c in d["constants"] if not c.get("from_expiring") and not c.get("from_prior_year")]
+    base = [c for c in d["constants"] if not c.get("from_expiring") and not c.get("from_prior_year") and not c.get("from_state_wage")]
     for c in base:
         if c.get("current") and c["rule"] == "frc:rule:fhfa-conforming-loan-limits-2026" and c["value"] in [r["value_until_then"] for r in exp["rows"] if r["family"] == "fhfa-conforming-loan-limits"]:
             r = next(r for r in exp["rows"] if r["family"] == "fhfa-conforming-loan-limits" and r["value_until_then"] == c["value"] and "baseline (most" in r["key"])
@@ -72,8 +72,18 @@ def build():
             add.append({"value": v25, "kind": "usd", "meaning": "2025 " + c["item"], "valid_to": "2025-12-31",
                         "replaced_by": repl, "rule": rule["rule_id"], "keywords": KW[role], "source": src,
                         "replacement_values": [v26] + ([v27] if v27 else []), "from_prior_year": True, "source_2025": doc25, **({"tax_year": True} if role in TAX_YEAR_ROLES else {})})
-    d["constants"] = base + add; d["version"] = "0.3.2"; d["generated"] = "2026-12-05"
-    d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA); from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01; from version 0.3.0, the 2025 amounts they replaced; from version 0.3.1, the foreign earned income exclusion; from version 0.3.2, the IRA deduction and Roth IRA income phase-out ranges. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
+    # From 0.4.0: state minimum wages in force through 2026-12-31 in the sixteen states that change theirs on 2027-01-01,
+    # read from rules/us-states/min-wage-2027-01-01.json (each rate from the state's own page). Hourly rates are short
+    # numbers, which the five-digit rule above keeps out; they come in with two conditions the other entries do not have:
+    # a wage keyword and the state's name must both be present (kind usd_cents, 'require').
+    sw = json.load(open(os.path.join(R, "rules", "us-states", "min-wage-2027-01-01.json"), encoding="utf-8"))
+    WK = ["minimum wage", "minimum_wage", "min wage", "min_wage", "minwage", "minimumwage", "wage floor", "hourly minimum"]
+    for c in sw["cells"]:
+        add.append({"value": c["was_amount"], "kind": "usd_cents", "meaning": f"2026 {c['state']} state minimum wage", "valid_to": "2026-12-31", "current": True,
+                    "replaced_by": f"${c['amount']:.2f} (from 2027-01-01, {c['issuer']})", "rule": sw["rule_id"], "keywords": WK,
+                    "require": [[c["state"].lower()]], "source": c["source_url"], "replacement_values": [c["amount"]], "from_state_wage": True})
+    d["constants"] = base + add; d["version"] = "0.4.0"; d["generated"] = "2026-12-06"
+    d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA); from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01; from version 0.3.0, the 2025 amounts they replaced; from version 0.4.0, the 2026 state minimum wages of the sixteen states that change theirs on 2027-01-01 (state name and a wage keyword both required); from version 0.3.1, the foreign earned income exclusion; from version 0.3.2, the IRA deduction and Roth IRA income phase-out ranges. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
     return json.dumps(d, indent=1, ensure_ascii=False) + "\n"
 out = build()
 if "--check" in sys.argv:

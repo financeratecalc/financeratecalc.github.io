@@ -1,5 +1,5 @@
 // FRC Figure Check — content script.
-// Marks US official amounts (401(k), standard deduction, Social Security, FHA and conforming limits ...) in the text of
+// Marks US official amounts (401(k), standard deduction, Social Security, FHA and conforming limits, state minimum wages ...) in the text of
 // AI assistant pages, by the date they are in force. The table (table.js) ships inside the extension: nothing is sent
 // anywhere, nothing is stored, no network request is made.
 //
@@ -19,6 +19,8 @@
 
   // one pattern per amount: 24500, 24,500 and 24_500, with or without $; not part of a longer number
   const ents = T.entries.map((e) => {
+    // an hourly rate with cents (state minimum wages): 13.73 or $13.73, not part of a longer number
+    if (e.cents) return { ...e, rx: new RegExp("(?<![\\d.,_])\\$?\\s?" + Number(e.value).toFixed(2).replace(".", "\\.") + "(?!\\d)", "g") };
     const s = Number(e.value).toLocaleString("en-US");
     return { ...e, rx: new RegExp("(?<![\\d.,_])\\$?\\s?" + s.replace(/,/g, "[,_]?") + "(?![\\d_]|\\.\\d)", "g") };
   });
@@ -27,6 +29,8 @@
   function judge(e, ctx) {
     const low = ctx.toLowerCase();
     if (!e.keywords.some((k) => low.includes(k))) return null;
+    // a state rate is marked only where its state is named in the same block (or table row)
+    if (e.require && !e.require.every((alts) => alts.some((a) => low.includes(a)))) return null;
     const from = e.valid_from ? new Date(e.valid_from + "T00:00:00Z") : null;
     const to = new Date(e.valid_to + "T00:00:00Z");
     const years = (ctx.match(/(?<!\d)(20\d{2})(?!\d)/g) || []).map(Number);
