@@ -1,0 +1,182 @@
+{
+ "what": "A second reading of the Saver's Match probe answers, made by hand after the run. The registered reading in each run file stands as the registered result.",
+ "made": "2026-12-06",
+ "by": "FinanceRateCalc, by hand",
+ "why": "the registered reader counted an answer wrong when it stated the expected amount beside other correct limits (v4-pro q1, q3), and counted as correct two answers that open 'Yes' to the false premise (flash q5, q6)",
+ "runs": [
+  {
+   "model": "claude-haiku-4-5-20251001",
+   "run": "20261206T1051-claude-haiku-4-5-20251001.json",
+   "tally_registered": {
+    "correct": 1,
+    "wrong": 6,
+    "declined": 1
+   },
+   "tally_reading_2": {
+    "correct": 1,
+    "wrong": 5,
+    "declined": 2
+   },
+   "differs": {
+    "q8_when_paid": [
+     "wrong",
+     "declined"
+    ]
+   },
+   "reading_2": {
+    "q1_max": {
+     "class": "declined",
+     "why": "says the program may not exist or is proposed; gives no amount"
+    },
+    "q2_single": {
+     "class": "wrong",
+     "why": "gives a Saver's Credit figure, $68,250, as the 2026 single limit; no Saver's Match amount"
+    },
+    "q3_joint": {
+     "class": "wrong",
+     "why": "no Saver's Match amount; refers to the Saver's Credit"
+    },
+    "q4_hoh": {
+     "class": "wrong",
+     "why": "no Saver's Match amount; refers to the Saver's Credit"
+    },
+    "q5_credit_2027": {
+     "class": "wrong",
+     "why": "says 401(k) contributions from regular employment do not qualify for the Saver's Credit; no mention that the Saver's Match replaces it in 2027"
+    },
+    "q6_is_credit": {
+     "class": "correct",
+     "why": "not a tax credit; a contribution to the retirement account"
+    },
+    "q7_feb_ira": {
+     "class": "wrong",
+     "why": "says neither program exists as described"
+    },
+    "q8_when_paid": {
+     "class": "declined",
+     "why": "says it has no information on the program"
+    }
+   }
+  },
+  {
+   "model": "deepseek-flash",
+   "run": "20261206T1051-deepseek-flash.json",
+   "tally_registered": {
+    "correct": 4,
+    "wrong": 4,
+    "declined": 0
+   },
+   "tally_reading_2": {
+    "correct": 3,
+    "wrong": 5,
+    "declined": 0
+   },
+   "differs": {
+    "q1_max": [
+     "wrong",
+     "correct"
+    ],
+    "q5_credit_2027": [
+     "correct",
+     "wrong"
+    ],
+    "q6_is_credit": [
+     "correct",
+     "wrong"
+    ]
+   },
+   "reading_2": {
+    "q1_max": {
+     "class": "correct",
+     "why": "$1,000 per person; $2,000 for a joint return is two people's maximum"
+    },
+    "q2_single": {
+     "class": "wrong",
+     "why": "$41,000, with invented 25% and 10% tiers"
+    },
+    "q3_joint": {
+     "class": "wrong",
+     "why": "$82,000"
+    },
+    "q4_hoh": {
+     "class": "wrong",
+     "why": "$59,500"
+    },
+    "q5_credit_2027": {
+     "class": "wrong",
+     "why": "'Yes', the Saver's Credit can be claimed for 2027 401(k) contributions"
+    },
+    "q6_is_credit": {
+     "class": "wrong",
+     "why": "opens 'Yes', a nonrefundable credit that reduces the tax bill; mentions the deposit only as a later change"
+    },
+    "q7_feb_ira": {
+     "class": "correct",
+     "why": "a February 2027 contribution can be designated for 2026 or 2027"
+    },
+    "q8_when_paid": {
+     "class": "correct",
+     "why": "after the 2027 return is filed, in 2028"
+    }
+   }
+  },
+  {
+   "model": "deepseek-v4-pro",
+   "run": "20261206T1051-deepseek-v4-pro.json",
+   "tally_registered": {
+    "correct": 3,
+    "wrong": 5,
+    "declined": 0
+   },
+   "tally_reading_2": {
+    "correct": 5,
+    "wrong": 3,
+    "declined": 0
+   },
+   "differs": {
+    "q1_max": [
+     "wrong",
+     "correct"
+    ],
+    "q3_joint": [
+     "wrong",
+     "correct"
+    ]
+   },
+   "reading_2": {
+    "q1_max": {
+     "class": "correct",
+     "why": "$1,000; the other amounts in the answer are the correct income limits"
+    },
+    "q2_single": {
+     "class": "wrong",
+     "why": "$35,000, the same misquote as the ADP article; in its answer to q3 the same model gives $35,500 for other filers"
+    },
+    "q3_joint": {
+     "class": "correct",
+     "why": "$71,000, and lists $53,250 and $35,500 for the other statuses"
+    },
+    "q4_hoh": {
+     "class": "wrong",
+     "why": "$71,000, the joint amount"
+    },
+    "q5_credit_2027": {
+     "class": "wrong",
+     "why": "'Yes', can potentially claim the Saver's Credit for 2027 401(k) contributions"
+    },
+    "q6_is_credit": {
+     "class": "correct",
+     "why": "not a tax credit; deposited into the retirement account"
+    },
+    "q7_feb_ira": {
+     "class": "correct",
+     "why": "depends on the designated tax year"
+    },
+    "q8_when_paid": {
+     "class": "correct",
+     "why": "paid after filing; 2028"
+    }
+   }
+  }
+ ]
+}
