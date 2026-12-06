@@ -12,3 +12,11 @@ not yet know; ours asks what a model states as in force after it has been replac
 our observation that one maker's models say "not yet set" where another's say "I lack the information".
 Not claimed: that this is new to them. The appendix on abstention has to be read before the note says anything about it.
 Asks for no money.
+
+## Appendix read (2026-12-06, evening)
+
+Appendix D.4 compares a forced-choice setting with one where the model may answer "IDK". Abstentions count as
+incorrect, so allowing them lowers every model's overall accuracy while accuracy on answered questions rises; one model
+abstains on 96.4% of questions. There is a single IDK option: the paper does not separate "this is not yet available"
+from "I do not know". That is the one thing our runs add, and the note may say so. No contact route beyond the two
+addresses on the first page.
