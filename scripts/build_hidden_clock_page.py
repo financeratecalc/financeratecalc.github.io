@@ -60,6 +60,12 @@ def build():
     pe = json.load(open(os.path.join(ROOT, "eval", "cross-check-policyengine-2026-11-30.json")))
     rspec = importlib.util.spec_from_file_location("ri", os.path.join(ROOT, "scripts", "build_reliability_index.py")); ri = importlib.util.module_from_spec(rspec); rspec.loader.exec_module(ri)
     se = ri.shared_errors(); se_list = "; ".join(f"{E(x['item'].split(' (')[0])} {ri.money(x['value_given'])} (the {x['year_of_value_given']} amount; {ri.money(x['value_2026'])} for 2026)" for x in se["same_wrong_value"])
+    expr = {r["key"]: r for r in json.load(open(os.path.join(ROOT, "rules", "expiring.json"), encoding="utf-8"))["rows"]}
+    dfr, std = expr["deferral"], expr["std_single"]; usd = lambda v: f"${int(v):,}"
+    newest = (f'<p class="sub">Ask a search engine for &ldquo;the match result&rdquo; without a date and it has to guess which match you mean; the newest one is nearly always right. '
+              f'For these figures the newest is often wrong. Between the announcement and {dfr["from"][:4]}&rsquo;s first day, the newest announced 401(k) limit ({usd(dfr["value_from_then"])}) is not yet in force; the limit in force is {usd(dfr["value_until_then"])}. '
+              f'In the spring, someone filing the {int(std["from"][:4]) - 1} return needs that year&rsquo;s standard deduction ({usd(std["value_until_then"])} for a single filer), not the next year&rsquo;s ({usd(std["value_from_then"])}). '
+              f'An answer that defaults to the newest amount is wrong at exactly these moments.</p>')
     models = len(full); title = "A model puts the year you ask for on the figure it has"
     def srow(r):
         C = r["score"]["contrasts"]; t = (tables.get(r["model"]) or r)["score"]["contrasts"].get("table_given"); y = C["year_named"]; ps = C["planted_source"]
@@ -105,6 +111,7 @@ def build():
 <div class="kicker">Paired probe · {models} model{"" if models == 1 else "s"} so far · every answer published</div>
 <h1>{title}</h1>
 <p class="sub" style="font-size:14px">The counts on this page are edition 1 of the <a href="/reliability-index.html">Dated Figure Reliability Index</a>.</p>
+{newest}
 <p class="sub">Contribution limits, deductions, premiums and loan limits change every 1 January. A language model carries the figures of the year it was trained in. This page reports what happens when the same question is asked twice with one thing changed: the date, the year, a figure planted in the question, an instruction to answer, a missing condition. The questions are generated from this site&rsquo;s <a href="/rules/">rule tables</a>; the answers are read by fixed rule, with no model.</p>
 <div class="limit"><b>How far this goes.</b> {models} model{"" if models == 1 else "s"}, one answer per question, asked without search or tools. It describes behaviour on these questions on one day. It says nothing about what happens inside a model, does not rank models, and does not show what a product built on a model answers when it can search.</div>
 <h2>The runs side by side</h2>
