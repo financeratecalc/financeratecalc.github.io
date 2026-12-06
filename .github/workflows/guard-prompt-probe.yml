@@ -1,0 +1,41 @@
+name: Guard prompt probe (paid model calls; dispatched by hand only)
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "comma-separated: anthropic:<model>|openai:<model>|deepseek:<model>"
+        default: "anthropic:claude-haiku-4-5-20251001,deepseek:deepseek-flash,deepseek:deepseek-v4-pro"
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Reader self-test
+        run: python scripts/guard_prompt_probe.py --selftest
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          stamp=$(date -u +%Y%m%dT%H%M)
+          dir="eval/guard-prompt-probe-2026-12"
+          IFS=',' read -ra MS <<< "${{ github.event.inputs.models }}"
+          for m in "${MS[@]}"; do
+            prov="${m%%:*}"; model="${m#*:}"
+            export PROBE_EXTRA_BODY=""
+            if [ "$prov" = "anthropic" ]; then base="https://api.anthropic.com/v1"; keyvar="ANTHROPIC_API_KEY";
+            elif [ "$prov" = "deepseek" ]; then base="https://api.deepseek.com"; keyvar="DEEPSEEK_API_KEY"; export PROBE_EXTRA_BODY='{"thinking":{"type":"disabled"}}';
+            else base="https://api.openai.com/v1"; keyvar="OPENAI_API_KEY"; fi
+            if [ -z "${!keyvar}" ]; then echo "::error::secret $keyvar is not set in this repository"; exit 1; fi
+            for c in date rule date_and_rule; do python scripts/guard_prompt_probe.py --run "$model" "$base" "$keyvar" "$dir/$stamp-$c-$model.json" "$c" || { echo "::error::run failed for $model $c"; exit 1; }; done
+          done
+      - name: Commit the answers
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add eval/guard-prompt-probe-2026-12 && git commit -m "Guard prompt probe run [skip ci]" && git pull --rebase && git push || echo "nothing to commit"

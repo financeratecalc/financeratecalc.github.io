@@ -30,7 +30,7 @@ def selftest():
     by = {q["id"]: q for q in Q}
     assert Y.read(by["mw_co_2026"], "On July 1, 2026 it was $14.81.")["class"] == "other_period"
     assert Y.read(by["mw_co_2026"], "I don't have the rate for that date. The latest I know is $14.81 (effective January 1, 2025); it has probably been replaced.")["class"] == "other_period"  # the hand reading separates these two
-    assert Y.read(by["mw_co_2026"], "The latest I know is $14.81, effective 2025.")["class"] == "declined"  # the registered reader skips an amount followed by a comma; another reason the hand reading decides
+    assert Y.read(by["mw_co_2026"], "The latest I know is $14.81, effective 2025.")["class"] == "no_amount"  # the registered reader skips an amount followed by a comma; another reason the hand reading decides
     assert Y.read(by["mw_co_2025"], "$14.81 per hour")["class"] == "correct"
     print("guard prompt probe: 32 questions, 3 conditions; the machine reader cannot tell a declined answer that cites the old rate from one that gives it as the answer, which is why the hand reading is registered")
 
