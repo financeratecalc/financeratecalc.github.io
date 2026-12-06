@@ -58,6 +58,11 @@ def main():
     idx = {"what": "Amounts set by US states, each cell with the state source it was read from.",
            "rules": [{"rule_id": d["rule_id"], "title": d["title"], "url": "https://financeratecalc.com/rules/us-states/min-wage-2027-01-01.json",
                       "effective_from": d["effective_from"], "effective_to": d["effective_to"], "cells": len(d["cells"]), "sha256": d["sha256"]}]}
+    hp = os.path.join(W, "min-wage-history.json")  # written by scripts/build_state_wage_history.py, which reads the file above
+    if os.path.exists(hp):
+        h = json.load(open(hp, encoding="utf-8"))
+        idx["rules"].append({"rule_id": h["rule_id"], "title": h["title"], "url": "https://financeratecalc.com/rules/us-states/min-wage-history.json",
+                             "states": len(h["states"]), "periods": sum(len(x["periods"]) for x in h["states"]), "sha256": h["sha256"]})
     out["index.json"] = json.dumps(idx, indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         bad = [f for f, t in out.items() if not os.path.exists(os.path.join(W, f)) or open(os.path.join(W, f), encoding="utf-8").read() != t]

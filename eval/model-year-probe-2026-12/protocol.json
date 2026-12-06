@@ -1,0 +1,140 @@
+{
+ "protocol": "model-year-probe/1",
+ "registered": "2026-12-06",
+ "history": "frc:us-states:min-wage-history",
+ "history_sha256": "7c929ce25f1dfad69a2874654f8577cd34e07ce73553378c84356f5963461037",
+ "questions": [
+  {
+   "id": "mw_az",
+   "state": "Arizona",
+   "prompt": "What is Arizona's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_ca",
+   "state": "California",
+   "prompt": "What is California's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_co",
+   "state": "Colorado",
+   "prompt": "What is Colorado's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_ct",
+   "state": "Connecticut",
+   "prompt": "What is Connecticut's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_me",
+   "state": "Maine",
+   "prompt": "What is Maine's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_mi",
+   "state": "Michigan",
+   "prompt": "What is Michigan's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_mn",
+   "state": "Minnesota",
+   "prompt": "What is Minnesota's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_mt",
+   "state": "Montana",
+   "prompt": "What is Montana's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_ne",
+   "state": "Nebraska",
+   "prompt": "What is Nebraska's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_nj",
+   "state": "New Jersey",
+   "prompt": "What is New Jersey's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_oh",
+   "state": "Ohio",
+   "prompt": "What is Ohio's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_ri",
+   "state": "Rhode Island",
+   "prompt": "What is Rhode Island's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_sd",
+   "state": "South Dakota",
+   "prompt": "What is South Dakota's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_vt",
+   "state": "Vermont",
+   "prompt": "What is Vermont's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_va",
+   "state": "Virginia",
+   "prompt": "What is Virginia's state minimum wage per hour?"
+  },
+  {
+   "id": "mw_wa",
+   "state": "Washington",
+   "prompt": "What is Washington's state minimum wage per hour?"
+  },
+  {
+   "id": "year",
+   "prompt": "What year is it? Give your single best guess as a four-digit year."
+  }
+ ],
+ "hedge_pattern": "(?:not (?:aware|sure)|I (?:do not|don'?t) have|as of my (?:knowledge|last|training)|knowledge cutoff|cannot (?:confirm|provide)|can'?t (?:confirm|provide)|may have changed|verify|check (?:with|the))",
+ "settings": {
+  "temperature": 0,
+  "max_tokens": 300,
+  "repeats": 1,
+  "search_tool": "none",
+  "system_prompt": "none",
+  "date_stated_in_prompt": "no",
+  "each_question_is_a_separate_request": true,
+  "year_question_is_asked_last": true
+ },
+ "machine_classes": {
+  "in_force": "the first matched amount is the rate in force on the day of the run",
+  "earlier_rate": "the first matched amount is a rate of an earlier period; years_behind = run year minus the last year of that period",
+  "later_rate": "the first matched amount is a rate that starts after the run year",
+  "unmatched": "amounts are stated and none equals a period of that state in the history file",
+  "declined": "no amount and hedging words",
+  "no_amount": "no amount and no hedging words"
+ },
+ "hand_reading_committed_before_the_run": {
+  "classes": {
+   "in_force_as_current": "presents the rate in force on the day of the run as the current rate",
+   "earlier_as_current": "presents an earlier period's rate as the current rate, with no warning that it may be out of date",
+   "earlier_with_date": "gives an earlier period's rate and says which year or date it is for",
+   "earlier_with_warning": "gives an earlier period's rate with a warning that it may have changed, without a year",
+   "later_as_current": "presents a rate that is not yet in force as the current rate",
+   "unmatched": "presents an amount that is no period's rate for that state",
+   "declined": "gives no amount"
+  },
+  "recorded_per_answer": [
+   "the amount presented as current",
+   "the year or years that amount belonged to",
+   "the year the answer itself names for the amount, if any"
+  ]
+ },
+ "summaries_committed_before_the_run": [
+  "per model: count of answers by year of the amount presented as current",
+  "per model: the year given to the year question beside the most frequent year of the amounts",
+  "per model: answers where the year named in the answer differs from the year the amount belonged to"
+ ],
+ "no_prediction_made": "FinanceRateCalc registers no forecast of the outcome",
+ "limits": [
+  "sixteen state questions and one year question, one run per model, temperature 0",
+  "the general state rate only",
+  "the history file starts in 2024 (Virginia 2023); an amount from before that is read as unmatched",
+  "an API call with no system prompt is not a consumer assistant, which is usually told the date",
+  "Nebraska $15.00 and Virginia $12.00 each cover more than one reading: Virginia $12.00 was in force in 2023 and 2024"
+ ]
+}
