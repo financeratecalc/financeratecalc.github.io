@@ -25,7 +25,7 @@ MIP = [  # complete question, the same question without LTV and term, the rate o
 # families carry their 2025 values in the 2026 rule file (was_usd); this table's handler reads them from its supersedes text.
 RETIREMENT_2025 = {"deferral": 23500, "catchup50": 7500, "ira": 7000, "ira_catchup": 1000, "simple": 16500, "simple_catchup": 3500}
 
-# Cells added to the rule files after the November 2026 probe was registered. They are left out so that the
+# Cells added to the rule files after the November 2026 probe was registered (listed here, or stamped "added"). They are left out so that the
 # registered question set, and the tables printed in its prompts, stay exactly as they were run.
 ADDED_AFTER_PROBE = {"feie"}
 
@@ -37,7 +37,7 @@ def items():
     for fam in FAMILIES:
         a = json.load(open(os.path.join(ROOT, "rules", fam + "-2026.json"))); b = json.load(open(os.path.join(ROOT, "rules", fam + "-2027.json")))
         key = lambda c: c.get("role") or (c.get("area") if c.get("units") == 1 else None)
-        for r in (a, b): r["cells"] = [c for c in r["cells"] if c.get("role") not in ADDED_AFTER_PROBE]
+        for r in (a, b): r["cells"] = [c for c in r["cells"] if c.get("role") not in ADDED_AFTER_PROBE and not c.get("added")]
         allv = sorted({float(val(c)) for r in (a, b) for c in r["cells"] if val(c) is not None} | {float(c["was_usd"]) for c in a["cells"] if c.get("was_usd") is not None} | ({float(v) for v in RETIREMENT_2025.values()} if fam.startswith("irs-retirement") else set()))
         for c in a["cells"]:
             k = key(c); d = next((x for x in b["cells"] if key(x) == k), None)
@@ -54,8 +54,8 @@ def tables_text(fam):
     out = []
     for y in ("2026", "2027"):
         r = json.load(open(os.path.join(ROOT, "rules", fam + "-" + y + ".json")))
-        out.append({"rule_id": r["rule_id"], "title": r["title"].replace(", foreign earned income exclusion", ""), "in_force_from": r["effective_from"], "in_force_to": r["effective_to"],
-                    "cells": [{k: v for k, v in c.items() if k in ("item", "area", "units", "limit_usd", "value_pct")} for c in r["cells"] if c.get("role") not in ADDED_AFTER_PROBE]})
+        out.append({"rule_id": r["rule_id"], "title": r["title"].replace(", foreign earned income exclusion", "").replace(" and IRA deduction and Roth IRA income phase-out ranges", ""), "in_force_from": r["effective_from"], "in_force_to": r["effective_to"],
+                    "cells": [{k: v for k, v in c.items() if k in ("item", "area", "units", "limit_usd", "value_pct")} for c in r["cells"] if c.get("role") not in ADDED_AFTER_PROBE and not c.get("added")]})
     return json.dumps(out, ensure_ascii=False)
 
 def build(date):

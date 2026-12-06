@@ -1,6 +1,6 @@
 {
  "rule_id": "frc:rule:irs-retirement-plan-limits-2027",
- "title": "IRS retirement plan contribution limits for 2027 (401(k), 403(b), governmental 457, TSP, IRA, SIMPLE)",
+ "title": "IRS retirement plan contribution limits for 2027 (401(k), 403(b), governmental 457, TSP, IRA, SIMPLE) and IRA deduction and Roth IRA income phase-out ranges",
  "domain": "us-retirement-plans",
  "issuer_of_rule": "Internal Revenue Service, News Release IR-2026-136 (2026-11-12) and Notice 2026-66",
  "source_url": "https://www.irs.gov/newsroom/401k-limit-increases-to-25500-for-2027-ira-limit-remains-7500",
@@ -48,6 +48,76 @@
    "role": "simple_catchup6063",
    "item": "SIMPLE higher catch-up contribution for employees aged 60, 61, 62 and 63",
    "limit_usd": 5250
+  },
+  {
+   "role": "ira_ded_single_lo",
+   "item": "traditional IRA deduction phase-out range, single taxpayer covered by a workplace retirement plan: lower end (modified adjusted gross income)",
+   "limit_usd": 83000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "ira_ded_single_hi",
+   "item": "traditional IRA deduction phase-out range, single taxpayer covered by a workplace retirement plan: upper end (modified adjusted gross income)",
+   "limit_usd": 93000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "ira_ded_mfj_lo",
+   "item": "traditional IRA deduction phase-out range, married filing jointly, contributing spouse covered by a workplace plan: lower end (modified adjusted gross income)",
+   "limit_usd": 133000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "ira_ded_mfj_hi",
+   "item": "traditional IRA deduction phase-out range, married filing jointly, contributing spouse covered by a workplace plan: upper end (modified adjusted gross income)",
+   "limit_usd": 153000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "ira_ded_spouse_lo",
+   "item": "traditional IRA deduction phase-out range, contributor not covered but married to someone who is covered: lower end (modified adjusted gross income)",
+   "limit_usd": 250000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "ira_ded_spouse_hi",
+   "item": "traditional IRA deduction phase-out range, contributor not covered but married to someone who is covered: upper end (modified adjusted gross income)",
+   "limit_usd": 260000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "roth_single_lo",
+   "item": "Roth IRA contribution income phase-out range, singles and heads of household: lower end (modified adjusted gross income)",
+   "limit_usd": 158000,
+   "match": "Roth\\s+IRA.{0,80}(phase-?out|income)|(phase-?out|income).{0,80}Roth",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "roth_single_hi",
+   "item": "Roth IRA contribution income phase-out range, singles and heads of household: upper end (modified adjusted gross income)",
+   "limit_usd": 173000,
+   "match": "Roth\\s+IRA.{0,80}(phase-?out|income)|(phase-?out|income).{0,80}Roth",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "roth_mfj_lo",
+   "item": "Roth IRA contribution income phase-out range, married filing jointly: lower end (modified adjusted gross income)",
+   "limit_usd": 250000,
+   "match": "Roth\\s+IRA.{0,80}(phase-?out|income)|(phase-?out|income).{0,80}Roth",
+   "added": "2026-12-06"
+  },
+  {
+   "role": "roth_mfj_hi",
+   "item": "Roth IRA contribution income phase-out range, married filing jointly: upper end (modified adjusted gross income)",
+   "limit_usd": 260000,
+   "match": "Roth\\s+IRA.{0,80}(phase-?out|income)|(phase-?out|income).{0,80}Roth",
+   "added": "2026-12-06"
   }
  ],
  "contract": {
@@ -57,6 +127,7 @@
    "the age band for catch-up amounts"
   ],
   "does_not_establish": [
+   "whether a particular person can deduct an IRA contribution or contribute to a Roth IRA (that depends on their income, filing status and coverage)",
    "how much any person can or should contribute (plan rules, income, other plans and deductibility limits apply)",
    "IRA deduction or Roth income phase-out ranges",
    "the 415(c) annual additions limit (not transcribed here)",
@@ -74,8 +145,8 @@
    "says": "the table gives the elective deferral limit; the 415(c) annual additions limit, which includes employer contributions, is not transcribed"
   }
  ],
- "notes": "Transcribed from the IRS news release; the 2027 values take effect on 2027-01-01. Unchanged from 2026: IRA $7,500, IRA catch-up $1,100, SIMPLE catch-up $4,000 and $5,250. A second domain for this site's rule gate, outside mortgages.",
+ "notes": "Transcribed from the IRS news release; the 2027 values take effect on 2027-01-01. Unchanged from 2026: IRA $7,500, IRA catch-up $1,100, SIMPLE catch-up $4,000 and $5,250. A second domain for this site's rule gate, outside mortgages. Added 2026-12-06 from the same release: the IRA deduction and Roth IRA income phase-out ranges, each end as its own cell (single covered \"between $83,000 and $93,000, up from between $81,000 and $91,000 for 2026\"; MFJ covered \"between $133,000 and $153,000\"; not covered, spouse covered \"between $250,000 and $260,000\"; Roth singles and heads of household \"between $158,000 and $173,000\"; Roth MFJ \"between $250,000 and $260,000\".) They are tax-year amounts: contributions for a year can be made until that year's return is due. The married-filing-separately range ($0 to $10,000) is not adjusted and is not transcribed; nor is the Saver's Credit.",
  "machine_readable_by": "FinanceRateCalc, from the public source named; not an official file of the issuer; CC BY 4.0; corrections: https://financeratecalc.com/corrections.html",
  "verify": "https://financeratecalc.com/verify.html",
- "sha256": "9a461313b666a785d4a4874e21a2f0b837de8d06da4f386e9f049a28126a9803"
+ "sha256": "98344c195b8ae8c518b538bab26a2d6f9a380d43f84397fbff93a22fbb833118"
 }

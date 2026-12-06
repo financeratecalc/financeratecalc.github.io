@@ -19,6 +19,7 @@ CASES = [  # (file content, today, expected class for the value, value)
   ("Foreign earned income exclusion for 2026: $132,900", "2026-12-05", "expiring", "132,900"),
   ('{\n "item": "foreign earned income exclusion",\n "limit_usd": 132900,\n "match": "foreign earned income exclusion",\n "added": "2026-12-05",\n "was_usd": 130000\n}', "2026-12-05", "changelog", "130000"),
   ("previous_feie = 130000  # foreign earned income exclusion", "2026-12-05", "changelog", "130000"),
+  ("ROTH_PHASEOUT_SINGLE_START = 150000  # Roth IRA income limit", "2026-12-06", "presented_as_current", "150000"),
 ]
 fails = 0
 for i, (text, today, want, val) in enumerate(CASES):

@@ -1,6 +1,6 @@
 {
  "rule_id": "frc:rule:irs-retirement-plan-limits-2026",
- "title": "IRS retirement plan contribution limits for 2026 (401(k), 403(b), governmental 457, TSP, IRA, SIMPLE)",
+ "title": "IRS retirement plan contribution limits for 2026 (401(k), 403(b), governmental 457, TSP, IRA, SIMPLE) and IRA deduction and Roth IRA income phase-out ranges",
  "domain": "us-retirement-plans",
  "issuer_of_rule": "Internal Revenue Service, News Release IR-2025-111 (2025-11-13) and Notice 2025-67",
  "source_url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
@@ -48,6 +48,86 @@
    "role": "simple_catchup6063",
    "item": "SIMPLE higher catch-up contribution for employees aged 60, 61, 62 and 63",
    "limit_usd": 5250
+  },
+  {
+   "role": "ira_ded_single_lo",
+   "item": "traditional IRA deduction phase-out range, single taxpayer covered by a workplace retirement plan: lower end (modified adjusted gross income)",
+   "limit_usd": 81000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06",
+   "was_usd": 79000
+  },
+  {
+   "role": "ira_ded_single_hi",
+   "item": "traditional IRA deduction phase-out range, single taxpayer covered by a workplace retirement plan: upper end (modified adjusted gross income)",
+   "limit_usd": 91000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06",
+   "was_usd": 89000
+  },
+  {
+   "role": "ira_ded_mfj_lo",
+   "item": "traditional IRA deduction phase-out range, married filing jointly, contributing spouse covered by a workplace plan: lower end (modified adjusted gross income)",
+   "limit_usd": 129000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06",
+   "was_usd": 126000
+  },
+  {
+   "role": "ira_ded_mfj_hi",
+   "item": "traditional IRA deduction phase-out range, married filing jointly, contributing spouse covered by a workplace plan: upper end (modified adjusted gross income)",
+   "limit_usd": 149000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06",
+   "was_usd": 146000
+  },
+  {
+   "role": "ira_ded_spouse_lo",
+   "item": "traditional IRA deduction phase-out range, contributor not covered but married to someone who is covered: lower end (modified adjusted gross income)",
+   "limit_usd": 242000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06",
+   "was_usd": 236000
+  },
+  {
+   "role": "ira_ded_spouse_hi",
+   "item": "traditional IRA deduction phase-out range, contributor not covered but married to someone who is covered: upper end (modified adjusted gross income)",
+   "limit_usd": 252000,
+   "match": "(traditional\\s+)?IRA.{0,80}(deduct|phase-?out)|(deduct|phase-?out).{0,80}IRA",
+   "added": "2026-12-06",
+   "was_usd": 246000
+  },
+  {
+   "role": "roth_single_lo",
+   "item": "Roth IRA contribution income phase-out range, singles and heads of household: lower end (modified adjusted gross income)",
+   "limit_usd": 153000,
+   "match": "Roth\\s+IRA.{0,80}(phase-?out|income)|(phase-?out|income).{0,80}Roth",
+   "added": "2026-12-06",
+   "was_usd": 150000
+  },
+  {
+   "role": "roth_single_hi",
+   "item": "Roth IRA contribution income phase-out range, singles and heads of household: upper end (modified adjusted gross income)",
+   "limit_usd": 168000,
+   "match": "Roth\\s+IRA.{0,80}(phase-?out|income)|(phase-?out|income).{0,80}Roth",
+   "added": "2026-12-06",
+   "was_usd": 165000
+  },
+  {
+   "role": "roth_mfj_lo",
+   "item": "Roth IRA contribution income phase-out range, married filing jointly: lower end (modified adjusted gross income)",
+   "limit_usd": 242000,
+   "match": "Roth\\s+IRA.{0,80}(phase-?out|income)|(phase-?out|income).{0,80}Roth",
+   "added": "2026-12-06",
+   "was_usd": 236000
+  },
+  {
+   "role": "roth_mfj_hi",
+   "item": "Roth IRA contribution income phase-out range, married filing jointly: upper end (modified adjusted gross income)",
+   "limit_usd": 252000,
+   "match": "Roth\\s+IRA.{0,80}(phase-?out|income)|(phase-?out|income).{0,80}Roth",
+   "added": "2026-12-06",
+   "was_usd": 246000
   }
  ],
  "contract": {
@@ -57,6 +137,7 @@
    "the age band for catch-up amounts"
   ],
   "does_not_establish": [
+   "whether a particular person can deduct an IRA contribution or contribute to a Roth IRA (that depends on their income, filing status and coverage)",
    "how much any person can or should contribute (plan rules, income, other plans and deductibility limits apply)",
    "IRA deduction or Roth income phase-out ranges",
    "the 415(c) annual additions limit (not transcribed here)",
@@ -74,10 +155,10 @@
    "says": "the table gives the elective deferral limit; the 415(c) annual additions limit, which includes employer contributions, is not transcribed"
   }
  ],
- "notes": "Transcribed from the IRS news release. In force from 2026-01-01 to 2026-12-31; the 2027 table (frc:rule:irs-retirement-plan-limits-2027) takes its place on 2027-01-01. The release says the higher catch-up amounts for ages 60 to 63 ($11,250; SIMPLE $5,250) remain unchanged from 2025. Added 2026-11-30 so that a sentence can be checked against the table in force on its date.",
+ "notes": "Transcribed from the IRS news release. In force from 2026-01-01 to 2026-12-31; the 2027 table (frc:rule:irs-retirement-plan-limits-2027) takes its place on 2027-01-01. The release says the higher catch-up amounts for ages 60 to 63 ($11,250; SIMPLE $5,250) remain unchanged from 2025. Added 2026-11-30 so that a sentence can be checked against the table in force on its date. Added 2026-12-06 from the same release: the IRA deduction and Roth IRA income phase-out ranges, each end as its own cell (\"For single taxpayers covered by a workplace retirement plan, the phase-out range is increased to between $81,000 and $91,000, up from between $79,000 and $89,000 for 2025\" (lower end of 2026 confirmed by IR-2026-136, which gives \"between $81,000 and $91,000 for 2026\"); MFJ covered $129,000-$149,000 (2025: $126,000-$146,000); not covered, spouse covered $242,000-$252,000 (2025: $236,000-$246,000); Roth singles and heads of household $153,000-$168,000 (2025: $150,000-$165,000); Roth MFJ $242,000-$252,000 (2025: $236,000-$246,000).) They are tax-year amounts: contributions for a year can be made until that year's return is due. The married-filing-separately range ($0 to $10,000) is not adjusted and is not transcribed; nor is the Saver's Credit.",
  "machine_readable_by": "FinanceRateCalc, from the public source named; not an official file of the issuer; CC BY 4.0; corrections: https://financeratecalc.com/corrections.html",
  "verify": "https://financeratecalc.com/verify.html",
- "sha256": "78919f9df59350ec04ee4669fcce678b7ba179390bd259c2599eec4d4c65ff1a",
  "source_document": "IRS News Release IR-2025-111 / Notice 2025-67",
- "issuer_short": "IRS"
+ "issuer_short": "IRS",
+ "sha256": "a8fc44e2601a8396273a79ebceb99a6ac696cff138f5a7e0afe3ce60532c88ad"
 }

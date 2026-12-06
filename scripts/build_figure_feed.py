@@ -49,7 +49,7 @@ def build():
         b = json.load(open(os.path.join(R, "rules", r["rule_from"]["url"].rsplit("/", 1)[1]), encoding="utf-8"))
         name = ("conforming loan limit, " + r["key"].replace(" / 1 unit", ", one unit")) if r["family"].startswith("fhfa") else r["item"]
         items.append({"id": iid, "item": name, "family": r["family"], "unit": r["unit"], "issuer": r["issuer"],
-                      "tax_year": r["key"] in ("std_mfj", "std_hoh", "std_single", "feie"), "values": vals})
+                      "tax_year": r["key"] in ("std_mfj", "std_hoh", "std_single", "feie") or r["key"].startswith(("ira_ded_", "roth_")), "values": vals})
         for x, y in zip(vals, vals[1:]):
             if x["amount"] == y["amount"]: continue
             events.append({"id": iid + "@" + y["valid_from"], "item_id": iid, "item": name, "unit": r["unit"], "effective": y["valid_from"],
