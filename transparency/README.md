@@ -36,3 +36,6 @@ keyed by repository path: the protocol, the answers as they came, and the readin
 `sha256sum <file>`, find the value under its path in `eval-runs-manifest.json`, then verify the manifest itself with
 `cosign verify-blob eval-runs-manifest.json --bundle eval-runs-manifest.sigstore.json` and the identity flags above.
 An entry shows that the file existed with that content when the manifest was signed; the Rekor entry dates the signing.
+From the same date `records` also lists every rule file (`rules/*.json`, `rules/world/`, `rules/us-states/`). When an
+agency announces an amount and a rule file is added, the next signed manifest dates our copy of it in Rekor: the entry
+shows that this file, with this content, existed here by that time.
