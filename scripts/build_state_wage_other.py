@@ -32,10 +32,12 @@ S = [
  ("OR", "Oregon", 15.55, "2026-07-01", "state", "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx", "standard rate; $16.80 in the Portland metro area and $14.55 in non-urban counties; the state page gives these for 2026-07-01 through 2027-06-30", [("2027-07-01", None, "adjusted for inflation each 1 July; amount not yet on the state page", "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx")]),
  ("WV", "West Virginia", 8.75, None, "state", "https://labor.wv.gov/Wage-Hour/Minimum_Wage/Pages/default.aspx", "applies where there are six or more non-exempt employees at one work location; below that the federal rate applies; the state page gives no effective date", []),
  ("GA", "Georgia", 5.15, None, "state", "https://dol.georgia.gov/minimum-wage", "state rate; the state page says that, with limited exceptions, the federal rate applies", []),
- ("WY", "Wyoming", 5.15, None, "federal", DOL, "state rate; employers covered by the federal law pay the federal rate", []),
- ("OK", "Oklahoma", 7.25, None, "federal", DOL, "employers with 10 or more full-time employees at one location or gross sales over $100,000; $2.00 for all others; the state adopts the federal rate by reference", []),
+ ("WY", "Wyoming", 5.15, None, "state", "https://dws.wyo.gov/dws-division/labor-standards/workers-and-job-seekers/faq/", "state rate (W.S. 27-4-202); the state page says most workers must be paid at least the federal rate; no effective date on the page", []),
+ ("OK", "Oklahoma", 7.25, None, "state", "https://oklahoma.gov/content/dam/ok/en/labor/documents/safety-and-health/workplace-rights/wage-hour/20190114_TRANS_RUL_WH_Rules.pdf", "the state department's wage law booklet says the Oklahoma rate equals the federal rate; the state act covers employers with ten or more full-time employees at one place or over $100,000 of business a year; the $2.00 rate for other employers was read on the federal table only", []),
 ] + [(p, n, 7.25, None, "federal", DOL, note, []) for p, n, note in (
- ("KY", "Kentucky", ""), ("NH", "New Hampshire", ""))] + [
+ )] + [
+ ("KY", "Kentucky", 7.25, "2009-07-01", "state", "https://elc.ky.gov/workplace-standards/Pages/Wages-and-Hours.aspx", "", []),
+ ("NH", "New Hampshire", 7.25, "2008-09-01", "state", "https://www.dol.nh.gov/inspections/wage-and-hour/minimum-wage", "state law sets the rate at the federal minimum wage; the date is from the state's minimum wage poster", []),
  ("ID", "Idaho", 7.25, "2009-07-24", "state", "https://www.labor.idaho.gov/businesses/labor-laws/labor-laws-faq/", "Idaho Code 44-1502 says the state rate tracks the federal rate; the date is from the department's Guide to Idaho Labor Laws", []),
  ("IN", "Indiana", 7.25, "2009-07-24", "state", "https://www.in.gov/dol/files/updated-pdfs-4-7-2026/Indiana2009MinimumWage.pdf", "the state law covers employers not covered by the federal law", []),
  ("IA", "Iowa", 7.25, "2008-01-01", "state", "https://www.legis.iowa.gov/docs/code/91D.1.pdf", "Iowa Code 91D.1; small retail and service establishments grossing under $300,000 a year are not required to pay it, per the state poster", []),
@@ -49,7 +51,11 @@ S = [
  ("WI", "Wisconsin", 7.25, "2009-07-24", "state", "https://dwd.wisconsin.gov/er/laborstandards/minimumwage.htm", "adult rate; the state page labels its rates as of 7/24/09", []),
 ] + [
  (p, n, None, None, "federal", DOL, "no state minimum wage law; employers covered by the federal law pay the federal rate", []) for p, n in (
- ("AL", "Alabama"), ("LA", "Louisiana"), ("MS", "Mississippi"), ("SC", "South Carolina"), ("TN", "Tennessee"))]
+ ("LA", "Louisiana"), ("MS", "Mississippi"))] + [
+ ("AL", "Alabama", None, None, "state", "https://labor.alabama.gov/Wage_and_Hour_Info.pdf", "the state department says Alabama has no state laws governing wage and hour issues and employers follow the federal rules", []),
+ ("SC", "South Carolina", None, None, "state", "https://llr.sc.gov/wage/pdf/employee.pdf", "the state department says there is no state law covering minimum wage; the federal law applies", []),
+ ("TN", "Tennessee", None, None, "state", "https://lwdsupport.tn.gov/hc/en-us/articles/360000130587-Should-I-be-paid-minimum-wage", "the state department says there are no state laws regulating minimum wage", []),
+]
 
 def build():
     done = {c["postal"] for c in json.load(open(os.path.join(W, "min-wage-2027-01-01.json"), encoding="utf-8"))["cells"]}
