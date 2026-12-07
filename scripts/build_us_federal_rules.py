@@ -22,6 +22,41 @@ EARLIER = [(2025, 15650, 5500, 32150), (2024, 15060, 5380, 31200)]
 def seal(d):
     d["sha256"] = hashlib.sha256(json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest(); return d
 
+# IRS, Health Savings Accounts: calendar year, document, url, (self-only, family) for the contribution limit, the minimum
+# annual deductible of a high deductible health plan, and the out-of-pocket maximum
+HSA = [(2026, "Revenue Procedure 2025-19 (Internal Revenue Bulletin 2025-21)", "https://www.irs.gov/irb/2025-21_IRB", (4400, 8750), (1700, 3400), (8500, 17000)),
+       (2027, "Revenue Procedure 2026-24 (Internal Revenue Bulletin 2026-25)", "https://www.irs.gov/irb/2026-25_irb", (4500, 9000), (1750, 3500), (8700, 17400))]
+HSA_2026_ALSO = "https://www.irs.gov/pub/irs-pdf/p15b.pdf"   # Publication 15-B (2026) prints the same six 2026 amounts
+# IRS news release IR-2026-133: tax year 2027, income over which each rate applies (single, married filing jointly)
+IR = "https://content.govdelivery.com/accounts/USIRS/bulletins/431cc7e"
+BR = [(10, 0, 0), (12, 12800, 25600), (22, 52025, 104050), (24, 109125, 218250), (32, 208325, 416650), (35, 264550, 529100), (37, 661375, 793650)]
+
+def hsa(y, doc, url, lim, ded, oop):
+    assert lim[0] < lim[1] and ded[0] * 2 == ded[1] and oop[0] * 2 == oop[1]
+    d = {"rule_id": f"frc:us-federal:irs-hsa-limits-{y}", "country": "US", "title": f"Health Savings Account limits for calendar year {y}: contribution limit and high deductible health plan amounts",
+         "issuer_of_rule": "Internal Revenue Service, " + doc, "issuer_short": "IRS", "source_url": url, "read_on": "2026-12-07",
+         "effective_from": f"{y}-01-01", "effective_to": f"{y}-12-31", "currency": "USD",
+         "cells": [{"item": "annual contribution limit", "self_only_usd": lim[0], "family_usd": lim[1]},
+                   {"item": "minimum annual deductible of a high deductible health plan", "self_only_usd": ded[0], "family_usd": ded[1]},
+                   {"item": "maximum annual out-of-pocket expenses of a high deductible health plan", "self_only_usd": oop[0], "family_usd": oop[1]}],
+         "contract": {"required_qualifiers": [f"calendar year {y}", "self-only or family coverage"],
+                      "does_not_establish": ["the additional contribution for people aged 55 or over (not transcribed)", "whether anyone is eligible to contribute",
+                                             "a limit for a year with coverage for only part of the year", "tax advice"]},
+         "machine_readable_by": MR, "verify": "https://financeratecalc.com/verify.html"}
+    if y == 2026: d["also_printed_in"] = HSA_2026_ALSO
+    return seal(d)
+
+def brackets():
+    assert all(BR[i][1] < BR[i + 1][1] and BR[i][2] < BR[i + 1][2] and BR[i][0] < BR[i + 1][0] for i in range(len(BR) - 1))
+    return seal({"rule_id": "frc:us-federal:irs-tax-brackets-2027", "country": "US", "title": "Federal income tax rates for tax year 2027: the income over which each rate applies, single and married filing jointly",
+         "issuer_of_rule": "Internal Revenue Service, News Release IR-2026-133 (2026-11-05) and Revenue Procedure 2026-35", "issuer_short": "IRS", "source_url": IR, "read_on": "2026-12-07",
+         "effective_from": "2027-01-01", "effective_to": "2027-12-31", "currency": "USD",
+         "cells": [{"rate_percent": r, "single_taxable_income_over_usd": s_, "married_filing_jointly_taxable_income_over_usd": m} for r, s_, m in BR],
+         "contract": {"required_qualifiers": ["tax year 2027", "the filing status"],
+                      "does_not_establish": ["thresholds for heads of household or married filing separately (the release does not print them)", "tax year 2026 thresholds (not printed in this release)",
+                                             "anyone's tax: the rates apply to taxable income, after deductions", "capital gains rates", "tax advice"]},
+         "machine_readable_by": MR, "verify": "https://financeratecalc.com/verify.html"})
+
 def build():
     tables = []
     for area, code, first, add, printed in T:
@@ -46,7 +81,13 @@ def build():
     idx = {"what": "Federal amounts published as tables, each with the notice it was read from.",
            "rules": [{"rule_id": d["rule_id"], "title": d["title"], "url": "https://financeratecalc.com/rules/us-federal/hhs-poverty-guidelines-2026.json",
                       "effective_from": d["effective_from"], "effective_to": None, "tables": len(tables), "sha256": d["sha256"]}]}
-    return {"hhs-poverty-guidelines-2026.json": d, "index.json": idx}
+    out = {"hhs-poverty-guidelines-2026.json": d}
+    for row in HSA: out[f"irs-hsa-limits-{row[0]}.json"] = hsa(*row)
+    out["irs-tax-brackets-2027.json"] = brackets()
+    for k, v in out.items():
+        if v is not d: idx["rules"].append({"rule_id": v["rule_id"], "title": v["title"], "url": "https://financeratecalc.com/rules/us-federal/" + k,
+                                            "effective_from": v["effective_from"], "effective_to": v["effective_to"], "sha256": v["sha256"]})
+    out["index.json"] = idx; return out
 
 def main():
     out = {k: json.dumps(v, indent=1, ensure_ascii=False) + "\n" for k, v in build().items()}
