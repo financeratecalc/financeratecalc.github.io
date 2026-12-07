@@ -28,15 +28,22 @@ S = [
  ("MO", "Missouri", 15.00, "2026-01-01", "state", "https://labor.mo.gov/dls/minimum-wage", "the state page gives this as the rate for 2026, and its wage history table and 2027 posters give the same rate for 2027-01-01 through 2027-12-31", []),
  ("NV", "Nevada", 12.00, "2024-07-01", "state", "https://labor.nv.gov/", "", []),
  ("NY", "New York", 16.00, "2026-01-01", "state", "https://dol.ny.gov/minimum-wage", "rest of the state; $17.00 in New York City, Long Island and Westchester County. The state says both rates stay the same on 2027-01-01", []),
- ("NM", "New Mexico", 12.00, None, "federal", DOL, "", []),
+ ("NM", "New Mexico", 12.00, "2023-01-01", "state", "https://www.dws.nm.gov/en-us/State-and-Federal-Posters", "the state page notes that certain cities and counties enforce their own higher rates", []),
  ("OR", "Oregon", 15.55, "2026-07-01", "state", "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx", "standard rate; $16.80 in the Portland metro area and $14.55 in non-urban counties; the state page gives these for 2026-07-01 through 2027-06-30", [("2027-07-01", None, "adjusted for inflation each 1 July; amount not yet on the state page", "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx")]),
  ("WV", "West Virginia", 8.75, None, "state", "https://labor.wv.gov/Wage-Hour/Minimum_Wage/Pages/default.aspx", "applies where there are six or more non-exempt employees at one work location; below that the federal rate applies; the state page gives no effective date", []),
  ("GA", "Georgia", 5.15, None, "state", "https://dol.georgia.gov/minimum-wage", "state rate; the state page says that, with limited exceptions, the federal rate applies", []),
  ("WY", "Wyoming", 5.15, None, "federal", DOL, "state rate; employers covered by the federal law pay the federal rate", []),
  ("OK", "Oklahoma", 7.25, None, "federal", DOL, "employers with 10 or more full-time employees at one location or gross sales over $100,000; $2.00 for all others; the state adopts the federal rate by reference", []),
 ] + [(p, n, 7.25, None, "federal", DOL, note, []) for p, n, note in (
- ("ID", "Idaho", ""), ("IN", "Indiana", "employers of 2 or more"), ("IA", "Iowa", ""), ("KS", "Kansas", ""), ("KY", "Kentucky", ""), ("NH", "New Hampshire", ""),
- ("ND", "North Dakota", ""), ("PA", "Pennsylvania", ""), ("UT", "Utah", ""))] + [
+ ("KY", "Kentucky", ""), ("NH", "New Hampshire", ""))] + [
+ ("ID", "Idaho", 7.25, "2009-07-24", "state", "https://www.labor.idaho.gov/businesses/labor-laws/labor-laws-faq/", "Idaho Code 44-1502 says the state rate tracks the federal rate; the date is from the department's Guide to Idaho Labor Laws", []),
+ ("IN", "Indiana", 7.25, "2009-07-24", "state", "https://www.in.gov/dol/files/updated-pdfs-4-7-2026/Indiana2009MinimumWage.pdf", "the state law covers employers not covered by the federal law", []),
+ ("IA", "Iowa", 7.25, "2008-01-01", "state", "https://www.legis.iowa.gov/docs/code/91D.1.pdf", "Iowa Code 91D.1; small retail and service establishments grossing under $300,000 a year are not required to pay it, per the state poster", []),
+ ("KS", "Kansas", 7.25, None, "state", "https://www.dol.ks.gov/employers/workplace-laws/workplace-laws-faqs", "employees not covered by the federal law must be paid the Kansas rate; the state page gives no effective date", []),
+ ("ND", "North Dakota", 7.25, "2009-07-24", "state", "https://www.nd.gov/labor/sites/www/files/documents/Brochures/Wage&Hour%20and%20Equal%20Emp.pdf", "the date is from the state's Minimum Wage and Work Conditions Summary poster", []),
+ ("PA", "Pennsylvania", 7.25, "2009-07-24", "state", "https://www.pa.gov/agencies/dli/resources/compliance-laws-and-regulations/labor-management-relations/pennsylvania-s-minimum-wage-act/wage-faqs", "the date is from the state's minimum wage law summary poster (LLC-1)", []),
+ ("UT", "Utah", 7.25, None, "state", "https://laborcommission.utah.gov/divisions/utah-antidiscrimination-and-labor-uald/wage-claim/", "the state page gives no effective date", []),
+] + [
  ("NC", "North Carolina", 7.25, None, "state", "https://www.labor.nc.gov/workplace-rights/employee-rights-regarding-time-worked-and-wages-earned/minimum-wage-nc", "the state page gives no effective date", []),
  ("TX", "Texas", 7.25, "2009-07-24", "state", "https://www.twc.texas.gov/programs/wage-and-hour/texas-minimum-wage-law", "the state adopts the federal rate", []),
  ("WI", "Wisconsin", 7.25, "2009-07-24", "state", "https://dwd.wisconsin.gov/er/laborstandards/minimumwage.htm", "adult rate; the state page labels its rates as of 7/24/09", []),
