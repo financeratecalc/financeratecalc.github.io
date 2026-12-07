@@ -29,14 +29,18 @@ S = [
  ("NV", "Nevada", 12.00, "2024-07-01", "state", "https://labor.nv.gov/", "", []),
  ("NY", "New York", 16.00, "2026-01-01", "state", "https://dol.ny.gov/minimum-wage", "rest of the state; $17.00 in New York City, Long Island and Westchester County. The state says both rates stay the same on 2027-01-01", []),
  ("NM", "New Mexico", 12.00, None, "federal", DOL, "", []),
- ("OR", "Oregon", 15.55, None, "federal", DOL, "standard rate; $16.80 in the Portland metro area and $14.55 in non-urban counties; adjusted each 1 July", []),
- ("WV", "West Virginia", 8.75, None, "federal", DOL, "employers with 6 or more employees at one location", []),
- ("GA", "Georgia", 5.15, None, "federal", DOL, "state rate for employers of 6 or more; employers covered by the federal law pay the federal rate", []),
+ ("OR", "Oregon", 15.55, "2026-07-01", "state", "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx", "standard rate; $16.80 in the Portland metro area and $14.55 in non-urban counties; the state page gives these for 2026-07-01 through 2027-06-30", [("2027-07-01", None, "adjusted for inflation each 1 July; amount not yet on the state page", "https://www.oregon.gov/boli/workers/pages/minimum-wage.aspx")]),
+ ("WV", "West Virginia", 8.75, None, "state", "https://labor.wv.gov/Wage-Hour/Minimum_Wage/Pages/default.aspx", "applies where there are six or more non-exempt employees at one work location; below that the federal rate applies; the state page gives no effective date", []),
+ ("GA", "Georgia", 5.15, None, "state", "https://dol.georgia.gov/minimum-wage", "state rate; the state page says that, with limited exceptions, the federal rate applies", []),
  ("WY", "Wyoming", 5.15, None, "federal", DOL, "state rate; employers covered by the federal law pay the federal rate", []),
  ("OK", "Oklahoma", 7.25, None, "federal", DOL, "employers with 10 or more full-time employees at one location or gross sales over $100,000; $2.00 for all others; the state adopts the federal rate by reference", []),
 ] + [(p, n, 7.25, None, "federal", DOL, note, []) for p, n, note in (
  ("ID", "Idaho", ""), ("IN", "Indiana", "employers of 2 or more"), ("IA", "Iowa", ""), ("KS", "Kansas", ""), ("KY", "Kentucky", ""), ("NH", "New Hampshire", ""),
- ("NC", "North Carolina", ""), ("ND", "North Dakota", ""), ("PA", "Pennsylvania", ""), ("TX", "Texas", "the state adopts the federal rate by reference"), ("UT", "Utah", ""), ("WI", "Wisconsin", ""))] + [
+ ("ND", "North Dakota", ""), ("PA", "Pennsylvania", ""), ("UT", "Utah", ""))] + [
+ ("NC", "North Carolina", 7.25, None, "state", "https://www.labor.nc.gov/workplace-rights/employee-rights-regarding-time-worked-and-wages-earned/minimum-wage-nc", "the state page gives no effective date", []),
+ ("TX", "Texas", 7.25, "2009-07-24", "state", "https://www.twc.texas.gov/programs/wage-and-hour/texas-minimum-wage-law", "the state adopts the federal rate", []),
+ ("WI", "Wisconsin", 7.25, "2009-07-24", "state", "https://dwd.wisconsin.gov/er/laborstandards/minimumwage.htm", "adult rate; the state page labels its rates as of 7/24/09", []),
+] + [
  (p, n, None, None, "federal", DOL, "no state minimum wage law; employers covered by the federal law pay the federal rate", []) for p, n in (
  ("AL", "Alabama"), ("LA", "Louisiana"), ("MS", "Mississippi"), ("SC", "South Carolina"), ("TN", "Tennessee"))]
 
