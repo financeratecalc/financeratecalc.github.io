@@ -63,6 +63,10 @@ def main():
         h = json.load(open(hp, encoding="utf-8"))
         idx["rules"].append({"rule_id": h["rule_id"], "title": h["title"], "url": "https://financeratecalc.com/rules/us-states/min-wage-history.json",
                              "states": len(h["states"]), "periods": sum(len(x["periods"]) for x in h["states"]), "sha256": h["sha256"]})
+    op = os.path.join(W, "min-wage-other-states.json")  # written by scripts/build_state_wage_other.py
+    if os.path.exists(op):
+        o = json.load(open(op, encoding="utf-8"))
+        idx["rules"].append({"rule_id": o["rule_id"], "title": o["title"], "url": "https://financeratecalc.com/rules/us-states/min-wage-other-states.json", "counts": o["counts"], "sha256": o["sha256"]})
     out["index.json"] = json.dumps(idx, indent=1, ensure_ascii=False) + "\n"
     if "--check" in sys.argv:
         bad = [f for f, t in out.items() if not os.path.exists(os.path.join(W, f)) or open(os.path.join(W, f), encoding="utf-8").read() != t]

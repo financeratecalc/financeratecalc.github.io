@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""rules/us-states/min-wage-other-states.json: the general minimum wage position of the thirty-four states that are
+not in min-wage-2027-01-01.json (those sixteen change on 1 January 2027; none of these is known to).
+
+Two kinds of source, marked on every row:
+  state    the amount was read on the state's own page (labor agency, governor, legislature) on 2026-12-07
+  federal  the amount was read on the US Department of Labor's table of state minimum wage laws (page last
+           updated 2026-11-05); the state's own page has not been read yet
+A row marked federal is a lead to be confirmed, not a receipt from the issuer. Nothing here comes from a secondary report.
+
+  python3 scripts/build_state_wage_other.py [--check]
+"""
+import hashlib, json, os, sys
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); W = os.path.join(R, "rules", "us-states")
+MR = "FinanceRateCalc, from the public source named; not an official file of the issuer; CC BY 4.0; corrections: https://financeratecalc.com/corrections.html"
+DOL = "https://www.dol.gov/agencies/whd/minimum-wage/state"
+FED = 7.25
+# postal, state, amount (None = no state minimum wage law), in_force_from, source_kind, source_url, scope/notes, later changes printed by the source
+S = [
+ ("AK", "Alaska", 14.00, "2026-07-01", "state", "https://labor.alaska.gov/lss/whhome.htm", "", [("2027-07-01", 15.00, "set by the 2024 ballot measure; adjusted for inflation each 1 January from 2028", "https://labor.alaska.gov/news/2025/news25-11.htm")]),
+ ("AR", "Arkansas", 11.00, "2021-01-01", "state", "https://labor.arkansas.gov/labor/labor-standards/minimum-wage-and-overtime/", "employers with 4 or more employees", []),
+ ("DE", "Delaware", 15.00, "2025-01-01", "state", "https://industrialaffairs.delaware.gov/wage-hour", "", []),
+ ("FL", "Florida", 15.00, "2026-09-30", "state", "https://floridajobs.org/florida-minimum-wage", "the state page gives this rate as in force until 2027-12-31", [("2028-01-01", None, "adjusted for inflation; amount calculated in September 2027", "https://floridajobs.org/florida-minimum-wage")]),
+ ("HI", "Hawaii", 16.00, "2026-01-01", "state", "https://labor.hawaii.gov/wsd/minimum-wage/", "", [("2028-01-01", 18.00, "set by statute", "https://labor.hawaii.gov/wsd/minimum-wage/")]),
+ ("IL", "Illinois", 15.00, "2025-01-01", "state", "https://labor.illinois.gov/faqs/minimum-wage-overtime-faq.html", "workers aged 18 and over", []),
+ ("MD", "Maryland", 15.00, "2024-01-01", "state", "https://www.labor.maryland.gov/labor/wages/wagehrfacts.shtml", "", []),
+ ("MA", "Massachusetts", 15.00, "2023-01-01", "state", "https://www.mass.gov/info-details/massachusetts-law-about-minimum-wage", "", []),
+ ("MO", "Missouri", 15.00, "2026-01-01", "state", "https://labor.mo.gov/dls/minimum-wage", "the state page gives this as the rate for 2026; no rate for 2027 was on the page when read", []),
+ ("NV", "Nevada", 12.00, "2024-07-01", "state", "https://labor.nv.gov/", "", []),
+ ("NY", "New York", 16.00, "2026-01-01", "state", "https://dol.ny.gov/minimum-wage", "rest of the state; $17.00 in New York City, Long Island and Westchester County. The state says both rates stay the same on 2027-01-01", []),
+ ("NM", "New Mexico", 12.00, None, "federal", DOL, "", []),
+ ("OR", "Oregon", 15.55, None, "federal", DOL, "standard rate; $16.80 in the Portland metro area and $14.55 in non-urban counties; adjusted each 1 July", []),
+ ("WV", "West Virginia", 8.75, None, "federal", DOL, "employers with 6 or more employees at one location", []),
+ ("GA", "Georgia", 5.15, None, "federal", DOL, "state rate for employers of 6 or more; employers covered by the federal law pay the federal rate", []),
+ ("WY", "Wyoming", 5.15, None, "federal", DOL, "state rate; employers covered by the federal law pay the federal rate", []),
+ ("OK", "Oklahoma", 7.25, None, "federal", DOL, "employers with 10 or more full-time employees at one location or gross sales over $100,000; $2.00 for all others; the state adopts the federal rate by reference", []),
+] + [(p, n, 7.25, None, "federal", DOL, note, []) for p, n, note in (
+ ("ID", "Idaho", ""), ("IN", "Indiana", "employers of 2 or more"), ("IA", "Iowa", ""), ("KS", "Kansas", ""), ("KY", "Kentucky", ""), ("NH", "New Hampshire", ""),
+ ("NC", "North Carolina", ""), ("ND", "North Dakota", ""), ("PA", "Pennsylvania", ""), ("TX", "Texas", "the state adopts the federal rate by reference"), ("UT", "Utah", ""), ("WI", "Wisconsin", ""))] + [
+ (p, n, None, None, "federal", DOL, "no state minimum wage law; employers covered by the federal law pay the federal rate", []) for p, n in (
+ ("AL", "Alabama"), ("LA", "Louisiana"), ("MS", "Mississippi"), ("SC", "South Carolina"), ("TN", "Tennessee"))]
+
+def build():
+    done = {c["postal"] for c in json.load(open(os.path.join(W, "min-wage-2027-01-01.json"), encoding="utf-8"))["cells"]}
+    assert len(S) == 34 and len({x[0] for x in S}) == 34 and not ({x[0] for x in S} & done) and len(done) == 16
+    cells = []
+    for p, n, amt, frm, kind, url, note, later in sorted(S, key=lambda x: x[1]):
+        c = {"state": n, "postal": p, "amount": amt, "in_force_from": frm, "source_kind": kind, "source_url": url,
+             "federal_rate_applies_to_covered_employers": amt is None or amt < FED}
+        if note: c["scope"] = note
+        if later: c["later_changes_printed_by_the_source"] = [{"effective_from": d, "amount": a, "note": t, "source_url": u} for d, a, t, u in later]
+        cells.append(c)
+    d = {"rule_id": "frc:us-states:min-wage-other-states", "country": "US", "title": "State minimum wage, general hourly rate: the thirty-four states not changing on 1 January 2027",
+         "read_on": "2026-12-07", "federal_table_last_updated": "2026-11-05", "currency": "USD", "unit": "per hour", "federal_minimum_wage": FED, "cells": cells,
+         "counts": {"rows": len(cells), "read_on_the_state_page": sum(c["source_kind"] == "state" for c in cells), "read_on_the_federal_table_only": sum(c["source_kind"] == "federal" for c in cells),
+                    "no_state_minimum_wage_law": sum(c["amount"] is None for c in cells)},
+         "contract": {"required_qualifiers": ["the state", "the date read", "whether the row was read on the state's page or on the federal table"],
+                      "does_not_establish": ["what any worker must be paid: tipped, youth, training, small-employer, agricultural and industry rates differ, and many cities and counties set higher rates",
+                                             "that a row read on the federal table matches the state's own page today", "that a state will not change its rate by a law passed after the date read",
+                                             "the date a rate came into force where in_force_from is null", "tax, legal or financial advice"]},
+         "notes": "New York has two regional rates and Oregon three; the amount field holds the rate for the rest of the state (New York) or the standard rate (Oregon) and the scope field names the others. Missouri's 2027 rate was not on the state page when read.",
+         "machine_readable_by": MR, "verify": "https://financeratecalc.com/verify.html"}
+    d["sha256"] = hashlib.sha256(json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
+    return d
+
+def main():
+    d = build(); t = json.dumps(d, indent=1, ensure_ascii=False) + "\n"; f = os.path.join(W, "min-wage-other-states.json")
+    if "--check" in sys.argv:
+        if not os.path.exists(f) or open(f, encoding="utf-8").read() != t: raise SystemExit("rules/us-states/min-wage-other-states.json is not current; run scripts/build_state_wage_other.py")
+        print("min-wage-other-states is current:", d["counts"]); return
+    open(f, "w", encoding="utf-8").write(t); print("wrote min-wage-other-states.json:", d["counts"])
+main()
