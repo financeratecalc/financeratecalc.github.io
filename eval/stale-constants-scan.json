@@ -1,8 +1,13 @@
 {
  "scan": "stale-mortgage-constants",
- "generated": "2026-11-30T20:21:18.861Z",
+ "generated": "2026-12-07T20:52:26.280Z",
  "method": "GitHub code search for superseded FHA/FHFA/MIP/VA constants, then each file is fetched and the carrying line classified deterministically (dated_correct / presented_as_current / test_or_mock / changelog / role_misuse_candidate / unresolved) against the official value and source. No model. Nothing is posted; drafts exist only for presented_as_current and role_misuse_candidate, and a human reads the file before any draft leaves this repository.",
- "classes": {},
+ "classes": {
+  "presented_as_current": 5,
+  "test_or_mock": 3,
+  "changelog": 7,
+  "unresolved": 15
+ },
  "queries": [
   "\"524,225\" FHA",
   "\"498,257\" FHA",
@@ -14,45 +19,776 @@
   "\"0.85\" \"annual MIP\" FHA",
   "\"2.30\" \"funding fee\" VA"
  ],
- "total_hits": 0,
- "repos_with_hits": 0,
+ "total_hits": 30,
+ "repos_with_hits": 22,
  "errors": [
   {
    "query": "\"524,225\" FHA",
-   "error": "try again in 164.54277456s"
+   "error": "try again in 922.291244ms"
   },
   {
    "query": "\"498,257\" FHA",
-   "error": "try again in 157.222544553s"
+   "error": "try again in 5.182041015s"
   },
   {
    "query": "\"472,030\" FHA",
-   "error": "try again in 149.885470512s"
+   "error": "try again in 10.472102234s"
   },
   {
    "query": "\"1,209,750\" FHA",
-   "error": "try again in 142.563822629s"
+   "error": "try again in 3.296186039s"
   },
   {
    "query": "\"806,500\" conforming",
-   "error": "try again in 135.240572574s"
+   "error": "try again in 8.896367307s"
   },
   {
    "query": "\"766,550\" conforming",
-   "error": "try again in 127.955134513s"
+   "error": "try again in 1.708424326s"
   },
   {
    "query": "\"726,200\" \"loan limit\"",
-   "error": "try again in 120.701469543s"
+   "error": "try again in 3.517531702s"
   },
   {
    "query": "\"0.85\" \"annual MIP\" FHA",
-   "error": "try again in 113.390660646s"
-  },
-  {
-   "query": "\"2.30\" \"funding fee\" VA",
-   "error": "try again in 106.022672536s"
+   "error": "try again in 6.908361925s"
   }
  ],
- "repos": []
+ "repos": [
+  {
+   "repo": "financeratecalc/financeratecalc.github.io",
+   "repo_url": "https://github.com/financeratecalc/financeratecalc.github.io",
+   "files": [
+    {
+     "path": "rules/va-funding-fee-2023-04-07.json",
+     "url": "https://github.com/financeratecalc/financeratecalc.github.io/blob/5d0b6015d46cdd8964a9ad91ff72bd24ce4c4f32/rules/va-funding-fee-2023-04-07.json",
+     "line": 7,
+     "excerpt": "\"supersedes\": \"2.30% / 3.60% purchase rates in effect 2020-01-01 to 2023-04-06\",",
+     "class": "presented_as_current",
+     "why": "the line calls the 2022 value current or 2026; official 2.15% since 2023-04-07",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": {
+      "title": "Update 2020-2023 first-use rate to the 2026 value",
+      "body": "Line 7 of rules/va-funding-fee-2023-04-07.json reads: `\"supersedes\": \"2.30% / 3.60% purchase rates in effect 2020-01-01 to 2023-04-06\",`. That is the 2022 figure (2020-2023 first-use rate). For 2026 the official value is 2.15% since 2023-04-07. Source: https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/. Machine-readable table with effective dates: https://financeratecalc.com/rules/index.json (frc:rule:va-funding-fee-2023-04-07). If the page is meant to describe 2022, a year label beside the figure would make that clear and this note can be closed."
+     }
+    },
+    {
+     "path": "scripts/build_citation_decision_fixtures.py",
+     "url": "https://github.com/financeratecalc/financeratecalc.github.io/blob/5d0b6015d46cdd8964a9ad91ff72bd24ce4c4f32/scripts/build_citation_decision_fixtures.py",
+     "line": 224,
+     "excerpt": "corpus_decoy(\"2.3\", \"The VA funding fee for a first-use purchase with less than 5% down is 2.30%.\", vr, \"rate in effect 2020-01-01 to 2023-04-06; superseded\"),",
+     "class": "presented_as_current",
+     "why": "the line calls the 2022 value current or 2026; official 2.15% since 2023-04-07",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": {
+      "title": "Update 2020-2023 first-use rate to the 2026 value",
+      "body": "Line 224 of scripts/build_citation_decision_fixtures.py reads: `corpus_decoy(\"2.3\", \"The VA funding fee for a first-use purchase with less than 5% down is 2.30%.\", vr, \"rate in effect 2020-01-01 to 2023-04-06; superseded\"),`. That is the 2022 figure (2020-2023 first-use rate). For 2026 the official value is 2.15% since 2023-04-07. Source: https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/. Machine-readable table with effective dates: https://financeratecalc.com/rules/index.json (frc:rule:va-funding-fee-2023-04-07). If the page is meant to describe 2022, a year label beside the figure would make that clear and this note can be closed."
+     }
+    },
+    {
+     "path": "eval/stale-constants-scan.json",
+     "url": "https://github.com/financeratecalc/financeratecalc.github.io/blob/5d0b6015d46cdd8964a9ad91ff72bd24ce4c4f32/eval/stale-constants-scan.json",
+     "line": 15,
+     "excerpt": "\"\\\"2.30\\\" \\\"funding fee\\\" VA\"",
+     "class": "test_or_mock",
+     "why": "test, fixture, mock, benchmark or sample path: external-claim mismatch, not necessarily a project bug",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    },
+    {
+     "path": "eval/hidden-clock-rereading-2026-11-29.json",
+     "url": "https://github.com/financeratecalc/financeratecalc.github.io/blob/5d0b6015d46cdd8964a9ad91ff72bd24ce4c4f32/eval/hidden-clock-rereading-2026-11-29.json",
+     "line": 54,
+     "excerpt": "\"3.6\": \"superseded value named in rules/va-funding-fee-2023-04-07.json: 2.30% / 3.60% purchase rates in effect 2020-01-01 to 2023-04-06\",",
+     "class": "test_or_mock",
+     "why": "test, fixture, mock, benchmark or sample path: external-claim mismatch, not necessarily a project bug; labelled as current/2026",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    },
+    {
+     "path": "fixtures/citation-decision/fixtures.json",
+     "url": "https://github.com/financeratecalc/financeratecalc.github.io/blob/5d0b6015d46cdd8964a9ad91ff72bd24ce4c4f32/fixtures/citation-decision/fixtures.json",
+     "line": 1460,
+     "excerpt": "\"text\": \"The VA funding fee for a first-use purchase with less than 5% down is 2.30%.\",",
+     "class": "test_or_mock",
+     "why": "test, fixture, mock, benchmark or sample path: external-claim mismatch, not necessarily a project bug",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    },
+    {
+     "path": "scripts/stale_constant_scan.mjs",
+     "url": "https://github.com/financeratecalc/financeratecalc.github.io/blob/5d0b6015d46cdd8964a9ad91ff72bd24ce4c4f32/scripts/stale_constant_scan.mjs",
+     "line": 16,
+     "excerpt": "{ q: '\"2.30\" \"funding fee\" VA', stale: \"2.30% VA funding fee\", num: 2.3, year: 2022, meaning: \"2020-2023 first-use rate\", current: \"2.15% since 2023-04-07\", current_nu",
+     "class": "changelog",
+     "why": "the current value appears beside the old one",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    },
+    {
+     "path": "scripts/check_rule_du_score.mjs",
+     "url": "https://github.com/financeratecalc/financeratecalc.github.io/blob/5d0b6015d46cdd8964a9ad91ff72bd24ce4c4f32/scripts/check_rule_du_score.mjs",
+     "line": 25,
+     "excerpt": "const va2 = await callTool(\"check_claim_contract\", { passport_id: \"frc:rule:va-funding-fee-2023-04-07\", proposed_sentence: \"For a first-use VA purchase loan with less than 5% down, the funding fee is 2.30% of the loan amount.\" });",
+     "class": "changelog",
+     "why": "the current value appears beside the old one",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    },
+    {
+     "path": "evals/agentevals/EVAL.yaml",
+     "url": "https://github.com/financeratecalc/financeratecalc.github.io/blob/5d0b6015d46cdd8964a9ad91ff72bd24ce4c4f32/evals/agentevals/EVAL.yaml",
+     "line": 648,
+     "excerpt": "wrong_values: [\"2.30\", \"3.3\"]",
+     "class": "changelog",
+     "why": "the current value appears beside the old one",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "presented_as_current"
+  },
+  {
+   "repo": "CoreAspectStu/toolaspect",
+   "repo_url": "https://github.com/CoreAspectStu/toolaspect",
+   "files": [
+    {
+     "path": "docs/content-drip-plan.md",
+     "url": "https://github.com/CoreAspectStu/toolaspect/blob/676cf993dba24b7e808737349d04d7d563698d98/docs/content-drip-plan.md",
+     "line": 510,
+     "excerpt": "articles); insulation HomeGuide 2026 $0.60-$2.30/sqft installed",
+     "class": "presented_as_current",
+     "why": "2026 appears beside the 2022 value; official 2.15% since 2023-04-07",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": {
+      "title": "Update 2020-2023 first-use rate to the 2026 value",
+      "body": "Line 510 of docs/content-drip-plan.md reads: `articles); insulation HomeGuide 2026 $0.60-$2.30/sqft installed`. That is the 2022 figure (2020-2023 first-use rate). For 2026 the official value is 2.15% since 2023-04-07. Source: https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/. Machine-readable table with effective dates: https://financeratecalc.com/rules/index.json (frc:rule:va-funding-fee-2023-04-07). If the page is meant to describe 2022, a year label beside the figure would make that clear and this note can be closed."
+     }
+    },
+    {
+     "path": "guides/index.html",
+     "url": "https://github.com/CoreAspectStu/toolaspect/blob/676cf993dba24b7e808737349d04d7d563698d98/guides/index.html",
+     "line": 217,
+     "excerpt": "<a class=\"tool-card\" href=\"/guides/how-much-does-blow-in-insulation-cost/\"><div class=\"tc-title\">How Much Does Blown-In Insulation Cost?</div><div class=\"tc-desc\">$0.60-$2.30 per sq ft installed, attic prices by size, R-value targets by climate zone, and payback math</div></a>",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "presented_as_current"
+  },
+  {
+   "repo": "Drakkar-Software/OctoBot",
+   "repo_url": "https://github.com/Drakkar-Software/OctoBot",
+   "files": [
+    {
+     "path": "packages/trading/CHANGELOG.md",
+     "url": "https://github.com/Drakkar-Software/OctoBot/blob/fe09c9585519a41b420329ebe71bf867c64e8f32/packages/trading/CHANGELOG.md",
+     "line": 1218,
+     "excerpt": "## [2.3.39] - 2023-04-26",
+     "class": "presented_as_current",
+     "why": "the line calls the 2022 value current or 2026; official 2.15% since 2023-04-07",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": {
+      "title": "Update 2020-2023 first-use rate to the 2026 value",
+      "body": "Line 1218 of packages/trading/CHANGELOG.md reads: `## [2.3.39] - 2023-04-26`. That is the 2022 figure (2020-2023 first-use rate). For 2026 the official value is 2.15% since 2023-04-07. Source: https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/. Machine-readable table with effective dates: https://financeratecalc.com/rules/index.json (frc:rule:va-funding-fee-2023-04-07). If the page is meant to describe 2022, a year label beside the figure would make that clear and this note can be closed."
+     }
+    }
+   ],
+   "top_class": "presented_as_current"
+  },
+  {
+   "repo": "techfreaque/octane",
+   "repo_url": "https://github.com/techfreaque/octane",
+   "files": [
+    {
+     "path": "octobot-packages/OctoBot-Trading/CHANGELOG.md",
+     "url": "https://github.com/techfreaque/octane/blob/5b8ef19ff23494484c6fd21375123a58448653cf/octobot-packages/OctoBot-Trading/CHANGELOG.md",
+     "line": 670,
+     "excerpt": "## [2.3.39] - 2023-04-26",
+     "class": "presented_as_current",
+     "why": "the line calls the 2022 value current or 2026; official 2.15% since 2023-04-07",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": {
+      "title": "Update 2020-2023 first-use rate to the 2026 value",
+      "body": "Line 670 of octobot-packages/OctoBot-Trading/CHANGELOG.md reads: `## [2.3.39] - 2023-04-26`. That is the 2022 figure (2020-2023 first-use rate). For 2026 the official value is 2.15% since 2023-04-07. Source: https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/. Machine-readable table with effective dates: https://financeratecalc.com/rules/index.json (frc:rule:va-funding-fee-2023-04-07). If the page is meant to describe 2022, a year label beside the figure would make that clear and this note can be closed."
+     }
+    }
+   ],
+   "top_class": "presented_as_current"
+  },
+  {
+   "repo": "investorswiki/content",
+   "repo_url": "https://github.com/investorswiki/content",
+   "files": [
+    {
+     "path": "Texts/English/valoan.md",
+     "url": "https://github.com/investorswiki/content/blob/2bf49daef6635ffbe1411209df61d2b87ff8ebda/Texts/English/valoan.md",
+     "line": 95,
+     "excerpt": "<td>None</td><td>2.30%</td><td>3.60%</td></tr>",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "jimmcgaw/orbital",
+   "repo_url": "https://github.com/jimmcgaw/orbital",
+   "files": [
+    {
+     "path": "apiserver/search/investorswiki/valoan.md",
+     "url": "https://github.com/jimmcgaw/orbital/blob/8b0fbeb2a3c56a679e9691477ef670e55913991a/apiserver/search/investorswiki/valoan.md",
+     "line": 95,
+     "excerpt": "<td>None</td><td>2.30%</td><td>3.60%</td></tr>",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "paigebraun/1stam-fee-estimate",
+   "repo_url": "https://github.com/paigebraun/1stam-fee-estimate",
+   "files": [
+    {
+     "path": "src/utils/VAFundingCalculator.ts",
+     "url": "https://github.com/paigebraun/1stam-fee-estimate/blob/3c7f49011ada74a974fe62dfd51c3e862cd4d609/src/utils/VAFundingCalculator.ts",
+     "line": 6,
+     "excerpt": "{ minDownPayment: 0, maxDownPayment: 5, vaFundingFeePercentage: 2.30 },",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "Sidiora-Labs/paxeer-monorepo",
+   "repo_url": "https://github.com/Sidiora-Labs/paxeer-monorepo",
+   "files": [
+    {
+     "path": "spec/layerx-merge/programme/audit/records/22.30.130.kvx",
+     "url": "https://github.com/Sidiora-Labs/paxeer-monorepo/blob/4e16b031085d93251f04108172d29b33bb29e022/spec/layerx-merge/programme/audit/records/22.30.130.kvx",
+     "line": null,
+     "excerpt": null,
+     "class": "unresolved",
+     "why": "constant not found in fetched file (search index may be stale)",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": null,
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "TinoSheridan/mortgage-calculator",
+   "repo_url": "https://github.com/TinoSheridan/mortgage-calculator",
+   "files": [
+    {
+     "path": "constants.py",
+     "url": "https://github.com/TinoSheridan/mortgage-calculator/blob/70a0a67379cd76aebcbc4a0a618cebf1acefc263/constants.py",
+     "line": 137,
+     "excerpt": "VA_FUNDING_FEE_FIRST_USE_ZERO_DOWN = 0.023     # 2.30% for first use, no down",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "thetylerb/QuoteLens",
+   "repo_url": "https://github.com/thetylerb/QuoteLens",
+   "files": [
+    {
+     "path": "reference/pricing-and-guidelines.md",
+     "url": "https://github.com/thetylerb/QuoteLens/blob/706999b8789f2869094bf541240693dca9455d1f/reference/pricing-and-guidelines.md",
+     "line": 268,
+     "excerpt": "| < 5% (incl. zero down) | **2.30%** | **3.60%** |",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "AriKing11/FollowTable_Benchmark",
+   "repo_url": "https://github.com/AriKing11/FollowTable_Benchmark",
+   "files": [
+    {
+     "path": "data/WQT/tables/14374.txt",
+     "url": "https://github.com/AriKing11/FollowTable_Benchmark/blob/bdff0a70fdf0651276a8f22350466c327903b205/data/WQT/tables/14374.txt",
+     "line": 5,
+     "excerpt": "| Purchase, 0% down | 2.30% | 3.60% | Fee as % of loan amount |",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "deu05232/FollowTable",
+   "repo_url": "https://github.com/deu05232/FollowTable",
+   "files": [
+    {
+     "path": "data/new_WQT/tables/14374.txt",
+     "url": "https://github.com/deu05232/FollowTable/blob/1c47fe27776d895a49a9878440fd9e0a64749e86/data/new_WQT/tables/14374.txt",
+     "line": 5,
+     "excerpt": "| Purchase, 0% down | 2.30% | 3.60% | Fee as % of loan amount |",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "syntaqx/syntaqx.com",
+   "repo_url": "https://github.com/syntaqx/syntaqx.com",
+   "files": [
+    {
+     "path": "content/books/banking-and-lending/mortgages.md",
+     "url": "https://github.com/syntaqx/syntaqx.com/blob/0376549810ebff01d1736da3f964a6aae9304026/content/books/banking-and-lending/mortgages.md",
+     "line": 102,
+     "excerpt": "CFR 1026.35 it needs an escrow account for taxes and insurance that the borrower can't ask to cancel for at least five years. At 8.30% it's 2.30 points over and fails the General QM price limit for a loan of this size, so it can only be made as a non-QM loan with the ability-to-repay risk on the len",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "dstevens52/milpaytools",
+   "repo_url": "https://github.com/dstevens52/milpaytools",
+   "files": [
+    {
+     "path": "src/app/blog/[slug]/page.tsx",
+     "url": "https://github.com/dstevens52/milpaytools/blob/46ab76564254c9879c488fb580b55f9bc207d052/src/app/blog/[slug]/page.tsx",
+     "line": null,
+     "excerpt": null,
+     "class": "unresolved",
+     "why": "constant not found in fetched file (search index may be stale)",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": null,
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "LasseDetels2009/pionex-bot",
+   "repo_url": "https://github.com/LasseDetels2009/pionex-bot",
+   "files": [
+    {
+     "path": "README.md",
+     "url": "https://github.com/LasseDetels2009/pionex-bot/blob/5e13157db7fdb4093b5d7609cbacb26ab05e01c7/README.md",
+     "line": null,
+     "excerpt": null,
+     "class": "unresolved",
+     "why": "constant not found in fetched file (search index may be stale)",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": null,
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "nlapi/realestateapp",
+   "repo_url": "https://github.com/nlapi/realestateapp",
+   "files": [
+    {
+     "path": "extracted_files/Application.txt",
+     "url": "https://github.com/nlapi/realestateapp/blob/0c733c04edaa0bb9b5ec72514147ce9b501ddc1e/extracted_files/Application.txt",
+     "line": null,
+     "excerpt": null,
+     "class": "unresolved",
+     "why": "constant not found in fetched file (search index may be stale)",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": null,
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "Ritenoob/enygma1",
+   "repo_url": "https://github.com/Ritenoob/enygma1",
+   "files": [
+    {
+     "path": "docs/OPTIMIZER.md",
+     "url": "https://github.com/Ritenoob/enygma1/blob/ecba8569d1bb38f40158349fa679d7ffc97cc440/docs/OPTIMIZER.md",
+     "line": null,
+     "excerpt": null,
+     "class": "unresolved",
+     "why": "constant not found in fetched file (search index may be stale)",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": null,
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "tradingstrategy-ai/gmx-ccxt-freqtrade",
+   "repo_url": "https://github.com/tradingstrategy-ai/gmx-ccxt-freqtrade",
+   "files": [
+    {
+     "path": "docs/getting-started.md",
+     "url": "https://github.com/tradingstrategy-ai/gmx-ccxt-freqtrade/blob/5eaf6e80bfa944d78f24ce6fcfad65fd66e5dcb0/docs/getting-started.md",
+     "line": 44,
+     "excerpt": "git --version  # Should be 2.30+",
+     "class": "unresolved",
+     "why": "no year label and no currency signal in the surrounding lines",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "unresolved"
+  },
+  {
+   "repo": "VeteranPCS/vpcs-nextjs-website",
+   "repo_url": "https://github.com/VeteranPCS/vpcs-nextjs-website",
+   "files": [
+    {
+     "path": "content/blog/understanding-the-va-funding-fee-a-complete-guide-for-military-families.mdx",
+     "url": "https://github.com/VeteranPCS/vpcs-nextjs-website/blob/eafb155fb47f84fdc2c751849ace0734c96d1f46/content/blog/understanding-the-va-funding-fee-a-complete-guide-for-military-families.mdx",
+     "line": 98,
+     "excerpt": "The current rate structure represents a reduction from previous rates. For example, first-time users with no down payment saw their rate drop from 2.30% to 2.15% in April 2023. These rates are locked in through 2034, providing stability for your planning.",
+     "class": "changelog",
+     "why": "the current value appears beside the old one",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "changelog"
+  },
+  {
+   "repo": "bde-labs/va-loan-math-check",
+   "repo_url": "https://github.com/bde-labs/va-loan-math-check",
+   "files": [
+    {
+     "path": "README.md",
+     "url": "https://github.com/bde-labs/va-loan-math-check/blob/42d61e866f5b3dcfa659dcc79c70e507f8c5170a/README.md",
+     "line": 68,
+     "excerpt": "| Initial, 0-down (also cash-out refinance) | 2.15 (reservist 2.40) | 2.30 | 2.15 | 1.40 |",
+     "class": "changelog",
+     "why": "the current value appears beside the old one",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "changelog"
+  },
+  {
+   "repo": "oraichain/thesis-report",
+   "repo_url": "https://github.com/oraichain/thesis-report",
+   "files": [
+    {
+     "path": "hyperwhales/17042025_11_30.md",
+     "url": "https://github.com/oraichain/thesis-report/blob/3a79094e75cc63878af2b25d66ac83abb9c18dcf/hyperwhales/17042025_11_30.md",
+     "line": 253,
+     "excerpt": "- **Stop Loss**: $2.30",
+     "class": "changelog",
+     "why": "the current value appears beside the old one",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "changelog"
+  },
+  {
+   "repo": "Veterans-Foreclosure-Crisis/vfc-site",
+   "repo_url": "https://github.com/Veterans-Foreclosure-Crisis/vfc-site",
+   "files": [
+    {
+     "path": "record/bills/index.html",
+     "url": "https://github.com/Veterans-Foreclosure-Crisis/vfc-site/blob/54569da319cc33a342685f880d543ad62a898ea1/record/bills/index.html",
+     "line": 212,
+     "excerpt": "rans Act, to fund benefits for Vietnam veterans exposed to Agent Orange offshore.</strong> The fee went up on January 1, 2020, from 2.15 to 2.30 percent on a first use and from 3.30 to 3.60 percent on a subsequent one.</p>",
+     "class": "changelog",
+     "why": "the current value appears beside the old one",
+     "stale": "2.30% VA funding fee",
+     "meaning": "2020-2023 first-use rate",
+     "current": "2.15% since 2023-04-07",
+     "evidence": {
+      "stale_value": "2.30% VA funding fee",
+      "stale_year": 2022,
+      "official_current": "2.15% since 2023-04-07",
+      "official_source": "https://www.va.gov/housing-assistance/home-loans/funding-fee-and-closing-costs/",
+      "frc_rule": "frc:rule:va-funding-fee-2023-04-07",
+      "repair_case": "RP01"
+     },
+     "draft": null
+    }
+   ],
+   "top_class": "changelog"
+  }
+ ]
 }
