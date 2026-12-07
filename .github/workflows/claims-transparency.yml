@@ -23,6 +23,7 @@ on:
       - "rules/*.json"
       - "rules/world/*.json"
       - "rules/us-states/*.json"
+      - "rules/us-federal/*.json"
       - "spec/ietf/vectors/**"
       - "spec/ietf/examples/**"
       - "claims/index.json"
@@ -57,7 +58,7 @@ jobs:
           import glob, hashlib, json, datetime, os
           rows = {os.path.basename(f): hashlib.sha256(open(f, "rb").read()).hexdigest() for f in sorted(glob.glob("eval/runs/*.json"))}
           # registered probes and private assistant tests: protocol, answers and readings, keyed by path
-          recs = {f: hashlib.sha256(open(f, "rb").read()).hexdigest() for pat in ("eval/*-probe-*/*.json", "eval/january-reset-2027/*.json", "eval/assistant-tests/*/*.json", "rules/*.json", "rules/world/*.json", "rules/us-states/*.json") for f in sorted(glob.glob(pat))}
+          recs = {f: hashlib.sha256(open(f, "rb").read()).hexdigest() for pat in ("eval/*-probe-*/*.json", "eval/january-reset-2027/*.json", "eval/assistant-tests/*/*.json", "rules/*.json", "rules/world/*.json", "rules/us-states/*.json", "rules/us-federal/*.json") for f in sorted(glob.glob(pat))}
           json.dump({"generated": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(rows),
                      "note": "SHA-256 of every saved automated run file; signed alongside the receipts snapshot so published results cannot be altered or pruned silently", "runs": rows,
                      "records_note": "SHA-256 of every file of the registered probes and of each private assistant test (protocol, answers as they came, readings) and, from 2026-12-06, of every rule file, keyed by repository path", "records_count": len(recs), "records": recs},

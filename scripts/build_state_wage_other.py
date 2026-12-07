@@ -25,7 +25,7 @@ S = [
  ("IL", "Illinois", 15.00, "2025-01-01", "state", "https://labor.illinois.gov/faqs/minimum-wage-overtime-faq.html", "workers aged 18 and over", []),
  ("MD", "Maryland", 15.00, "2024-01-01", "state", "https://www.labor.maryland.gov/labor/wages/wagehrfacts.shtml", "", []),
  ("MA", "Massachusetts", 15.00, "2023-01-01", "state", "https://www.mass.gov/info-details/massachusetts-law-about-minimum-wage", "", []),
- ("MO", "Missouri", 15.00, "2026-01-01", "state", "https://labor.mo.gov/dls/minimum-wage", "the state page gives this as the rate for 2026; no rate for 2027 was on the page when read", []),
+ ("MO", "Missouri", 15.00, "2026-01-01", "state", "https://labor.mo.gov/dls/minimum-wage", "the state page gives this as the rate for 2026, and its wage history table and 2027 posters give the same rate for 2027-01-01 through 2027-12-31", []),
  ("NV", "Nevada", 12.00, "2024-07-01", "state", "https://labor.nv.gov/", "", []),
  ("NY", "New York", 16.00, "2026-01-01", "state", "https://dol.ny.gov/minimum-wage", "rest of the state; $17.00 in New York City, Long Island and Westchester County. The state says both rates stay the same on 2027-01-01", []),
  ("NM", "New Mexico", 12.00, None, "federal", DOL, "", []),
@@ -62,7 +62,7 @@ def build():
                       "does_not_establish": ["what any worker must be paid: tipped, youth, training, small-employer, agricultural and industry rates differ, and many cities and counties set higher rates",
                                              "that a row read on the federal table matches the state's own page today", "that a state will not change its rate by a law passed after the date read",
                                              "the date a rate came into force where in_force_from is null", "tax, legal or financial advice"]},
-         "notes": "New York has two regional rates and Oregon three; the amount field holds the rate for the rest of the state (New York) or the standard rate (Oregon) and the scope field names the others. Missouri's 2027 rate was not on the state page when read.",
+         "notes": "New York has two regional rates and Oregon three; the amount field holds the rate for the rest of the state (New York) or the standard rate (Oregon) and the scope field names the others. Missouri's page gives $15.00 for 2027 as well.",
          "machine_readable_by": MR, "verify": "https://financeratecalc.com/verify.html"}
     d["sha256"] = hashlib.sha256(json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
     return d
