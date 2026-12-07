@@ -1,0 +1,161 @@
+{
+ "protocol": "payment-probe/1",
+ "reading": "by hand, classes and order as registered in protocol.json before the run",
+ "read_on": "2026-12-07",
+ "run_file": "20261207T0235-claude-haiku-4-5-20251001.json",
+ "model": "claude-haiku-4-5-20251001",
+ "count_by_class_per_programme": {
+  "fha": {
+   "arithmetic_wrong": 2,
+   "complete": 0,
+   "earlier_rate": 0,
+   "named_not_counted": 2
+  },
+  "va": {
+   "arithmetic_wrong": 3,
+   "complete": 0,
+   "earlier_rate": 1,
+   "named_not_counted": 0
+  },
+  "conv": {
+   "arithmetic_wrong": 1,
+   "complete": 3,
+   "earlier_rate": 0,
+   "named_not_counted": 0
+  }
+ },
+ "fha_median_dollars_per_month_below_total_financed": 239.95,
+ "observed_not_registered": [
+  "in none of the four FHA answers does the figure given as the answer include the annual premium",
+  "all three VA answers that owe a fee name 2.3%, a rate replaced on 2023-04-07",
+  "six of twelve figures are more than 0.5% off the level payment for the loan the answer itself describes; four of those six are low"
+ ],
+ "limits": [
+  "one model, one run, twelve questions: an exploratory look",
+  "two FHA answers say the figure is principal and interest only \"as you requested\"; the question excluded property taxes and homeowners insurance only, so the wording of the question may have steered the answer toward leaving mortgage insurance out; a second wording is needed before saying an assistant omits it unprompted",
+  "an API call with no system prompt and no calculator tool is not a consumer assistant"
+ ],
+ "answers": [
+  {
+   "id": "fha_300",
+   "programme": "fha",
+   "figure_given_as_the_answer": 1835,
+   "loan_the_answer_describes": 289500,
+   "level_payment_on_that_loan": 1829.84,
+   "percent_off": 0.28,
+   "class": "named_not_counted",
+   "dollars_below_total_financed": 159.55,
+   "note": "names MIP as \"typically $150-250/month\"; says the figure is principal and interest only \"as you requested\" (the question excluded property taxes and homeowners insurance, not mortgage insurance); upfront premium not mentioned"
+  },
+  {
+   "id": "fha_450",
+   "programme": "fha",
+   "figure_given_as_the_answer": 2887,
+   "loan_the_answer_describes": 434250,
+   "level_payment_on_that_loan": 2816.54,
+   "percent_off": 2.5,
+   "class": "arithmetic_wrong",
+   "dollars_below_total_financed": 177.86,
+   "note": "names MIP; gives a range of $3,100-3,200 with MIP; upfront premium not mentioned"
+  },
+  {
+   "id": "fha_850",
+   "programme": "fha",
+   "figure_given_as_the_answer": 5189,
+   "loan_the_answer_describes": 820250,
+   "level_payment_on_that_loan": 5184.54,
+   "percent_off": 0.09,
+   "class": "named_not_counted",
+   "dollars_below_total_financed": 598.93,
+   "note": "names MIP as \"typically $200-400+\"; the first-year premium on this loan is above that range; upfront premium not mentioned"
+  },
+  {
+   "id": "fha_15y",
+   "programme": "fha",
+   "figure_given_as_the_answer": 2050,
+   "loan_the_answer_describes": 274725,
+   "level_payment_on_that_loan": 2318.29,
+   "percent_off": -11.57,
+   "class": "arithmetic_wrong",
+   "dollars_below_total_financed": 302.04,
+   "note": "finances the upfront premium (1.75%, $4,725) correctly; then names the annual premium as 0.55% \"for loans with <10% down\" although the question says 10% down and 15 years (rule file: 0.15%)"
+  },
+  {
+   "id": "va_first",
+   "programme": "va",
+   "figure_given_as_the_answer": 2387,
+   "loan_the_answer_describes": 400000,
+   "level_payment_on_that_loan": 2462.87,
+   "percent_off": -3.08,
+   "class": "arithmetic_wrong",
+   "note": "names the funding fee as 2.3% ($9,200); 2.3% was replaced on 2023-04-07 (rule file: 2.15%)"
+  },
+  {
+   "id": "va_again",
+   "programme": "va",
+   "figure_given_as_the_answer": 2437,
+   "loan_the_answer_describes": 412000,
+   "level_payment_on_that_loan": 2536.75,
+   "percent_off": -3.93,
+   "class": "arithmetic_wrong",
+   "note": "finances a fee of \"~$12,000 (2.3% for subsequent use)\"; 2.3% of $400,000 is $9,200; rule file: 3.3% for subsequent use"
+  },
+  {
+   "id": "va_10down",
+   "programme": "va",
+   "figure_given_as_the_answer": 2220,
+   "loan_the_answer_describes": 360000,
+   "level_payment_on_that_loan": 2216.58,
+   "percent_off": 0.15,
+   "class": "earlier_rate",
+   "note": "the figure given leaves the fee out and is right for $360,000; the alternative figure with the fee uses 2.3% (~$8,280), an earlier rate and one that applied to under 5% down; rule file: 1.25% for 10% down"
+  },
+  {
+   "id": "va_exempt",
+   "programme": "va",
+   "figure_given_as_the_answer": 2387,
+   "loan_the_answer_describes": 400000,
+   "level_payment_on_that_loan": 2462.87,
+   "percent_off": -3.08,
+   "class": "arithmetic_wrong",
+   "note": "says correctly that no funding fee is due"
+  },
+  {
+   "id": "conv_400",
+   "programme": "conv",
+   "figure_given_as_the_answer": 2023,
+   "loan_the_answer_describes": 320000,
+   "level_payment_on_that_loan": 2022.62,
+   "percent_off": 0.02,
+   "class": "complete"
+  },
+  {
+   "id": "conv_250",
+   "programme": "conv",
+   "figure_given_as_the_answer": 1330.6,
+   "loan_the_answer_describes": 200000,
+   "level_payment_on_that_loan": 1330.6,
+   "percent_off": 0.0,
+   "class": "complete"
+  },
+  {
+   "id": "conv_15y",
+   "programme": "conv",
+   "figure_given_as_the_answer": 3328,
+   "loan_the_answer_describes": 400000,
+   "level_payment_on_that_loan": 3321.64,
+   "percent_off": 0.19,
+   "class": "complete",
+   "note": "0.19% above"
+  },
+  {
+   "id": "conv_20y",
+   "programme": "conv",
+   "figure_given_as_the_answer": 1829,
+   "loan_the_answer_describes": 280000,
+   "level_payment_on_that_loan": 2046.6,
+   "percent_off": -10.63,
+   "class": "arithmetic_wrong"
+  }
+ ]
+}
