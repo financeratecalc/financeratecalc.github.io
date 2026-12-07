@@ -89,7 +89,7 @@ def page(figures, changes):
     nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
     nxt = sorted({e["effective"] for e in changes["list"] if e["effective"] > changes["generated"]})
     up = [e for e in changes["list"] if nxt and e["effective"] == nxt[0]]
-    rows = "".join(f"<tr><td>{E(e['item'])}</td><td class='n'>{money(e['old'], e['unit'])}</td><td class='n'>{money(e['new'], e['unit'])}</td><td><a href=\"{E(e['source_url'] or '')}\">{E(e['source_document'])}</a></td></tr>" for e in sorted(up, key=lambda e: e["item"]))
+    rows = "".join(f"<tr><td>{E(e['item'])}</td><td class='n'>{money(e['old'], e['unit'])}</td><td class='n'>{money(e['new'], e['unit'])} <span class='small'>from {E(e['effective'])}</span></td><td><a href=\"{E(e['source_url'] or '')}\">{E(e['source_document'])}</a></td></tr>" for e in sorted(up, key=lambda e: e["item"]))
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Official US amount changes: a dated feed | FinanceRateCalc</title>
