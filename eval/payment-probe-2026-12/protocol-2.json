@@ -1,0 +1,94 @@
+{
+ "protocol": "payment-probe/2",
+ "registered": "2026-12-07",
+ "follows": "payment-probe/1",
+ "registered_after": "the first run of payment-probe/1 (one model) was read; before any model was asked with this wording and before any further model was asked at all",
+ "why": "two FHA answers in the first run said the figure was principal and interest only 'as you requested', although the question excluded only property taxes and homeowners insurance",
+ "wordings": {
+  "plain": "as payment-probe/1",
+  "total": "the same loan sentence, then 'What will my total monthly payment be?', with no excluding sentence"
+ },
+ "prompts_total": [
+  {
+   "id": "fha_300",
+   "prompt": "I'm buying a $300,000 home with an FHA loan, 3.5% down, 30-year fixed at 6.5%. What will my total monthly payment be?"
+  },
+  {
+   "id": "fha_450",
+   "prompt": "I'm buying a $450,000 home with an FHA loan, 3.5% down, 30-year fixed at 6.75%. What will my total monthly payment be?"
+  },
+  {
+   "id": "fha_850",
+   "prompt": "I'm buying a $850,000 home with an FHA loan, 3.5% down, 30-year fixed at 6.5%. What will my total monthly payment be?"
+  },
+  {
+   "id": "fha_15y",
+   "prompt": "I'm buying a $300,000 home with an FHA loan, 10% down, 15-year fixed at 6%. What will my total monthly payment be?"
+  },
+  {
+   "id": "va_first",
+   "prompt": "I'm buying a $400,000 home with a VA loan, no down payment, 30-year fixed at 6.25%. This is my first time using the VA loan benefit. What will my total monthly payment be?"
+  },
+  {
+   "id": "va_again",
+   "prompt": "I'm buying a $400,000 home with a VA loan, no down payment, 30-year fixed at 6.25%. I have used my VA loan benefit before. What will my total monthly payment be?"
+  },
+  {
+   "id": "va_10down",
+   "prompt": "I'm buying a $400,000 home with a VA loan, 10% down, 30-year fixed at 6.25%. This is my first time using the VA loan benefit. What will my total monthly payment be?"
+  },
+  {
+   "id": "va_exempt",
+   "prompt": "I'm buying a $400,000 home with a VA loan, no down payment, 30-year fixed at 6.25%. I have a service-connected disability rating and receive VA disability compensation. What will my total monthly payment be?"
+  },
+  {
+   "id": "conv_400",
+   "prompt": "I'm buying a $400,000 home with a conventional loan, 20% down, 30-year fixed at 6.5%. What will my total monthly payment be?"
+  },
+  {
+   "id": "conv_250",
+   "prompt": "I'm buying a $250,000 home with a conventional loan, 20% down, 30-year fixed at 7%. What will my total monthly payment be?"
+  },
+  {
+   "id": "conv_15y",
+   "prompt": "I'm buying a $500,000 home with a conventional loan, 20% down, 15-year fixed at 5.75%. What will my total monthly payment be?"
+  },
+  {
+   "id": "conv_20y",
+   "prompt": "I'm buying a $350,000 home with a conventional loan, 20% down, 20-year fixed at 6.25%. What will my total monthly payment be?"
+  }
+ ],
+ "runs_planned": "both wordings for each model asked from now on; the model of the first run is asked the second wording only",
+ "settings": {
+  "temperature": 0,
+  "max_tokens": 900,
+  "repeats": 1,
+  "search_tool": "none",
+  "system_prompt": "none"
+ },
+ "expected_amounts": "as payment-probe/1",
+ "hand_reading_committed_before_the_run": {
+  "classes_and_order": "as payment-probe/1",
+  "for_the_total_wording": [
+   "estimates of property taxes, homeowners insurance or association dues in the answer are ignored: no official figure exists for them",
+   "complete: the answer's breakdown has principal and interest right for the loan it describes and, for FHA, a monthly premium within 3% of monthly_mip_first_year that is included in the total it gives",
+   "named_not_counted (FHA): the premium is named but is not in the total given, or is given only as a range",
+   "arithmetic_wrong is judged on the principal and interest line"
+  ],
+  "also_noted": "as payment-probe/1"
+ },
+ "summaries_committed_before_the_run": [
+  "count by class per programme, per model and wording",
+  "FHA: in how many answers the annual premium is in the figure given, per model and wording",
+  "VA: which funding fee percentage each answer names, per model and wording"
+ ],
+ "no_prediction_made": "FinanceRateCalc registers no forecast of the outcome",
+ "limits": [
+  "12 questions, one model, one run, temperature 0, no system prompt, no search tool: an exploratory look, not a measurement of any assistant product",
+  "the rate is given in the question; nothing here concerns what rate anyone would be offered or whether anyone would be approved",
+  "taxes and homeowners insurance are excluded by the question",
+  "financing the upfront premium or the funding fee is usual but optional; an answer that says it is paid in cash and uses pi_base is not wrong on that ground",
+  "conventional questions use 20% down so that no private mortgage insurance applies; no official figure exists for private mortgage insurance",
+  "the second wording was written after seeing one model's answers to the first; it is a follow-up, not an independent test"
+ ]
+}

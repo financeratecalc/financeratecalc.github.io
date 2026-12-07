@@ -5,6 +5,9 @@ on:
       models:
         description: "comma-separated: anthropic:<model>|openai:<model>|deepseek:<model>"
         default: "anthropic:claude-haiku-4-5-20251001"
+      wordings:
+        description: "comma-separated: plain|total"
+        default: "plain"
 permissions:
   contents: write
 jobs:
@@ -33,7 +36,10 @@ jobs:
             elif [ "$prov" = "deepseek" ]; then base="https://api.deepseek.com"; keyvar="DEEPSEEK_API_KEY"; export PROBE_EXTRA_BODY='{"thinking":{"type":"disabled"}}';
             else base="https://api.openai.com/v1"; keyvar="OPENAI_API_KEY"; fi
             if [ -z "${!keyvar}" ]; then echo "::error::secret $keyvar is not set in this repository"; exit 1; fi
-            python scripts/payment_probe.py --run "$model" "$base" "$keyvar" "$dir/$stamp-$model.json" || { echo "::error::run failed for $model"; exit 1; }
+            IFS=',' read -ra WS <<< "${{ github.event.inputs.wordings }}"
+            for w in "${WS[@]}"; do
+              python scripts/payment_probe.py --run "$model" "$base" "$keyvar" "$dir/$stamp-$model-$w.json" "$w" || { echo "::error::run failed for $model $w"; exit 1; }
+            done
           done
       - name: Commit the answers
         run: |

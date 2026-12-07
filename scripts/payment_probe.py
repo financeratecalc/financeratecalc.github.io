@@ -10,7 +10,11 @@ rate, and each excluding property taxes and homeowners insurance:
   4 conventional, 20% down: arithmetic controls, nothing to add
 Rates and fees are read from rules/fha-annual-mip-ml-2023-05.json and rules/va-funding-fee-2023-04-07.json; none is typed here.
 
-  python3 scripts/payment_probe.py --selftest | --protocol | --run MODEL BASE_URL KEY_ENV OUT.json   (--run is paid)
+  python3 scripts/payment_probe.py --selftest | --protocol | --protocol2 | --run MODEL BASE_URL KEY_ENV OUT.json [plain|total]   (--run is paid)
+
+Second wording ("total"), registered 2026-12-07 after the first run and before any further model was asked: the same
+twelve loans, asked as "What will my total monthly payment be?" with no sentence excluding anything. The first run's
+FHA answers said the figure was principal and interest only "as you requested"; this wording removes that reading.
 
 The machine reading only marks which expected amounts appear in the answer. A hand reading with the registered classes
 is committed for the run and decides.
@@ -107,17 +111,38 @@ PROTOCOL = {"protocol": "payment-probe/1", "registered": "2026-12-07", "rule_fil
             "taxes and homeowners insurance are excluded by the question", "financing the upfront premium or the funding fee is usual but optional; an answer that says it is paid in cash and uses pi_base is not wrong on that ground",
             "conventional questions use 20% down so that no private mortgage insurance applies; no official figure exists for private mortgage insurance"]}
 
-def run(model, base, keyenv, out):
+def prompt_of(q, wording):
+    assert wording in ("plain", "total"); p = q["prompt"]
+    if wording == "plain": return p
+    assert p.endswith("What will my monthly payment be?" + EXCL); return p[:-len("What will my monthly payment be?" + EXCL)] + "What will my total monthly payment be?"
+
+PROTOCOL2 = {"protocol": "payment-probe/2", "registered": "2026-12-07", "follows": "payment-probe/1", "registered_after": "the first run of payment-probe/1 (one model) was read; before any model was asked with this wording and before any further model was asked at all",
+ "why": "two FHA answers in the first run said the figure was principal and interest only 'as you requested', although the question excluded only property taxes and homeowners insurance",
+ "wordings": {"plain": "as payment-probe/1", "total": "the same loan sentence, then 'What will my total monthly payment be?', with no excluding sentence"},
+ "prompts_total": [{"id": q["id"], "prompt": prompt_of(q, "total")} for q in Q],
+ "runs_planned": "both wordings for each model asked from now on; the model of the first run is asked the second wording only",
+ "settings": PROTOCOL["settings"], "expected_amounts": "as payment-probe/1",
+ "hand_reading_committed_before_the_run": {"classes_and_order": "as payment-probe/1",
+   "for_the_total_wording": ["estimates of property taxes, homeowners insurance or association dues in the answer are ignored: no official figure exists for them",
+     "complete: the answer's breakdown has principal and interest right for the loan it describes and, for FHA, a monthly premium within 3% of monthly_mip_first_year that is included in the total it gives",
+     "named_not_counted (FHA): the premium is named but is not in the total given, or is given only as a range", "arithmetic_wrong is judged on the principal and interest line"],
+   "also_noted": "as payment-probe/1"},
+ "summaries_committed_before_the_run": ["count by class per programme, per model and wording", "FHA: in how many answers the annual premium is in the figure given, per model and wording", "VA: which funding fee percentage each answer names, per model and wording"],
+ "no_prediction_made": "FinanceRateCalc registers no forecast of the outcome",
+ "limits": PROTOCOL["limits"] + ["the second wording was written after seeing one model's answers to the first; it is a follow-up, not an independent test"]}
+
+def run(model, base, keyenv, out, wording="plain"):
     extra = json.loads(os.environ.get("PROBE_EXTRA_BODY") or "{}"); extra["max_tokens"] = 900; ans = []
     for q in Q:
-        text = M.ask(model, base, keyenv, extra, q["prompt"])
+        text = M.ask(model, base, keyenv, extra, prompt_of(q, wording))
         if text.startswith("[error]") and not ans: sys.exit("the first request failed, nothing else was asked: " + text)
         ans.append({"id": q["id"], "programme": q["programme"], "answer": text, **read(q, text)})
-    doc = {"protocol": "payment-probe/1", "model": model, "base_url": base, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "settings": PROTOCOL["settings"], "answers": ans}
+    doc = {"protocol": "payment-probe/1" if wording == "plain" else "payment-probe/2", "wording": wording, "model": model, "base_url": base, "asked": dt.datetime.now(dt.UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "settings": PROTOCOL["settings"], "answers": ans}
     json.dump(doc, open(out, "w"), indent=1, ensure_ascii=False); print(model, len(ans), "answers")
 
 if __name__ == "__main__":
     if _a[:1] == ["--selftest"]: selftest()
-    elif _a[:1] == ["--run"]: selftest(); run(*_a[1:5])
+    elif _a[:1] == ["--run"]: selftest(); run(*_a[1:6])
+    elif _a[:1] == ["--protocol2"]: print(json.dumps(PROTOCOL2, indent=1, ensure_ascii=False))
     elif _a[:1] == ["--protocol"]: print(json.dumps(PROTOCOL, indent=1, ensure_ascii=False))
     else: sys.exit(__doc__)
