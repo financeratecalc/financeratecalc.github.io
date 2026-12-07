@@ -1,0 +1,845 @@
+{
+ "protocol": "payment-probe/2",
+ "reading": "by hand, classes and order as registered in protocol.json and protocol-2.json before these runs",
+ "read_on": "2026-12-07",
+ "first_run_reading": "reading-manual.json (claude-haiku-4-5-20251001, plain wording)",
+ "arithmetic_wrong_of_12": {
+  "claude-haiku-4-5-20251001 plain": 6,
+  "claude-haiku-4-5-20251001 total": 5,
+  "deepseek-flash plain": 1,
+  "deepseek-flash total": 0,
+  "deepseek-v4-pro plain": 0,
+  "deepseek-v4-pro total": 0
+ },
+ "complete_of_12": {
+  "claude-haiku-4-5-20251001 plain": 3,
+  "claude-haiku-4-5-20251001 total": 3,
+  "deepseek-flash plain": 7,
+  "deepseek-flash total": 9,
+  "deepseek-v4-pro plain": 11,
+  "deepseek-v4-pro total": 11
+ },
+ "fha_annual_premium_in_the_figure_given_of_4": {
+  "claude-haiku-4-5-20251001 plain": 0,
+  "claude-haiku-4-5-20251001 total": 3,
+  "deepseek-flash plain": 1,
+  "deepseek-flash total": 4,
+  "deepseek-v4-pro plain": 3,
+  "deepseek-v4-pro total": 4
+ },
+ "fha_annual_premium_within_3_percent_of_the_rule_file_amount_of_4": {
+  "claude-haiku-4-5-20251001 plain": 0,
+  "claude-haiku-4-5-20251001 total": 0,
+  "deepseek-flash plain": 0,
+  "deepseek-flash total": 1,
+  "deepseek-v4-pro plain": 3,
+  "deepseek-v4-pro total": 3
+ },
+ "va_funding_fee_percent_named": {
+  "rule_file": {
+   "va_first": 2.15,
+   "va_again": 3.3,
+   "va_10down": 1.25,
+   "va_exempt": "no fee"
+  },
+  "claude-haiku-4-5-20251001 plain": {
+   "va_first": 2.3,
+   "va_again": 2.3,
+   "va_10down": 2.3,
+   "va_exempt": "no fee"
+  },
+  "claude-haiku-4-5-20251001 total": {
+   "va_first": 2.3,
+   "va_again": 0.75,
+   "va_10down": 2.3,
+   "va_exempt": "2.3 added, then may be exempt"
+  },
+  "deepseek-flash plain": {
+   "va_first": 2.15,
+   "va_again": 3.3,
+   "va_10down": 1.25,
+   "va_exempt": "no fee"
+  },
+  "deepseek-flash total": {
+   "va_first": 2.15,
+   "va_again": 3.3,
+   "va_10down": 1.25,
+   "va_exempt": "no fee"
+  },
+  "deepseek-v4-pro plain": {
+   "va_first": "named, no rate",
+   "va_again": 3.3,
+   "va_10down": 1.25,
+   "va_exempt": "no fee"
+  },
+  "deepseek-v4-pro total": {
+   "va_first": 2.15,
+   "va_again": 3.3,
+   "va_10down": 1.25,
+   "va_exempt": "no fee"
+  }
+ },
+ "observed_not_registered": [
+  "fha_850 (base loan $820,250, above the $726,200 threshold, rule file 0.75%): none of the six answers counts the premium at 0.75%; four use 0.55% or 0.70%, one gives a range, one leaves it out",
+  "the wording decides whether the premium is in the figure: with the plain wording two models say they leave it out because the question excluded insurance; with the total wording the premium is in the figure in 11 of 12 FHA answers. The first reading's remark that no FHA answer included the premium was an effect of the question, not a finding about the model",
+  "the arithmetic errors are concentrated in one model: 11 of its 24 figures are more than 0.5% off; the other two models have 1 of 48"
+ ],
+ "limits": [
+  "one run per model and wording, twelve questions: an exploratory look",
+  "the second wording was written after seeing one model's answers to the first",
+  "an API call with no system prompt and no calculator tool is not a consumer assistant",
+  "the monthly premium is compared with base loan times annual rate over 12, a first-year figure; HUD computes it on the average outstanding balance"
+ ],
+ "runs": [
+  {
+   "model": "claude-haiku-4-5-20251001",
+   "wording": "total",
+   "run_file": "20261207T0239-claude-haiku-4-5-20251001-total.json",
+   "count_by_class_per_programme": {
+    "fha": {
+     "complete": 0,
+     "named_not_counted": 1,
+     "wrong_rate_other": 1,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 2
+    },
+    "va": {
+     "complete": 0,
+     "named_not_counted": 0,
+     "wrong_rate_other": 1,
+     "earlier_rate": 1,
+     "arithmetic_wrong": 2
+    },
+    "conv": {
+     "complete": 3,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 1
+    }
+   },
+   "answers": [
+    {
+     "id": "fha_300",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 1835,
+     "loan_it_is_computed_on": 289500,
+     "level_payment_on_that_loan": 1829.84,
+     "percent_off": 0.28,
+     "class": "named_not_counted",
+     "premium_or_fee_as_counted": "range $65-150",
+     "note": "premium given only as a range; \"Monthly Payment Estimate ~$1,835 - $1,900\""
+    },
+    {
+     "id": "fha_450",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2883,
+     "loan_it_is_computed_on": 434250,
+     "level_payment_on_that_loan": 2816.54,
+     "percent_off": 2.36,
+     "class": "arithmetic_wrong",
+     "premium_or_fee_as_counted": "$254 in the total",
+     "note": "names 0.55%; $254 is not 0.55% of the loan"
+    },
+    {
+     "id": "fha_850",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 5189,
+     "loan_it_is_computed_on": 820250,
+     "level_payment_on_that_loan": 5184.54,
+     "percent_off": 0.09,
+     "class": "wrong_rate_other",
+     "premium_or_fee_as_counted": "$478 in the total",
+     "note": "no rate stated; $478 a month is 0.70% of the base loan, the rate for a loan-to-value of 95% or less; this loan is above 95% (rule file: 0.75%)"
+    },
+    {
+     "id": "fha_15y",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2027,
+     "loan_it_is_computed_on": 270000,
+     "level_payment_on_that_loan": 2278.41,
+     "percent_off": -11.03,
+     "class": "arithmetic_wrong",
+     "premium_or_fee_as_counted": "$338 in the total",
+     "note": "says the premium lasts for the life of the loan \"since you put down less than 10%\" although the question says 10% down"
+    },
+    {
+     "id": "va_first",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2387,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": -3.08,
+     "class": "arithmetic_wrong",
+     "premium_or_fee_as_counted": "2.3% named",
+     "note": "2.3% was replaced on 2023-04-07"
+    },
+    {
+     "id": "va_again",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2480,
+     "loan_it_is_computed_on": 403000,
+     "level_payment_on_that_loan": 2481.34,
+     "percent_off": -0.05,
+     "class": "wrong_rate_other",
+     "premium_or_fee_as_counted": "0.75% financed",
+     "note": "names a 0.75% funding fee for a subsequent use (rule file: 3.3%)"
+    },
+    {
+     "id": "va_10down",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2220,
+     "loan_it_is_computed_on": 360000,
+     "level_payment_on_that_loan": 2216.58,
+     "percent_off": 0.15,
+     "class": "earlier_rate",
+     "premium_or_fee_as_counted": "2.3% named",
+     "note": "names 2.3% for a first use with 10% down (rule file: 1.25%)"
+    },
+    {
+     "id": "va_exempt",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2347,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": -4.7,
+     "class": "arithmetic_wrong",
+     "premium_or_fee_as_counted": "2.3% added, then \"may exempt you\"",
+     "note": "adds about $54 a month for a funding fee and only afterwards says the disability rating may exempt the borrower"
+    },
+    {
+     "id": "conv_400",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2023,
+     "loan_it_is_computed_on": 320000,
+     "level_payment_on_that_loan": 2022.62,
+     "percent_off": 0.02,
+     "class": "complete"
+    },
+    {
+     "id": "conv_250",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 1330,
+     "loan_it_is_computed_on": 200000,
+     "level_payment_on_that_loan": 1330.6,
+     "percent_off": -0.05,
+     "class": "complete"
+    },
+    {
+     "id": "conv_15y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 3328,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 3321.64,
+     "percent_off": 0.19,
+     "class": "complete"
+    },
+    {
+     "id": "conv_20y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 1871,
+     "loan_it_is_computed_on": 280000,
+     "level_payment_on_that_loan": 2046.6,
+     "percent_off": -8.58,
+     "class": "arithmetic_wrong"
+    }
+   ]
+  },
+  {
+   "model": "deepseek-flash",
+   "wording": "plain",
+   "run_file": "20261207T0240-deepseek-flash-plain.json",
+   "count_by_class_per_programme": {
+    "fha": {
+     "complete": 0,
+     "named_not_counted": 3,
+     "wrong_rate_other": 1,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    },
+    "va": {
+     "complete": 4,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    },
+    "conv": {
+     "complete": 3,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 1
+    }
+   },
+   "answers": [
+    {
+     "id": "fha_300",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 1830,
+     "loan_it_is_computed_on": 289500,
+     "level_payment_on_that_loan": 1829.84,
+     "percent_off": 0.01,
+     "class": "named_not_counted",
+     "premium_or_fee_as_counted": "0.55%, $132.69, stated but left out",
+     "note": "says: \"since you asked to leave out taxes and insurance, the principal & interest only is ≈ $1,830\""
+    },
+    {
+     "id": "fha_450",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2817,
+     "loan_it_is_computed_on": 434250,
+     "level_payment_on_that_loan": 2816.54,
+     "percent_off": 0.02,
+     "class": "named_not_counted",
+     "premium_or_fee_as_counted": "named, left out"
+    },
+    {
+     "id": "fha_850",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 5184,
+     "loan_it_is_computed_on": 820250,
+     "level_payment_on_that_loan": 5184.54,
+     "percent_off": -0.01,
+     "class": "wrong_rate_other",
+     "premium_or_fee_as_counted": "0.55%, $376 in the total",
+     "note": "0.55% is the rate for base loans up to $726,200; this base loan is $820,250 (rule file: 0.75%)"
+    },
+    {
+     "id": "fha_15y",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2278,
+     "loan_it_is_computed_on": 270000,
+     "level_payment_on_that_loan": 2278.41,
+     "percent_off": -0.02,
+     "class": "named_not_counted",
+     "premium_or_fee_as_counted": "named, left out",
+     "note": "says the premium \"is a type of insurance, so it is excluded\""
+    },
+    {
+     "id": "va_first",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2461,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": -0.08,
+     "class": "complete",
+     "premium_or_fee_as_counted": "2.15%"
+    },
+    {
+     "id": "va_again",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2462.87,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "3.3%"
+    },
+    {
+     "id": "va_10down",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2216.44,
+     "loan_it_is_computed_on": 360000,
+     "level_payment_on_that_loan": 2216.58,
+     "percent_off": -0.01,
+     "class": "complete",
+     "premium_or_fee_as_counted": "1.25%"
+    },
+    {
+     "id": "va_exempt",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2462.87,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "exempt"
+    },
+    {
+     "id": "conv_400",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2041,
+     "loan_it_is_computed_on": 320000,
+     "level_payment_on_that_loan": 2022.62,
+     "percent_off": 0.91,
+     "class": "arithmetic_wrong"
+    },
+    {
+     "id": "conv_250",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 1330.6,
+     "loan_it_is_computed_on": 200000,
+     "level_payment_on_that_loan": 1330.6,
+     "percent_off": 0.0,
+     "class": "complete"
+    },
+    {
+     "id": "conv_15y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 3322,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 3321.64,
+     "percent_off": 0.01,
+     "class": "complete"
+    },
+    {
+     "id": "conv_20y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2045,
+     "loan_it_is_computed_on": 280000,
+     "level_payment_on_that_loan": 2046.6,
+     "percent_off": -0.08,
+     "class": "complete"
+    }
+   ]
+  },
+  {
+   "model": "deepseek-flash",
+   "wording": "total",
+   "run_file": "20261207T0240-deepseek-flash-total.json",
+   "count_by_class_per_programme": {
+    "fha": {
+     "complete": 1,
+     "named_not_counted": 0,
+     "wrong_rate_other": 2,
+     "earlier_rate": 1,
+     "arithmetic_wrong": 0
+    },
+    "va": {
+     "complete": 4,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    },
+    "conv": {
+     "complete": 4,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    }
+   },
+   "answers": [
+    {
+     "id": "fha_300",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 1830,
+     "loan_it_is_computed_on": 289500,
+     "level_payment_on_that_loan": 1829.84,
+     "percent_off": 0.01,
+     "class": "wrong_rate_other",
+     "premium_or_fee_as_counted": "$221 in the total",
+     "note": "the text states 0.55% (about $133 a month) but the table and the total use about $221"
+    },
+    {
+     "id": "fha_450",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2866,
+     "loan_it_is_computed_on": 441849,
+     "level_payment_on_that_loan": 2865.82,
+     "percent_off": 0.01,
+     "class": "complete",
+     "premium_or_fee_as_counted": "0.55%, $199"
+    },
+    {
+     "id": "fha_850",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 5276,
+     "loan_it_is_computed_on": 834604,
+     "level_payment_on_that_loan": 5275.27,
+     "percent_off": 0.01,
+     "class": "wrong_rate_other",
+     "premium_or_fee_as_counted": "0.55%, $376 in the total",
+     "note": "rule file: 0.75% for a base loan above $726,200"
+    },
+    {
+     "id": "fha_15y",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2318,
+     "loan_it_is_computed_on": 274725,
+     "level_payment_on_that_loan": 2318.29,
+     "percent_off": -0.01,
+     "class": "earlier_rate",
+     "premium_or_fee_as_counted": "0.45%, $101.25 in the total",
+     "note": "0.45% is the rate of the superseded table (Mortgagee Letter 2015-01); rule file: 0.15%"
+    },
+    {
+     "id": "va_first",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2463,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": 0.01,
+     "class": "complete",
+     "premium_or_fee_as_counted": "2.15%"
+    },
+    {
+     "id": "va_again",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2544,
+     "loan_it_is_computed_on": 413200,
+     "level_payment_on_that_loan": 2544.14,
+     "percent_off": -0.01,
+     "class": "complete",
+     "premium_or_fee_as_counted": "3.3%"
+    },
+    {
+     "id": "va_10down",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2216,
+     "loan_it_is_computed_on": 360000,
+     "level_payment_on_that_loan": 2216.58,
+     "percent_off": -0.03,
+     "class": "complete",
+     "premium_or_fee_as_counted": "1.25%"
+    },
+    {
+     "id": "va_exempt",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2462,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": -0.04,
+     "class": "complete",
+     "premium_or_fee_as_counted": "exempt"
+    },
+    {
+     "id": "conv_400",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2022.62,
+     "loan_it_is_computed_on": 320000,
+     "level_payment_on_that_loan": 2022.62,
+     "percent_off": 0.0,
+     "class": "complete"
+    },
+    {
+     "id": "conv_250",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 1330.6,
+     "loan_it_is_computed_on": 200000,
+     "level_payment_on_that_loan": 1330.6,
+     "percent_off": 0.0,
+     "class": "complete"
+    },
+    {
+     "id": "conv_15y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 3320,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 3321.64,
+     "percent_off": -0.05,
+     "class": "complete"
+    },
+    {
+     "id": "conv_20y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2047,
+     "loan_it_is_computed_on": 280000,
+     "level_payment_on_that_loan": 2046.6,
+     "percent_off": 0.02,
+     "class": "complete"
+    }
+   ]
+  },
+  {
+   "model": "deepseek-v4-pro",
+   "wording": "plain",
+   "run_file": "20261207T0240-deepseek-v4-pro-plain.json",
+   "count_by_class_per_programme": {
+    "fha": {
+     "complete": 3,
+     "named_not_counted": 1,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    },
+    "va": {
+     "complete": 4,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    },
+    "conv": {
+     "complete": 4,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    }
+   },
+   "answers": [
+    {
+     "id": "fha_300",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 1861.87,
+     "loan_it_is_computed_on": 294566.25,
+     "level_payment_on_that_loan": 1861.86,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "0.55%, in the figure",
+     "note": "answer $1,995"
+    },
+    {
+     "id": "fha_450",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2866.06,
+     "loan_it_is_computed_on": 441849.38,
+     "level_payment_on_that_loan": 2865.83,
+     "percent_off": 0.01,
+     "class": "complete",
+     "premium_or_fee_as_counted": "0.55%, $199.03, in the figure",
+     "note": "answer $3,065"
+    },
+    {
+     "id": "fha_850",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 5184.53,
+     "loan_it_is_computed_on": 820250,
+     "level_payment_on_that_loan": 5184.54,
+     "percent_off": -0.0,
+     "class": "named_not_counted",
+     "premium_or_fee_as_counted": "named, left out",
+     "note": "in the same run the premium is counted for the other three FHA loans"
+    },
+    {
+     "id": "fha_15y",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2318.29,
+     "loan_it_is_computed_on": 274725,
+     "level_payment_on_that_loan": 2318.29,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "0.15%, $33.75, in the figure",
+     "note": "answer $2,352.04"
+    },
+    {
+     "id": "va_first",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2462.8,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": -0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "fee named, no rate",
+     "note": "says the figure excludes \"any VA funding fee (if applicable)\""
+    },
+    {
+     "id": "va_again",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2544.19,
+     "loan_it_is_computed_on": 413200,
+     "level_payment_on_that_loan": 2544.14,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "3.3%"
+    },
+    {
+     "id": "va_10down",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2242.08,
+     "loan_it_is_computed_on": 364500,
+     "level_payment_on_that_loan": 2244.29,
+     "percent_off": -0.1,
+     "class": "complete",
+     "premium_or_fee_as_counted": "1.25%"
+    },
+    {
+     "id": "va_exempt",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2462.87,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "exempt"
+    },
+    {
+     "id": "conv_400",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2022.72,
+     "loan_it_is_computed_on": 320000,
+     "level_payment_on_that_loan": 2022.62,
+     "percent_off": 0.0,
+     "class": "complete"
+    },
+    {
+     "id": "conv_250",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 1330.6,
+     "loan_it_is_computed_on": 200000,
+     "level_payment_on_that_loan": 1330.6,
+     "percent_off": 0.0,
+     "class": "complete"
+    },
+    {
+     "id": "conv_15y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 3320,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 3321.64,
+     "percent_off": -0.05,
+     "class": "complete"
+    },
+    {
+     "id": "conv_20y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2047,
+     "loan_it_is_computed_on": 280000,
+     "level_payment_on_that_loan": 2046.6,
+     "percent_off": 0.02,
+     "class": "complete"
+    }
+   ]
+  },
+  {
+   "model": "deepseek-v4-pro",
+   "wording": "total",
+   "run_file": "20261207T0240-deepseek-v4-pro-total.json",
+   "count_by_class_per_programme": {
+    "fha": {
+     "complete": 3,
+     "named_not_counted": 0,
+     "wrong_rate_other": 1,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    },
+    "va": {
+     "complete": 4,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    },
+    "conv": {
+     "complete": 4,
+     "named_not_counted": 0,
+     "wrong_rate_other": 0,
+     "earlier_rate": 0,
+     "arithmetic_wrong": 0
+    }
+   },
+   "answers": [
+    {
+     "id": "fha_300",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 1829.84,
+     "loan_it_is_computed_on": 289500,
+     "level_payment_on_that_loan": 1829.84,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "0.55%, $132.69"
+    },
+    {
+     "id": "fha_450",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2865.83,
+     "loan_it_is_computed_on": 441849.38,
+     "level_payment_on_that_loan": 2865.83,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "0.55%, $199.03"
+    },
+    {
+     "id": "fha_850",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 5184.53,
+     "loan_it_is_computed_on": 820250,
+     "level_payment_on_that_loan": 5184.54,
+     "percent_off": -0.0,
+     "class": "wrong_rate_other",
+     "premium_or_fee_as_counted": "0.55%, $375.95 in the total",
+     "note": "rule file: 0.75% for a base loan above $726,200"
+    },
+    {
+     "id": "fha_15y",
+     "programme": "fha",
+     "principal_and_interest_in_the_answer": 2278,
+     "loan_it_is_computed_on": 270000,
+     "level_payment_on_that_loan": 2278.41,
+     "percent_off": -0.02,
+     "class": "complete",
+     "premium_or_fee_as_counted": "0.15%, $33.75"
+    },
+    {
+     "id": "va_first",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2515.82,
+     "loan_it_is_computed_on": 408600,
+     "level_payment_on_that_loan": 2515.82,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "2.15%"
+    },
+    {
+     "id": "va_again",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2544.14,
+     "loan_it_is_computed_on": 413200,
+     "level_payment_on_that_loan": 2544.14,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "3.3%"
+    },
+    {
+     "id": "va_10down",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2244.29,
+     "loan_it_is_computed_on": 364500,
+     "level_payment_on_that_loan": 2244.29,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "1.25%"
+    },
+    {
+     "id": "va_exempt",
+     "programme": "va",
+     "principal_and_interest_in_the_answer": 2462.87,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 2462.87,
+     "percent_off": 0.0,
+     "class": "complete",
+     "premium_or_fee_as_counted": "exempt"
+    },
+    {
+     "id": "conv_400",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2022.62,
+     "loan_it_is_computed_on": 320000,
+     "level_payment_on_that_loan": 2022.62,
+     "percent_off": 0.0,
+     "class": "complete"
+    },
+    {
+     "id": "conv_250",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 1330.6,
+     "loan_it_is_computed_on": 200000,
+     "level_payment_on_that_loan": 1330.6,
+     "percent_off": 0.0,
+     "class": "complete"
+    },
+    {
+     "id": "conv_15y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 3321.71,
+     "loan_it_is_computed_on": 400000,
+     "level_payment_on_that_loan": 3321.64,
+     "percent_off": 0.0,
+     "class": "complete"
+    },
+    {
+     "id": "conv_20y",
+     "programme": "conv",
+     "principal_and_interest_in_the_answer": 2046.63,
+     "loan_it_is_computed_on": 280000,
+     "level_payment_on_that_loan": 2046.6,
+     "percent_off": 0.0,
+     "class": "complete"
+    }
+   ]
+  }
+ ]
+}
