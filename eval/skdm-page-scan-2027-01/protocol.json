@@ -1,0 +1,23 @@
+{
+ "what": "A scan of Turkish-language pages and calculators about the EU Carbon Border Adjustment Mechanism (SKDM), registered before any page is opened for the scan.",
+ "registered_on": "2026-12-08",
+ "scan_window": {"from": "2027-01-05", "to": "2027-01-16", "why": "the fourth-quarter price is due on 4 January 2027 and the 2027 mark-up, CBAM factor and weekly price start on 1 January 2027"},
+ "sample": {"size": 20, "how": "the first 20 distinct sites returned for five fixed queries, taken in order, skipping news agencies' wire copies, official bodies and sites with no page stating a figure", "queries": ["SKDM hesaplama", "SKDM sertifika fiyatı", "SKDM varsayılan değer", "SKDM maliyet ton başına", "CBAM hesaplama Türkiye"], "one_page_per_site": "the page ranked highest for the query that found the site"},
+ "checks": [
+  {"id": "price", "question": "Does the page give a certificate price as current, and is it the latest price on the Commission's page on the day of reading?", "key": "rules/eu-cbam/cbam-certificate-price-2026.json and the Commission page on the day"},
+  {"id": "mark_up_year", "question": "Does the page state the mark-up on default values, and does the percentage match the year it attaches it to?", "key": "rules/eu-cbam/cbam-default-value-mark-up.json"},
+  {"id": "factor_use", "question": "Where the page calculates a cost, is the benchmark times the CBAM factor deducted from the emissions?", "key": "rules/eu-cbam/cbam-factor.json; Implementing Regulation (EU) 2025/2620"},
+  {"id": "annex_version", "question": "Where the page prints default values or names their source, does it rest on the annex as replaced by Implementing Regulation (EU) 2026/1740?", "key": "the stale markers in rules/eu-cbam/cbam-default-value-mark-up.json"},
+  {"id": "default_values_allowed", "question": "Does the page say that default values may not be used from 2026?", "key": "Implementing Regulation (EU) 2025/2621"}
+ ],
+ "classes": ["supported", "contradicted", "evidence insufficient", "not stated on the page"],
+ "rules_of_reading": [
+  "A page that labels a figure with its period (for example 'second quarter 2026') is supported for that figure even if a later figure exists.",
+  "A scenario or forecast price that the page calls a scenario is not a price claim.",
+  "A cost per tonne is not checked against any value of ours: default values and benchmarks are not in our rule files. Only the presence of the deduction is read.",
+  "Each page is read once, by a person; the sentence read is copied into the record with the date and the address.",
+  "No model reads or classifies a page."
+ ],
+ "reporting": "Counts by check and class are published. Sites are not named in anything published; a site with a 'contradicted' reading is told privately first.",
+ "not_a_measure_of": ["the quality of any firm's advice", "pages in other languages", "the whole Turkish web"]
+}

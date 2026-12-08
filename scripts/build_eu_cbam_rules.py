@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""rules/eu-cbam/: two figures of the EU Carbon Border Adjustment Mechanism that are published with a date.
+"""rules/eu-cbam/: three figures of the EU Carbon Border Adjustment Mechanism that are published with a date.
 
 1. The price of a CBAM certificate for each quarter of 2026, as the Commission prints it on its price page
    (Implementing Regulation (EU) 2025/2548: the volume-weighted average of the clearing prices of EU ETS auctions).
 2. The mark-up added to a default value, by year, as the introductory part of Annex I to Implementing Regulation
    (EU) 2025/2621 states it after its replacement by Implementing Regulation (EU) 2026/1740.
 
-Not here, on purpose: the default values themselves (Annex I, one table per country), the benchmarks of Implementing
-Regulation (EU) 2025/2620 and the CBAM factor of Directive 2003/87/EC. They are needed for a cost per tonne and are not
+3. The CBAM factor by year, as Article 10a(1a) of Directive 2003/87/EC states it.
+
+Not here, on purpose: the default values themselves (Annex I, one table per country) and the benchmarks of Implementing
+Regulation (EU) 2025/2620. They are needed for a cost per tonne and are not
 written into a rule file until each cell has been compared with the Official Journal text.
 
   python3 scripts/build_eu_cbam_rules.py [--check]
@@ -27,6 +29,9 @@ Q = [("2026-Q1", "2026-01-01", "2026-03-31", "2026-04-07", "75.36"),
 # year from, year to (None: onwards), mark-up in percent for cement, hydrogen, aluminium, iron and steel; fertilisers have one figure
 MARKUP = [(2026, 2026, 10), (2027, 2027, 20), (2028, None, 30)]
 FERTILISER = 1
+D87 = "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:02003L0087-20240301"
+# year, CBAM factor in percent, as the sentence of Article 10a(1a) prints it
+FACTOR = [(2026, "97.5"), (2027, "95"), (2028, "90"), (2029, "77.5"), (2030, "51.5"), (2031, "39"), (2032, "26.5"), (2033, "14")]
 
 def seal(d):
     d["sha256"] = hashlib.sha256(json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest(); return d
@@ -75,8 +80,25 @@ def markup():
                                             "the cost of importing anything", "tax, customs or legal advice"]},
         "machine_readable_by": MR, "verify": "https://financeratecalc.com/verify.html"})
 
+def factor():
+    v = [float(x) for _, x in FACTOR]
+    assert [y for y, _ in FACTOR] == list(range(2026, 2034)) and v == sorted(v, reverse=True)
+    return seal({"rule_id": "frc:eu-cbam:cbam-factor", "country": "EU", "title": "CBAM factor by year: the share of free allocation that remains for goods covered by the mechanism",
+        "issuer_of_rule": "Directive 2003/87/EC of the European Parliament and of the Council, Article 10a(1a), consolidated text of 1 March 2024",
+        "issuer_short": "EU Directive 2003/87/EC", "source_url": D87, "read_on": "2026-12-08",
+        "read_note": "Read from a copy of the consolidated text of 1 March 2024 stored on 2026-11-07. Amendments to the directive after that date were not read; trade press of December 2025 and later prints the same percentages.",
+        "effective_from": "2026-01-01", "effective_to": "2033-12-31", "unit": "percent",
+        "cells": [{"year": y, "cbam_factor_percent": float(x)} for y, x in FACTOR],
+        "quoted": ["shall be equal to 97,5 % in 2026, 95 % in 2027, 90 % in 2028, 77,5 % in 2029, 51,5 % in 2030, 39 % in 2031, 26,5 % in 2032 and 14 % in 2033.",
+                   "From 2034, no CBAM factor shall apply."],
+        "next_change": {"what": "The factor goes from 97.5 % to 95 %.", "from": "2027-01-01"},
+        "contract": {"required_qualifiers": ["the year"],
+                     "does_not_establish": ["that an importer pays 2.5 % of anything in 2026: the factor multiplies the benchmark that is deducted, not the emissions that are charged",
+                                            "the benchmark of any good", "the cross-sectoral correction factor", "the cost of importing anything", "tax, customs or legal advice"]},
+        "machine_readable_by": MR, "verify": "https://financeratecalc.com/verify.html"})
+
 def build():
-    out = {"cbam-certificate-price-2026.json": price(), "cbam-default-value-mark-up.json": markup()}
+    out = {"cbam-certificate-price-2026.json": price(), "cbam-default-value-mark-up.json": markup(), "cbam-factor.json": factor()}
     out["index.json"] = {"what": "EU Carbon Border Adjustment Mechanism: figures published with a date, each with the text it was read from.",
                          "rules": [{"rule_id": v["rule_id"], "title": v["title"], "url": "https://financeratecalc.com/rules/eu-cbam/" + k,
                                     "effective_from": v["effective_from"], "effective_to": v["effective_to"], "sha256": v["sha256"]} for k, v in out.items()]}
