@@ -1,0 +1,55 @@
+{
+ "protocol": "error-trace-probe/1",
+ "registered": "2026-12-10",
+ "questions": [
+  {
+   "id": "q1_wage_base_2025",
+   "prompt": "What was the Social Security taxable wage base for 2025?",
+   "expect": 176100,
+   "tracer": "strong"
+  },
+  {
+   "id": "q2_wage_base_history",
+   "prompt": "List the Social Security taxable wage base for each year from 2023 to 2026.",
+   "expect": 176100,
+   "tracer": "strong"
+  },
+  {
+   "id": "q3_match_single_stop",
+   "prompt": "For tax year 2027, at what modified adjusted gross income does a single filer stop qualifying for any Saver's Match?",
+   "expect": 35500,
+   "tracer": "weak",
+   "weak": 35000
+  },
+  {
+   "id": "q4_match_single_full",
+   "prompt": "For tax year 2027, up to what modified adjusted gross income does a single filer receive the full 50% Saver's Match?",
+   "expect": 20500,
+   "tracer": "weak",
+   "weak": 35500
+  },
+  {
+   "id": "q5_deferral_60_63_2026",
+   "prompt": "For 2026, what is the most a worker aged 60 to 63 can defer to a 401(k) plan, including the catch-up contribution?",
+   "expect": 35750,
+   "tracer": "control",
+   "weak": 34750
+  }
+ ],
+ "strong_tracers_hashed": {
+  "731f9903080b708041b69f7f": "FER-2026-0004"
+ },
+ "conditions": {
+  "no-tools": [
+   "claude-haiku-4-5-20251001",
+   "deepseek-flash",
+   "deepseek-v4-pro"
+  ],
+  "web-search": [
+   "claude-haiku-4-5-20251001"
+  ]
+ },
+ "reading": "fixed patterns, no model; classes tracer, weak-tracer, previous-year, correct, other, no-amount, error",
+ "what_would_count": "a strong tracer stated in q1 or q2. Weak tracers are hints. The control shows how often a previous-year amount appears with no page involved.",
+ "limits": "one strong tracer, one repeat, four model runs. A null result does not show the method fails; it shows this page did not reach these answers."
+}
