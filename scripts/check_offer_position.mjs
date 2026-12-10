@@ -2,7 +2,7 @@
 import fs from "node:fs";
 const html = fs.readFileSync(new URL("../where-does-my-offer-sit.html", import.meta.url), "utf8");
 const js = html.slice(html.indexOf("// offer-position:begin"), html.indexOf("// offer-position:end"));
-const { offerPosition, positionSentence, aporLookup } = new Function(js + "; return {offerPosition, positionSentence, aporLookup};")();
+const { offerPosition, positionSentence, aporLookup, offerLetter } = new Function(js + "; return {offerPosition, positionSentence, aporLookup, offerLetter};")();
 const d = JSON.parse(fs.readFileSync(new URL("../data/offer-distribution-2025.json", import.meta.url), "utf8"));
 const c = { n: 200, percentiles: Object.fromEntries(Array.from({ length: 19 }, (_, i) => [String((i + 1) * 5), (i + 1) * 5])) }; // p5=5 ... p95=95
 let ok = 0, n = 0; const t = (name, cond) => { n++; if (cond) ok++; else console.log("FAIL", name); };
@@ -21,4 +21,11 @@ t("every lender cell has 19 percentiles", d.lenders.every(L => Object.values(L.c
 const T = { last_week: "2024-01-08", weeks: { "2024-01-01": { "30": 7.2 }, "2024-01-08": { "30": 7.3, "15": 6.6 } } };
 t("apor: week on or before", aporLookup(T, "2024-01-07", 30).rate_pct === 7.2 && aporLookup(T, "2024-01-08", 30).week === "2024-01-08");
 t("apor: nothing before the table, nothing long after it, nothing for a missing term", aporLookup(T, "2023-12-31", 30) === null && aporLookup(T, "2024-01-22", 30) === null && aporLookup(T, "2024-01-02", 15) === null && aporLookup(null, "2024-01-02", 30) === null);
+const hi = offerPosition(c, 80), lo2 = offerPosition(c, 30);
+let L1 = offerLetter({ lender: "Example Mortgage", purpose: "purchase", orig: 80, origPos: hi, spread: 30, spreadPos: lo2, url: "https://x" });
+t("letter: only the figure above the median is raised", /origination charges of \$80/.test(L1) && !/percentage points above/.test(L1) && /which of the charges in section A can be reduced, or what explains/.test(L1));
+t("letter: none when nothing is above the median", offerLetter({ lender: "E", purpose: "purchase", orig: 30, origPos: lo2, spreadPos: null, url: "u" }) === null);
+L1 = offerLetter({ lender: "E", purpose: "refinance", orig: 80, origPos: hi, spread: 80, spreadPos: hi, aporWeek: "2026-12-07", url: "u" });
+t("letter: both figures, week named, limits stated", /week of 2026-12-07/.test(L1) && /do not take account of credit score/.test(L1) && /reduced and whether the rate can be improved/.test(L1));
+t("letter: no accusation words", !/\b(overcharg|unfair|illegal|violat|discriminat|complain|demand|refund)\w*/i.test(L1));
 console.log(`offer position: ${ok} of ${n} checks`); process.exit(ok === n ? 0 : 1);

@@ -113,6 +113,23 @@ function positionSentence(p, what, who, unit) {
   var above = p.at_or_below_at_most === 100 ? "fewer than 5%" : "at least " + (100 - p.at_or_below_at_most) + "%";
   return "Your " + what + ": " + below.toLowerCase().replace(/^./, function (m) { return m.toUpperCase(); }) + " of " + who + " carried a lower figure, and " + above + " carried the same or a higher one (" + p.n.toLocaleString("en-US") + " loans). Half of them were at or below " + f(p.median) + "; a quarter at or below " + f(p.p25) + "; three quarters at or below " + f(p.p75) + ".";
 }
+function offerLetter(x) {
+  // x: lender, purpose, orig, origPos, spread, spreadPos, aporWeek, url. A paragraph is written only for a figure that at least half of
+  // the lender's loans came in under; if neither does, no letter is written. States the record; asks a question; judges nothing.
+  var usd = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); }, pts = function (v) { return (Math.round(v * 100) / 100).toFixed(2); };
+  var paras = [], asks = [];
+  if (x.origPos && x.origPos.below_at_least >= 50) {
+    paras.push("My Loan Estimate shows origination charges of " + usd(x.orig) + ". In the loans " + x.lender + " reported under the Home Mortgage Disclosure Act for 2025, half of its FHA " + x.purpose + " borrowers paid origination charges of " + usd(x.origPos.median) + " or less, and three quarters paid " + usd(x.origPos.p75) + " or less (" + x.origPos.n.toLocaleString("en-US") + " loans).");
+    asks.push("which of the charges in section A can be reduced");
+  }
+  if (x.spreadPos && x.spreadPos.below_at_least >= 50) {
+    paras.push("The APR on my estimate is " + pts(x.spread) + " percentage points above the FFIEC average prime offer rate" + (x.aporWeek ? " for the week of " + x.aporWeek : "") + ". Half of the FHA " + x.purpose + " loans " + x.lender + " closed in 2025 were " + pts(x.spreadPos.median) + " points or less above that rate, and three quarters were " + pts(x.spreadPos.p75) + " points or less above it (" + x.spreadPos.n.toLocaleString("en-US") + " loans).");
+    asks.push("whether the rate can be improved");
+  }
+  if (!paras.length) return null;
+  return "Subject: Request to review the terms on my Loan Estimate\n\nHello,\n\nI have a Loan Estimate from " + x.lender + " for an FHA " + x.purpose + " loan.\n\n" + paras.join("\n\n") +
+    "\n\nI understand that these figures do not take account of credit score, down payment or points, and that my loan may differ from the typical one. I would be grateful if you could tell me " + asks.join(" and ") + ", or what explains the difference.\n\nThe figures come from the public federal record and can be checked here: " + x.url + "\n\nThank you,\n";
+}
 function aporLookup(table, date, term) {
   // table: data/ffiec-apor-fixed.json. The latest week on or before the date; nothing more than 13 days past the last week.
   if (!table || !/^\d{4}-\d{2}-\d{2}$/.test(date || "") || !term) return null;
