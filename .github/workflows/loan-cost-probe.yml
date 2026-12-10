@@ -1,0 +1,36 @@
+name: Loan-cost probe (paid model calls; runs once per RUN file)
+# Runs when a file named RUN-<date> is added under eval/loan-cost-probe-2026-12/, or by hand. Each run was approved by the owner with its cost stated first.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["eval/loan-cost-probe-2026-12/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Reader self-test
+        run: python scripts/loan_cost_probe.py --selftest
+      - name: Run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+        run: |
+          d=eval/loan-cost-probe-2026-12; stamp=$(date -u +%Y%m%dT%H%M)
+          for v in ANTHROPIC_API_KEY DEEPSEEK_API_KEY; do if [ -z "${!v}" ]; then echo "::error::secret $v is not set"; exit 1; fi; done
+          python scripts/loan_cost_probe.py --run claude-haiku-4-5-20251001 https://api.anthropic.com/v1 ANTHROPIC_API_KEY $d/$stamp-no-tools-claude-haiku-4-5.json
+          export PROBE_EXTRA_BODY='{"thinking":{"type":"disabled"}}'
+          python scripts/loan_cost_probe.py --run deepseek-flash https://api.deepseek.com DEEPSEEK_API_KEY $d/$stamp-no-tools-deepseek-flash.json
+          python scripts/loan_cost_probe.py --run deepseek-v4-pro https://api.deepseek.com DEEPSEEK_API_KEY $d/$stamp-no-tools-deepseek-v4-pro.json
+      - name: Commit the answers
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add eval/loan-cost-probe-2026-12 && git commit -m "loan-cost probe run [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
