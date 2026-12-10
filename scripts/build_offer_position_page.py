@@ -94,7 +94,7 @@ usd = lambda v: f"${v:,.0f}"
 def page():
     d = json.load(open(DATA, encoding="utf-8"))
     src = open(os.path.join(ROOT, "claim-audit.html"), encoding="utf-8").read()
-    style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid rgba(255,255,255,.12);padding:7px 8px;text-align:left;font-size:14px}label{display:block;margin:10px 0 4px;font-size:14px}input,select{width:100%;max-width:520px;padding:9px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-size:15px}</style>")
+    style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid rgba(255,255,255,.12);padding:7px 8px;text-align:left;font-size:14px}label{display:block;margin:10px 0 4px;font-size:14px}input,select{width:100%;max-width:520px;padding:9px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-size:15px}input::placeholder{color:#b9b4a6;opacity:1}input::-webkit-input-placeholder{color:#b9b4a6;opacity:1}</style>")
     nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
     P = d["national"]["purchase"]; q = lambda f, p: P[f]["percentiles"][p]
     n_l = len(d["lenders"]); n_loans = d["rows_in_universe"]
