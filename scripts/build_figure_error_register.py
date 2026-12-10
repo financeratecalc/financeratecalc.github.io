@@ -10,7 +10,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 J = os.path.join(ROOT, "transparency", "figure-error-register.json"); H = os.path.join(ROOT, "figure-error-register.html")
 KINDS = {"stale-figure": "an earlier year's amount shown as the current one", "stale-date": "a date that has passed shown as upcoming",
          "estimate-as-official": "an estimate shown as the official amount", "stale-citation": "a citation to a renumbered or replaced text",
-         "wrong-arithmetic": "a row or formula that does not agree with itself", "wrong-cell": "an amount in the wrong row or column"}
+         "wrong-arithmetic": "a row or formula that does not agree with itself", "wrong-cell": "an amount in the wrong row or column",
+         "wrong-date": "a date or deadline that is not the one the issuing office gives"}
 STATUS = {"found": "found, publisher not yet told", "told": "publisher told, not yet corrected", "corrected": "corrected"}
 # (id, found, topic, kind, publisher class, told, corrected, publisher name [only when corrected], rule id or None, note)
 E = [
@@ -23,6 +24,7 @@ E = [
  ("FER-2026-0007", "2026-12-07", "HSA contribution limits", "stale-figure", "investment adviser", None, None, None, None, "every column one year behind"),
  ("FER-2026-0008", "2026-12-07", "HDHP minimum deductible and out-of-pocket maximum", "stale-figure", "calculator site", None, None, None, None, "the page's table and its own FAQ disagree"),
  ("FER-2026-0009", "2026-12-10", "401(k) elective deferral limits, yearly chart", "wrong-arithmetic", "membership association", "2026-12-10", None, None, "irs-retirement-plan-limits-2026", "two rows do not agree with their own change column"),
+ ("FER-2026-0010", "2026-12-10", "Property assessment grievance deadline, one New York county, in a table of county deadlines", "wrong-date", "property-tax appeal service", "2026-12-10", None, None, None, "the printed date fell after the deadline the town gives; the day named in the note and the date printed do not agree either"),
 ]
 def data():
     items = []
