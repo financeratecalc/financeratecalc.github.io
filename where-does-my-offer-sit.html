@@ -28,7 +28,10 @@ label{font-size:13px;color:#a5a094}
 <label for="orig">Origination charges on the offer, USD (Loan Estimate, section A)</label><input id="orig" inputmode="decimal">
 <label for="amount">Loan amount, USD (optional; gives the charge as a percent of the loan)</label><input id="amount" inputmode="decimal">
 <label for="apr">APR on the offer, percent</label><input id="apr" inputmode="decimal">
-<label for="apor">Average prime offer rate for your loan's term in the week the rate was set, percent (<a href="https://ffiec.cfpb.gov/tools/rate-spread">FFIEC rate spread tool and tables</a>)</label><input id="apor" inputmode="decimal">
+<label for="lock">Date the rate was set or quoted</label><input id="lock" type="date">
+<label for="term">Loan term</label><select id="term"><option value="30">30 years, fixed</option><option value="25">25 years, fixed</option><option value="20">20 years, fixed</option><option value="15">15 years, fixed</option><option value="10">10 years, fixed</option></select>
+<p class="small" id="aporNote"></p>
+<label for="apor">Average prime offer rate, percent: only if you want to enter it yourself (<a href="https://ffiec.cfpb.gov/tools/rate-spread">FFIEC rate spread tool and tables</a>)</label><input id="apor" inputmode="decimal">
 <label for="spread">Or enter the rate spread directly, points</label><input id="spread" inputmode="decimal">
 <div id="out" style="margin-top:18px"></div>
 <h2>All FHA home purchase loans closed in 2025</h2>
@@ -55,14 +58,25 @@ function positionSentence(p, what, who, unit) {
   var above = p.at_or_below_at_most === 100 ? "fewer than 5%" : "at least " + (100 - p.at_or_below_at_most) + "%";
   return "Your " + what + ": " + below.toLowerCase().replace(/^./, function (m) { return m.toUpperCase(); }) + " of " + who + " carried a lower figure, and " + above + " carried the same or a higher one (" + p.n.toLocaleString("en-US") + " loans). Half of them were at or below " + f(p.median) + "; a quarter at or below " + f(p.p25) + "; three quarters at or below " + f(p.p75) + ".";
 }
+function aporLookup(table, date, term) {
+  // table: data/ffiec-apor-fixed.json. The latest week on or before the date; nothing more than 13 days past the last week.
+  if (!table || !/^\d{4}-\d{2}-\d{2}$/.test(date || "") || !term) return null;
+  var ks = Object.keys(table.weeks).filter(function (k) { return k <= date; }).sort();
+  if (!ks.length || (Date.parse(date) - Date.parse(table.last_week)) / 864e5 > 13) return null;
+  var w = ks[ks.length - 1], v = table.weeks[w][String(term)];
+  return v == null ? null : { week: w, rate_pct: v };
+}
 // offer-position:end
-var D = null, byKey = {};
+var D = null, byKey = {}, APOR = null;
 function $(i) { return document.getElementById(i); }
 function label(L) { return (L.name || "Lender") + " (" + L.lei + ")"; }
 function show() {
   if (!D) return;
   var L = byKey[$("lender").value.trim().toLowerCase()], purpose = $("purpose").value, out = [];
   var orig = parseFloat($("orig").value), amount = parseFloat($("amount").value), apr = parseFloat($("apr").value), apor = parseFloat($("apor").value), spreadIn = parseFloat($("spread").value);
+  var found = aporLookup(APOR, $("lock").value, parseInt($("term").value, 10));
+  $("aporNote").textContent = found ? "FFIEC average prime offer rate for the week of " + found.week + ", " + $("term").value + "-year fixed: " + found.rate_pct.toFixed(2) + "% (used unless you enter one below)." : ($("lock").value ? "No FFIEC rate for that date and term in the table; enter it below." : "");
+  if (!isFinite(apor) && found) apor = found.rate_pct;
   var spread = isFinite(spreadIn) ? spreadIn : (isFinite(apr) && isFinite(apor) ? apr - apor : NaN);
   var groups = [["all FHA " + purpose + " loans in the 2025 record", D.national[purpose]]];
   if (L) groups.unshift([label(L) + "'s 2025 FHA " + purpose + " loans", L.cells[purpose]]);
@@ -76,15 +90,16 @@ function show() {
   });
   $("out").innerHTML = out.join("") || "<p class=small>Enter an origination charge, or an APR with the average prime offer rate, to see a position.</p>";
 }
+fetch("/data/ffiec-apor-fixed.json").then(function (r) { return r.json(); }).then(function (t) { APOR = t; show(); }).catch(function () {});
 fetch("/data/offer-distribution-2025.json").then(function (r) { return r.json(); }).then(function (d) {
   D = d; var dl = $("lenders");
   d.lenders.forEach(function (L) { var o = document.createElement("option"); o.value = label(L); dl.appendChild(o); byKey[label(L).toLowerCase()] = L; byKey[L.lei.toLowerCase()] = L; });
   var q = new URLSearchParams(location.search);
-  ["purpose", "orig", "amount", "apr", "apor", "spread"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
+  ["purpose", "orig", "amount", "apr", "apor", "spread", "lock", "term"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
   if (q.get("lei") && byKey[q.get("lei").toLowerCase()]) $("lender").value = label(byKey[q.get("lei").toLowerCase()]);
   show();
 }).catch(function () { $("out").innerHTML = "<p class=small>The data file could not be loaded.</p>"; });
-["lender", "purpose", "orig", "amount", "apr", "apor", "spread"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
+["lender", "purpose", "orig", "amount", "apr", "apor", "spread", "lock", "term"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
 // Examples typed into the empty boxes, so a reader sees what goes where. A box the reader has touched is left alone.
 var EX = { lender: ["Rocket Mortgage", "start typing a lender's name"], orig: ["2400", "5950"], amount: ["285000", "340000"], apr: ["6.85", "7.10"], apor: ["6.30", "6.45"], spread: ["0.55"] };
 function typeExamples() {
@@ -92,7 +107,7 @@ function typeExamples() {
   Object.keys(EX).forEach(function (k, idx) {
     var el = $(k), list = EX[k], i = 0, n = 0, dir = 1, touched = false;
     el.addEventListener("focus", function () { touched = true; el.placeholder = "e.g. " + list[0]; });
-    if (still) { el.placeholder = "e.g. " + list[0]; return; }
+    if (still) { el.placeholder = list[0]; setInterval(function () { if (touched) return; i = (i + 1) % (list.length + 1); el.placeholder = i < list.length ? list[i] : ""; }, 2600); return; }
     function tick() {
       if (touched) return;
       var w = list[i]; n += dir; el.placeholder = w.slice(0, n);
