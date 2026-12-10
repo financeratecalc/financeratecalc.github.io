@@ -1,0 +1,84 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What rate is this payment plan? The yearly rate behind payments that state none | FinanceRateCalc</title>
+<meta name="description" content="Enter a payment plan: the amount, the payments, how often they fall, whether the first is paid today, any fee. The page solves for the yearly rate at which those payments are worth the money you actually receive. Works for instalment plans, fixed-fee loans and factor-rate advances.">
+<link rel="canonical" href="https://financeratecalc.com/what-rate-is-this-payment-plan.html">
+<style>
+body{background:#08090c;color:#e8e4da;font-family:'DM Sans',sans-serif;margin:0;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 70px}
+h1{font-family:'Fraunces',Georgia,serif;font-size:30px;color:#f5f2ea;line-height:1.18;margin:8px 0 12px}
+h2{font-family:'Fraunces',Georgia,serif;font-size:20px;color:#f5f2ea;margin:34px 0 10px}
+.kicker{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:#C8A84B;text-transform:uppercase}
+.sub{color:#cbc7bb;font-size:15.5px} a{color:#C8A84B}
+.card{border:1px solid #23262e;border-radius:12px;padding:16px 18px;background:#0d0f14;margin:12px 0;font-size:15px}
+.mono{font-family:'DM Mono',monospace;font-size:12.5px}
+.pill{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;padding:2px 8px;border-radius:20px;margin-right:6px}
+.p-pass{background:rgba(95,180,162,.14);color:#5fb4a2}.p-q{background:rgba(200,168,75,.14);color:#C8A84B}.p-o{background:rgba(201,111,111,.14);color:#c96f6f}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th,td{border:1px solid #23262e;padding:9px 10px;text-align:left}th{background:#0d0f14;font-family:'DM Mono',monospace;font-size:11px;color:#C8A84B}
+.limit{border:1px solid #c96f6f;border-radius:12px;padding:15px 18px;color:#cbc7bb;font-size:14px;margin:18px 0}
+input,textarea,select{width:100%;box-sizing:border-box;background:#0d0f14;border:1px solid #23262e;border-radius:8px;color:#e8e4da;padding:10px;font-family:'DM Sans',sans-serif;font-size:14px;margin:6px 0 12px}
+button{background:#C8A84B;color:#000;border:0;border-radius:9px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+label{font-size:13px;color:#a5a094}
+.small{font-size:13px;color:#a5a094}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid rgba(255,255,255,.12);padding:7px 8px;text-align:left;font-size:14px}label{display:block;margin:10px 0 4px;font-size:14px}input,select{width:100%;max-width:520px;padding:9px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-size:15px}input[type=checkbox]{width:auto}input::placeholder{color:#b9b4a6;opacity:1}#o b{font-size:20px}</style></head><body><nav data-frc-nav="1" aria-label="Site" style="font-family:system-ui,sans-serif;font-size:12.5px;padding:8px 16px;background:#0b0d12;border-bottom:1px solid rgba(255,255,255,.08);display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a href="/" style="color:#C8A84B;font-weight:700;text-decoration:none">FinanceRateCalc</a><a href="/fha-denial-rates-top-100.html" style="color:rgba(255,255,255,.7);text-decoration:none">Lenders</a><a href="/fha-denial-rates-by-state.html" style="color:rgba(255,255,255,.7);text-decoration:none">States</a><a href="/metro-gaps.html" style="color:rgba(255,255,255,.7);text-decoration:none">Metros</a><a href="/check-answer.html" style="color:rgba(255,255,255,.7);text-decoration:none">Check an answer</a><a href="/corrections.html" style="color:rgba(255,255,255,.7);text-decoration:none">Corrections</a><a href="/about.html" style="color:rgba(255,255,255,.7);text-decoration:none">About</a></nav>
+<main style="max-width:920px;margin:0 auto;padding:24px 18px">
+<h1>What rate is this payment plan?</h1>
+<p>Some offers state a payment plan and no interest rate: twelve payments with the first one today, a "fixed fee" instead of interest, a factor rate. The rate is still there. It is the rate at which the payments are worth the money you actually walk away with. Enter the plan; what you type stays in your browser.</p>
+<label for="amount">Amount: the price financed, the loan or the advance, USD</label><input id="amount" inputmode="decimal">
+<label for="payment">Each payment, USD</label><input id="payment" inputmode="decimal">
+<label for="n">Number of payments</label><input id="n" inputmode="numeric">
+<label for="freq">How often</label><select id="freq"><option value="monthly">Every month</option><option value="weekly">Every week</option><option value="business-daily">Every business day</option><option value="daily">Every day</option></select>
+<label><input id="first_today" type="checkbox"> The first payment is made today</label>
+<label for="fee">Fee taken out of the money you receive, USD (optional)</label><input id="fee" inputmode="decimal">
+<label for="factor">Or: a factor rate (for example 1.30); the payment is worked out from it</label><input id="factor" inputmode="decimal">
+<div id="o" style="margin-top:18px"></div>
+<h2>Three plans, worked</h2>
+<table><thead><tr><th>Plan</th><th>Money received</th><th>Cost</th><th>Cost per year as a share of the amount</th><th>Yearly rate (periodic rate times periods)</th><th>Yearly rate, compounded</th></tr></thead><tbody><tr><td>Twelve payments of $105 for a $1,200 purchase, the first one paid today</td><td>$1,095</td><td>$60</td><td>5.0%</td><td>10.8%</td><td>11.3%</td></tr><tr><td>A $50,000 advance at a 1.30 factor rate, repaid in 152 business-day payments</td><td>$50,000</td><td>$15,000</td><td>49.7%</td><td>90.7%</td><td>147.2%</td></tr><tr><td>A $10,000 loan with a $1,300 fixed fee, repaid in 26 weekly payments, $200 taken from the proceeds</td><td>$9,800</td><td>$1,500</td><td>26.0%</td><td>56.4%</td><td>75.3%</td></tr></tbody></table>
+<p>The fourth column is the figure a seller tends to quote: the fee divided by the amount and the time. It treats the whole amount as owed until the last day. The fifth and sixth count what is true of every such plan: each payment returns part of the money, so the cost is carried by a balance that keeps shrinking.</p>
+<h2>What this is and is not</h2>
+<ul><li>It is arithmetic on the plan you enter. Business-day plans are counted as 252 payments a year; that is a convention, stated here so the figure can be repeated.</li>
+<li>It is not a Regulation Z disclosure, and the "yearly rate" here is not the APR a lender must print, which follows rules of its own.</li>
+<li>A plan repaid as a percent of sales has no fixed schedule; the rate depends on how fast the sales come. Enter the schedule you expect and the result holds for that schedule only.</li>
+<li>It does not say whether to take the offer.</li></ul>
+<p class="small">To see what a rate costs in total, after inflation and in hours of work: <a href="/true-cost-of-a-loan.html">the true cost of a loan</a>. FinanceRateCalc takes no money from lenders or funders.</p>
+</main><script>// payment-plan:begin
+function planRate(v) {
+  // v: amount (stated price or advance), payment, n (number of payments), freq, first_today (bool), fee (taken from the proceeds)
+  var ppy = { monthly: 12, weekly: 52, "business-daily": 252, daily: 365 }[v.freq];
+  if (!ppy || !(v.amount > 0) || !(v.payment > 0) || !(v.n >= 1)) return { verdict: "needs", missing: "amount, payment, number of payments and how often they fall" };
+  var received = v.amount - (v.fee || 0) - (v.first_today ? v.payment : 0), m = v.n - (v.first_today ? 1 : 0), total = v.payment * v.n + 0, later = v.payment * m;
+  if (!(received > 0) || m < 1) return { verdict: "not_checked", why: "nothing is left to repay after the first payment and the fee" };
+  var out = { verdict: "ok", received: received, payments_after_today: m, total_paid: total, cost: later - received, periods_per_year: ppy,
+    flat_rate_pct: (total - v.amount) / v.amount / (v.n / ppy) * 100 };
+  if (later <= received) { out.periodic_rate = 0; out.nominal_pct = 0; out.effective_pct = 0; out.note = "the later payments do not exceed the money received"; return out; }
+  var lo = 0, hi = 1;
+  function pv(i) { return v.payment * (1 - Math.pow(1 + i, -m)) / i; }
+  while (pv(hi) > received && hi < 1e6) hi *= 2;
+  for (var k = 0; k < 200; k++) { var mid = (lo + hi) / 2; if (pv(mid) > received) lo = mid; else hi = mid; }
+  var i = (lo + hi) / 2;
+  out.periodic_rate = i; out.nominal_pct = i * ppy * 100; out.effective_pct = (Math.pow(1 + i, ppy) - 1) * 100;
+  return out;
+}
+// payment-plan:end
+function $(i) { return document.getElementById(i); }
+function num(i) { var x = parseFloat(String($(i).value).replace(/[,$\s]/g, "")); return isFinite(x) ? x : NaN; }
+function pc(x) { return x.toFixed(1) + "%"; }
+function usd(x) { return "$" + Math.round(x).toLocaleString("en-US"); }
+function show() {
+  var v = { amount: num("amount"), payment: num("payment"), n: num("n"), freq: $("freq").value, first_today: $("first_today").checked, fee: num("fee") || 0 }, f = num("factor");
+  if (isFinite(f) && f > 1 && v.amount > 0 && v.n >= 1 && !isFinite(v.payment)) v.payment = v.amount * f / v.n;
+  var r = planRate(v), o = $("o");
+  if (r.verdict !== "ok") { o.innerHTML = "<p class=small>" + (r.verdict === "needs" ? "Enter the " + r.missing + "." : r.why) + "</p>"; return; }
+  o.innerHTML = "<p>Yearly rate behind this plan: <b>" + pc(r.nominal_pct) + "</b> (" + pc(r.effective_pct) + " compounded).</p><ul><li>You receive " + usd(r.received) + " and pay " + usd(r.payment_total || v.payment * r.payments_after_today) + " in " + r.payments_after_today + " later payments of " + usd(v.payment) + ": a cost of " + usd(r.cost) + ".</li><li>Quoted the simple way (cost divided by the amount and the time), the same plan sounds like " + pc(r.flat_rate_pct) + " a year.</li></ul>";
+}
+var q = new URLSearchParams(location.search);
+["amount", "payment", "n", "freq", "fee", "factor"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
+if (q.get("first_today") === "1") $("first_today").checked = true; $("first_today").addEventListener("change", show);
+var EXS = { amount: ["1200", "50000"], payment: ["105", "427.63"], n: ["12", "152"], fee: ["0", "200"], factor: ["1.30"] };
+Object.keys(EXS).forEach(function (k, idx) {
+  var el = $(k), list = EXS[k], i = 0, touched = false;
+  el.addEventListener("focus", function () { touched = true; el.placeholder = "e.g. " + list[0]; });
+  el.placeholder = list[0];
+  setTimeout(function () { setInterval(function () { if (touched) return; i = (i + 1) % (list.length + 1); el.placeholder = i < list.length ? list[i] : ""; }, 2400); }, 300 * idx);
+});
+show();
+</script></body></html>
