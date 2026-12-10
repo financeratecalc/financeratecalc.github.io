@@ -1,0 +1,31 @@
+name: FFIEC average prime offer rates (weekly table, as published)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 9 * * 1,5"
+  push:
+    branches: [main]
+    paths: ["provenance/apor/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/build_apor_table.py --selftest
+      - name: Download and build
+        run: |
+          URL="https://files.ffiec.cfpb.gov/apor/YieldTableFixed.txt"
+          curl -L --compressed --retry 3 --max-time 120 -o /tmp/apor.txt -w "http %{http_code} bytes %{size_download}\n" "$URL" | tee provenance/apor/last-run.log
+          python scripts/build_apor_table.py /tmp/apor.txt --url "$URL" | tee -a provenance/apor/last-run.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/ffiec-apor-fixed.json provenance/apor 2>/dev/null || git add provenance/apor
+          git commit -m "FFIEC APOR table [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
