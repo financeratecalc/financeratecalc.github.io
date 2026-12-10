@@ -1,0 +1,40 @@
+name: Offer distribution, other programs (conventional, VA, USDA; one pass per CFPB file)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/offer-distribution/PROGRAMS-RUN-*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { lt: "3", name: "va" }
+          - { lt: "4", name: "usda" }
+          - { lt: "1", name: "conventional" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/offer_distribution.py --selftest
+      - name: Download the CFPB file and record its hash
+        run: |
+          URL="https://ffiec.cfpb.gov/v2/data-browser-api/view/nationwide/csv?years=2025&loan_types=${{ matrix.lt }}"
+          echo "$URL" > /tmp/input.url
+          curl -L --compressed --retry 3 --max-time 7200 -o /tmp/hmda.csv -w "http %{http_code} bytes %{size_download}\n" "$URL" | tee /tmp/run.log
+          sha256sum /tmp/hmda.csv | cut -c1-64 | tee /tmp/input.sha256
+      - name: Build
+        run: python scripts/offer_distribution.py /tmp/hmda.csv data/offer-distribution-2025-${{ matrix.name }}.json --loan-type ${{ matrix.lt }} --sha256 "$(cat /tmp/input.sha256)" --url "$(cat /tmp/input.url)" 2>&1 | tee -a /tmp/run.log
+      - name: Commit the data and the log
+        if: always()
+        run: |
+          tail -c 3000 /tmp/run.log > provenance/offer-distribution/last-run-${{ matrix.name }}.log 2>/dev/null || echo "no log" > provenance/offer-distribution/last-run-${{ matrix.name }}.log
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/offer-distribution-2025-${{ matrix.name }}.json provenance/offer-distribution 2>/dev/null || git add provenance/offer-distribution
+          git commit -m "offer distribution ${{ matrix.name }} run [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*11)); done

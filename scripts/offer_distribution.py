@@ -19,7 +19,11 @@ No ranking field is written; lenders are in LEI order. Nothing here says why a l
 down payment, points bought and the day the rate was locked all move these figures and are not in the public record.
 A position within one lender's distribution is a description of that lender's 2025 loans, not a judgement of an offer.
 
-    python3 scripts/offer_distribution.py <hmda_2025_fha.csv> data/offer-distribution-2025.json [--sha256 H --url U]
+Other programs (registered 2026-12-11, before their first run): --loan-type 1 (conventional), 3 (VA) or 4 (USDA) applies the same
+definition to that program's file, and additionally leaves out open-end lines of credit and loans made primarily for a business
+or commercial purpose where the file has those columns. The FHA run (loan_type 2) is unchanged by this.
+
+    python3 scripts/offer_distribution.py <hmda_2025_fha.csv> data/offer-distribution-2025.json [--sha256 H --url U] [--loan-type N]
     python3 scripts/offer_distribution.py --selftest
 """
 import csv, datetime as dt, glob, hashlib, io, json, math, os, sys, tempfile
@@ -47,7 +51,10 @@ def pctiles(vals):
     return {str(p): round(v[max(0, math.ceil(p / 100 * n) - 1)], 3) for p in PCTS}
 
 
-def run(path, sha=None, url=None):
+PROGRAM = {"1": "conventional", "2": "FHA", "3": "VA", "4": "USDA"}
+
+
+def run(path, sha=None, url=None, ltype="2"):
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
         head = f.readline()
     cols = []
@@ -63,6 +70,7 @@ def run(path, sha=None, url=None):
     IX = {"action": find("action_taken"), "ltype": find("loan_type"), "lei": find("lei", "legal_entity_identifier"), "rev": find("reverse_mortgage"),
           "purpose": find("loan_purpose"), "lien": find("lien_status"), "amount": find("loan_amount"), "spread": find("rate_spread"),
           "orig": find("origination_charges"), "costs": find("total_loan_costs")}
+    OPT = {"openend": find("open_end_line_of_credit"), "biz": find("business_or_commercial_purpose")} if ltype != "2" else {}
     missing = [k for k, v in IX.items() if v is None]
     if missing:
         sys.exit(f"columns not found: {missing}; header: {cols[:30]}")
@@ -75,7 +83,9 @@ def run(path, sha=None, url=None):
             rows += 1
             if len(r) <= max(IX.values()):
                 continue
-            if r[IX["ltype"]].strip() != "2" or r[IX["action"]].strip() != "1" or r[IX["rev"]].strip() == "1" or r[IX["lien"]].strip() != "1":
+            if any(i is not None and len(r) > i and r[i].strip() == "1" for i in OPT.values()):
+                continue
+            if r[IX["ltype"]].strip() != ltype or r[IX["action"]].strip() != "1" or r[IX["rev"]].strip() == "1" or r[IX["lien"]].strip() != "1":
                 continue
             p = PURPOSE.get(r[IX["purpose"]].strip())
             if not p:
@@ -116,8 +126,9 @@ def run(path, sha=None, url=None):
         cells = {p: c for p, c in cells.items() if c}
         if cells:
             lenders.append({"lei": lei, "name": names.get(lei), "cells": cells})
-    d = {"id": "frc:data:offer-distribution-2025", "generated": dt.date.today().isoformat(),
-         "universe": "FHA forward loans (loan_type 2), 2025 HMDA, reverse mortgages excluded, originated (action_taken 1), first lien; purchase = loan_purpose 1, refinance = 31 or 32",
+    prog = PROGRAM[ltype]
+    d = {"id": "frc:data:offer-distribution-2025" + ("" if ltype == "2" else "-" + prog.lower()), "program": prog, "generated": dt.date.today().isoformat(),
+         "universe": f"{prog} loans (loan_type {ltype}), 2025 HMDA, reverse mortgages excluded, originated (action_taken 1), first lien; purchase = loan_purpose 1, refinance = 31 or 32" + ("" if ltype == "2" else "; open-end lines of credit and business-purpose loans excluded"),
          "fields": {"rate_spread_pp": "APR minus the average prime offer rate for a comparable loan, percentage points, as reported", "origination_charges_usd": "borrower-paid origination charges, USD, as reported",
                     "total_loan_costs_usd": "total loan costs, USD, as reported", "origination_pct": "origination charges / loan amount x 100 (loan amount is reported at the midpoint of a $10,000 band)"},
          "percentile_method": "nearest rank, percentiles 5 to 95 in steps of 5", "min_values_per_cell": MIN_CELL, "order": "LEI; no ranking field",
@@ -151,6 +162,14 @@ def selftest():
               A["purchase"]["rate_spread_pp"]["percentiles"]["95"] == 1.9, A["purchase"]["origination_charges_usd"]["percentiles"]["50"] == 2000.0,
               A["purchase"]["origination_pct"]["percentiles"]["50"] == 1.0, "rate_spread_pp" not in A["refinance"], A["refinance"]["origination_charges_usd"]["n"] == 150,
               d["national"]["purchase"]["rate_spread_pp"]["n"] == 250, "rank" not in json.dumps(d).lower().replace("nearest rank", "").replace("ranking field", "")]
+    b2 = io.StringIO(); b2.write("lei,loan_type,action_taken,reverse_mortgage,loan_purpose,lien_status,loan_amount,rate_spread,origination_charges,total_loan_costs,open_end_line_of_credit,business_or_commercial_purpose\n")
+    for i in range(120): b2.write(f"A,1,1,2,1,1,200000,0.5,1000,5000,2,2\n")
+    for i in range(30): b2.write(f"A,1,1,2,1,1,200000,9,9,9,1,2\n")          # open-end: out
+    for i in range(30): b2.write(f"A,1,1,2,1,1,200000,9,9,9,2,1\n")          # business purpose: out
+    for i in range(30): b2.write(f"A,2,1,2,1,1,200000,9,9,9,2,2\n")          # FHA row in a conventional run: out
+    p2 = os.path.join(tempfile.mkdtemp(), "c.csv"); open(p2, "w").write(b2.getvalue()); c = run(p2, ltype="1")
+    checks += [c["rows_in_universe"] == 120, c["program"] == "conventional", c["id"].endswith("-conventional"), d["id"] == "frc:data:offer-distribution-2025", d["program"] == "FHA",
+               c["lenders"][0]["cells"]["purchase"]["rate_spread_pp"]["percentiles"]["50"] == 0.5]
     print("offer distribution selftest:", sum(checks), "of", len(checks)); sys.exit(0 if all(checks) else 1)
 
 
@@ -161,6 +180,6 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     a = sys.argv[3:]
     g = lambda k: a[a.index(k) + 1] if k in a else None
-    d = run(sys.argv[1], g("--sha256"), g("--url"))
+    d = run(sys.argv[1], g("--sha256"), g("--url"), g("--loan-type") or "2")
     json.dump(d, open(sys.argv[2], "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print("wrote", sys.argv[2], "lenders", len(d["lenders"]), "rows in universe", d["rows_in_universe"])
