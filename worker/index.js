@@ -78,8 +78,9 @@ const TOOLS = [
       case_number_date: { type: "string", description: "FHA case number assignment date, YYYY-MM-DD" }
     } } }
   ,{ name: "true_cost_of_loan", title: "True cost of a loan: rates, hours of work, and a check of stated figures", annotations: { title: "True cost of a loan: rates, hours of work, and a check of stated figures", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    description: "ANSWERS: \"what does this loan really cost\", \"what is the rate once the fee and insurance are counted\", \"what is this loan's rate after inflation\", \"how many hours of work does this loan cost\", \"is $502 a month right for $20,000 at 9.5% over 48 months\", \"borrow and invest: what is the gap\". PARAMS: amount, rate_pct and term_months are required; optional upfront_fee_pct, monthly_charge, interest_only_months, balloon_pct, inflation_pct, return_pct, tax_pct, hourly_wage, state, on, stated. Calculates with fixed arithmetic, no model: the payment, total paid, the quoted rate compounded monthly, the all-in rate (the yearly rate at which the payments are worth the money received), that rate after inflation, the average life of the money, and interest and charges as hours of work. Official figures are never guessed: if inflation_pct is omitted the latest BLS 12-month CPI-U change is used, and if state is given that state's general minimum wage on the date is used, each returned with its issuer, source URL, date read and the SHA-256 of the file it was read from. stated: figures someone has already written for this loan (monthly_payment, total_paid, total_interest, all_in_rate_pct, hours); each is compared with the calculation and returned as match or mismatch with the difference, so an answer or a published example can be checked before it is repeated. The result carries check_url, a page that repeats the calculation in the reader's own browser from the same inputs. NOT FOR: whether to borrow, which lender to use, whether anyone will be approved, a Regulation Z disclosure, tax advice, or loans whose rate changes during the term.",
+    description: "ANSWERS: \"what does this loan really cost\", \"what is the rate once the fee and insurance are counted\", \"what is this loan's rate after inflation\", \"how many hours of work does this loan cost\", \"is $502 a month right for $20,000 at 9.5% over 48 months\", \"borrow and invest: what is the gap\". PARAMS: either sentence, or amount, rate_pct and term_months; optional upfront_fee_pct, monthly_charge, interest_only_months, balloon_pct, inflation_pct, return_pct, tax_pct, hourly_wage, state, on, stated. Calculates with fixed arithmetic, no model: the payment, total paid, the quoted rate compounded monthly, the all-in rate (the yearly rate at which the payments are worth the money received), that rate after inflation, the average life of the money, and interest and charges as hours of work. Official figures are never guessed: if inflation_pct is omitted the latest BLS 12-month CPI-U change is used, and if state is given that state's general minimum wage on the date is used, each returned with its issuer, source URL, date read and the SHA-256 of the file it was read from. stated: figures someone has already written for this loan (monthly_payment, total_paid, total_interest, all_in_rate_pct, hours); each is compared with the calculation and returned as match or mismatch with the difference, so an answer or a published example can be checked before it is repeated. sentence (v1.67.0): the exact text of a loan example, e.g. \"A $10,000 loan at 10% for 3 years costs $361.11 a month\"; the amount, rate and term are read from the words with fixed patterns, each stated payment, total interest or total paid is compared with the calculation, and the result is match, match_rounded, mismatch (with the difference and, where one exists, the method that reproduces the stated figures, such as add-on interest), needs (a missing figure is named, never assumed) or not_checked (two loans, a changing rate, a down payment). The result carries check_url, a page that repeats the calculation in the reader's own browser from the same inputs. NOT FOR: whether to borrow, which lender to use, whether anyone will be approved, a Regulation Z disclosure, tax advice, or loans whose rate changes during the term.",
     inputSchema: { type: "object", properties: {
+      sentence: { type: "string", description: "The exact text of a loan example to check, 1 to 2000 characters. When given, the other parameters are ignored." },
       amount: { type: "number", description: "Loan amount in USD" }, rate_pct: { type: "number", description: "Stated yearly interest rate in percent, e.g. 9.5" }, term_months: { type: "number", description: "Term in months" },
       upfront_fee_pct: { type: "number", description: "Fee taken from the proceeds, percent of the amount. Default 0." }, monthly_charge: { type: "number", description: "Insurance or account fee per month in USD. Default 0." },
       interest_only_months: { type: "number", description: "Months at the start in which only interest is paid. Default 0." }, balloon_pct: { type: "number", description: "Percent of the amount left to pay with the last payment. Default 0." },
@@ -88,7 +89,7 @@ const TOOLS = [
       hourly_wage: { type: "number", description: "The user's pay per hour in USD. Takes precedence over state." }, state: { type: "string", description: "Two-letter USPS code; uses that state's general minimum wage on the date." },
       on: { type: "string", description: "YYYY-MM-DD, the date for the minimum wage. Default: today (UTC)." },
       stated: { type: "object", description: "Figures already written for this loan, to be checked: monthly_payment, total_paid, total_interest, all_in_rate_pct, hours.", properties: { monthly_payment: { type: "number" }, total_paid: { type: "number" }, total_interest: { type: "number" }, all_in_rate_pct: { type: "number" }, hours: { type: "number" } } }
-    }, required: ["amount", "rate_pct", "term_months"] } }
+    } } }
 ];
 
 async function getJSON(path) {
@@ -764,11 +765,67 @@ function wageOn(T,p,d){var e=T.states[p];if(!e)return{amount:null,why:"no such s
 if(e.unknown_from&&d>=e.unknown_from)return{amount:null,why:"the source says the rate changes from "+e.unknown_from+" and the new amount is not in the file"};
 var a=null,f=null,nx=null;for(var i=0;i<e.steps.length;i++){var s=e.steps[i];if(s[0]===null||s[0]<=d){a=s[1];f=s[0]}else if(!nx){nx=s}}
 return a===null?{amount:null,why:"no rate on file for that date"}:{amount:a,from:f,next:nx,basis:"state"}}
+var LOAN_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,fifteen:15,twenty:20,"twenty-five":25,thirty:30,forty:40};
+function parseLoanText(t){var s=" "+String(t).replace(/\s+/g," ")+" ",out={amount:null,rate:null,months:null,stated:{},approx:{},read:{},problems:[]},m;
+function cutB(x){var k=Math.max(x.lastIndexOf(". "),x.lastIndexOf("; "),x.lastIndexOf("? "),x.lastIndexOf("! "),x.lastIndexOf("$"));return k<0?x:x.slice(k+1)}
+function cutA(x){var ks=[x.indexOf(". "),x.indexOf("; "),x.indexOf("$")].filter(function(k){return k>=0});return ks.length?x.slice(0,Math.min.apply(null,ks)):x}
+function put(role,val,snip,approx){if(role=="amount"){if(out.amount!==null&&out.amount!==val){out.problems.push("more than one loan amount is stated ($"+out.amount+" and $"+val+")");return}out.amount=val}
+else{if(out.stated[role]!==undefined&&out.stated[role]!==val){out.problems.push("more than one figure is stated for "+role.replace(/_/g," "));return}out.stated[role]=val;if(approx)out.approx[role]=true}out.read[role]=snip.trim()}
+var AP="(?:about |around |roughly |approximately |nearly |almost |just under |just over |~ ?)?",re=/\$ ?(\d[\d,]*(?:\.\d+)?)( ?(?:k|thousand|million)\b)?/gi;
+while((m=re.exec(s))){var val=parseFloat(m[1].replace(/,/g,"")),u=(m[2]||"").trim().toLowerCase();if(u=="k"||u=="thousand")val*=1e3;if(u=="million")val*=1e6;
+var i=m.index,j=i+m[0].length,b=cutB(s.slice(Math.max(0,i-60),i)),a=cutA(s.slice(j,j+45)),snip=(b.slice(-40)+m[0]+a.slice(0,30)),ap=new RegExp("(?:about|around|roughly|approximately|nearly|almost|just under|just over|~) ?$","i").test(b),role=null;
+if(/^ ?(?:a|per|each|every) month\b|^ ?\/ ?mo|^ ?monthly\b|^ ?(?:a|per) mo\b/i.test(a))role="monthly_payment";
+else if(new RegExp("(?:monthly payments?|monthly installments?|monthly instalments?|payments? (?:each|per|a) month)(?: would be| will be| is| are| of| comes? to| works out to| at|:| =|,)* ?"+AP+"$","i").test(b))role="monthly_payment";
+else if(/^ ?(?:in|of|worth of) (?:total )?interest\b|^ ?(?:total )?interest\b/i.test(a)||new RegExp("interest(?: paid| charges?| costs?| cost| payments?)?(?: over [^$.;]{0,30})?(?: of| is| will be| would be| comes? to| totals?| totaling| adds up to|:| =|,)* ?"+AP+"$","i").test(b))role="total_interest";
+else if(new RegExp("(?:total of payments|total repayment|total cost|total paid|total payments?|total amount(?: paid| repaid)?|repay(?:ing)?|pay(?:ing)? back|paid back|in all|in total|altogether)[^$]{0,25}$","i").test(b)||/^ ?(?:in total|in all|total\b|overall|altogether|over the life)/i.test(a))role="total_paid";
+else if(/^ ?,? ?(?:[\w-]+ ){0,4}(?:loan|mortgage|note|balance)\b/i.test(a)||/(?:loan|mortgage|borrow\w*|principal|financ\w*|balance)[^$]{0,25}$/i.test(b))role="amount";
+if(role)put(role,val,snip,ap)}
+var rates=[],rr=/(\d+(?:\.\d+)?) ?(?:%|percent\b)/gi;while((m=rr.exec(s))){var a2=s.slice(m.index+m[0].length,m.index+m[0].length+30),b2=s.slice(Math.max(0,m.index-30),m.index);
+if(/^ ?(?:down|fee|origination|of the|off\b|tax|deposit|more|less|higher|lower|increase)/i.test(a2)||/(?:down payment of|fee of|by|than) ?$/i.test(b2))continue;rates.push({v:parseFloat(m[1]),near:/interest|rate|apr|fixed/i.test(a2+" "+b2)})}
+var dv=function(x){var o=[];x.forEach(function(r){if(o.indexOf(r.v)<0)o.push(r.v)});return o},d=dv(rates);if(d.length>1){var dn=dv(rates.filter(function(r){return r.near}));if(dn.length)d=dn}
+if(d.length==1){out.rate=d[0]}else if(d.length>1)out.problems.push("more than one interest rate is stated ("+d.join("%, ")+"%)");
+var terms=[],tr=new RegExp("\\b(\\d+|"+Object.keys(LOAN_WORDS).join("|")+")[ -]?(years?|yrs?|months?|mos?)\\b","gi");while((m=tr.exec(s))){var n=/^\d/.test(m[1])?parseInt(m[1],10):LOAN_WORDS[m[1].toLowerCase()],mo=/^y/i.test(m[2])?n*12:n;
+if(/^ ?(?:ago|old|later|earlier|from now)/i.test(s.slice(m.index+m[0].length,m.index+m[0].length+12)))continue;if(terms.indexOf(mo)<0)terms.push(mo)}
+if(terms.length==1){out.months=terms[0]}else if(terms.length>1)out.problems.push("more than one term is stated ("+terms.join(", ")+" months)");
+if(/\bdown payment\b|\b(?:\d+(?:\.\d+)?) ?(?:%|percent) down\b/i.test(s)&&out.amount!==null)out.problems.push("a down payment is mentioned, so the amount read may be a price and not the loan");
+if(/\b(?:bi-?weekly|weekly|fortnightly|quarterly|semi-?annual)\b/i.test(s))out.problems.push("payments other than monthly are mentioned; this check covers monthly payments");
+if(/\binterest[- ]only\b|\bballoon\b/i.test(s))out.problems.push("interest-only or balloon payments are mentioned; enter the loan in the boxes above for those");
+if(/\b(?:adjustable|variable|ARM\b|teaser|introductory)/.test(s))out.problems.push("a rate that changes is mentioned; this check covers one fixed rate");
+return out}
+function cmpStated(k,said,have,approx){var tol=k=="all_in_rate_pct"?0.05:Math.max(1,have*0.0005);if(approx)tol=Math.max(tol,have*0.02);var diff=said-have,v=Math.abs(diff)<=tol?"match":"mismatch";
+if(v=="mismatch"&&said==Math.round(said)&&said>=100){var z=0,x=said;while(x%10===0&&z<6){x/=10;z++}var q=Math.pow(10,z);if(z>0&&Math.round(have/q)*q===said)v="match_rounded"}
+return {figure:k,stated:said,calculated:Math.round(have*100)/100,difference:Math.round(diff*100)/100,tolerance:Math.round(tol*100)/100,verdict:v}}
+function checkLoanText(t){var p=parseLoanText(t),res={read:{amount:p.amount,rate_pct:p.rate,term_months:p.months,stated:p.stated,read_from:p.read},checks:[]};
+if(p.problems.length){res.verdict="not_checked";res.why=p.problems;return res}
+var miss=[];if(p.amount===null)miss.push("loan amount");if(p.rate===null)miss.push("interest rate");if(p.months===null)miss.push("term");
+if(miss.length){res.verdict="needs";res.missing=miss;return res}
+if(!(p.amount>0)||!(p.months>=1)||p.months>600||p.rate>100){res.verdict="not_checked";res.why=["a figure read from the text is out of range"];return res}
+var o=calc({amount:p.amount,rate:p.rate,months:p.months,fee_pct:0,fee_month:0,infl:0,ret:0,tax:0,io:0,balloon:0,budget:0,wage:0}),have={monthly_payment:o.pmt,total_interest:o.interest,total_paid:o.paid};
+res.calculated={monthly_payment:Math.round(o.pmt*100)/100,total_interest:Math.round(o.interest*100)/100,total_paid:Math.round(o.paid*100)/100};
+var ks=Object.keys(have).filter(function(k){return p.stated[k]!==undefined});if(!ks.length){res.verdict="nothing_to_check";return res}
+ks.forEach(function(k){res.checks.push(cmpStated(k,p.stated[k],have[k],!!p.approx[k]))});
+var bad=res.checks.filter(function(c){return c.verdict=="mismatch"});res.verdict=bad.length?"mismatch":res.checks.some(function(c){return c.verdict=="match_rounded"})?"match_rounded":"match";
+if(bad.length){var I=p.amount*p.rate/100*p.months/12,alts=[["add-on interest: interest charged on the full amount for the whole term, with no reduction as the balance is repaid",{monthly_payment:(p.amount+I)/p.months,total_interest:I,total_paid:p.amount+I}],
+["interest-only payments: the payment covers interest alone and the amount is still owed at the end",{monthly_payment:p.amount*p.rate/1200,total_interest:I,total_paid:p.amount+I}]];
+for(var i=0;i<alts.length;i++){if(bad.every(function(c){return cmpStated(c.figure,c.stated,alts[i][1][c.figure],!!p.approx[c.figure]).verdict!="mismatch"})){res.reproduced_by=alts[i][0];break}}}
+return res}
 // true-cost-calc:end
 // v1.66.0: the calculation of true-cost-of-a-loan.html as a tool. The arithmetic above is the page's own, copied by its
 // builder and compared in CI. Official figures (CPI, a state's minimum wage) are read from sealed files and returned with
 // their source; a figure the caller states is compared, never corrected silently.
 async function trueCostOfLoan(a) {
+  // v1.67.0: sentence mode. The loan is read from the words (fixed patterns, no model); a figure not bound to a role by its
+  // own clause earns no check, and a text with two loans, a changing rate or a down payment is not checked at all.
+  if (a.sentence !== undefined && a.sentence !== null) {
+    const t = String(a.sentence); if (!t.trim() || t.length > 2000) throw new Error("sentence must be 1 to 2000 characters");
+    const r = checkLoanText(t);
+    return { mode: "sentence", ...r,
+      meaning: { match: "each stated figure follows from the amount, rate and term read from the text", match_rounded: "each stated figure follows once rounded as the text rounds it", mismatch: "at least one stated figure does not follow from the amount, rate and term read, with level monthly payments and no fees", needs: "the text does not state enough to calculate", not_checked: "the text states something this check does not cover; nothing was compared", nothing_to_check: "the loan was read but no payment, interest or total is stated" }[r.verdict],
+      note: "A mismatch does not say who is wrong: another payment timing, compounding rule or fee gives another figure. reproduced_by, where present, names a method that yields the stated figures. Read read_from to confirm each figure was taken from the right words before repeating the verdict.",
+      check_url: BASE + "/true-cost-of-a-loan.html?text=" + encodeURIComponent(t), fixed_patterns: true, model_used: false,
+      does_not_establish: ["that the publisher of the sentence made an error", "a Regulation Z annual percentage rate or any legal conclusion", "whether to borrow or which lender to use"],
+      attribution: "Checked by FinanceRateCalc (financeratecalc.com/true-cost-of-a-loan.html), fixed arithmetic." };
+  }
   const num = (k, def) => { if (a[k] === undefined || a[k] === null || a[k] === "") return def; const x = Number(a[k]); if (!isFinite(x) || x < 0) throw new Error(k + " must be a number of zero or more"); return x; };
   const missing = ["amount", "rate_pct", "term_months"].filter(k => a[k] === undefined || a[k] === null || a[k] === "");
   if (missing.length) return { verdict: "block", reason_code: "CONDITION_MISSING", missing, note: "No number is returned without the amount, the stated rate and the term; none of them is assumed." };
@@ -1400,7 +1457,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.66.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.67.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });

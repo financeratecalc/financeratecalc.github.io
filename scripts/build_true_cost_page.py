@@ -86,6 +86,50 @@ function wageOn(T,p,d){var e=T.states[p];if(!e)return{amount:null,why:"no such s
 if(e.unknown_from&&d>=e.unknown_from)return{amount:null,why:"the source says the rate changes from "+e.unknown_from+" and the new amount is not in the file"};
 var a=null,f=null,nx=null;for(var i=0;i<e.steps.length;i++){var s=e.steps[i];if(s[0]===null||s[0]<=d){a=s[1];f=s[0]}else if(!nx){nx=s}}
 return a===null?{amount:null,why:"no rate on file for that date"}:{amount:a,from:f,next:nx,basis:"state"}}
+var LOAN_WORDS={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twelve:12,fifteen:15,twenty:20,"twenty-five":25,thirty:30,forty:40};
+function parseLoanText(t){var s=" "+String(t).replace(/\s+/g," ")+" ",out={amount:null,rate:null,months:null,stated:{},approx:{},read:{},problems:[]},m;
+function cutB(x){var k=Math.max(x.lastIndexOf(". "),x.lastIndexOf("; "),x.lastIndexOf("? "),x.lastIndexOf("! "),x.lastIndexOf("$"));return k<0?x:x.slice(k+1)}
+function cutA(x){var ks=[x.indexOf(". "),x.indexOf("; "),x.indexOf("$")].filter(function(k){return k>=0});return ks.length?x.slice(0,Math.min.apply(null,ks)):x}
+function put(role,val,snip,approx){if(role=="amount"){if(out.amount!==null&&out.amount!==val){out.problems.push("more than one loan amount is stated ($"+out.amount+" and $"+val+")");return}out.amount=val}
+else{if(out.stated[role]!==undefined&&out.stated[role]!==val){out.problems.push("more than one figure is stated for "+role.replace(/_/g," "));return}out.stated[role]=val;if(approx)out.approx[role]=true}out.read[role]=snip.trim()}
+var AP="(?:about |around |roughly |approximately |nearly |almost |just under |just over |~ ?)?",re=/\$ ?(\d[\d,]*(?:\.\d+)?)( ?(?:k|thousand|million)\b)?/gi;
+while((m=re.exec(s))){var val=parseFloat(m[1].replace(/,/g,"")),u=(m[2]||"").trim().toLowerCase();if(u=="k"||u=="thousand")val*=1e3;if(u=="million")val*=1e6;
+var i=m.index,j=i+m[0].length,b=cutB(s.slice(Math.max(0,i-60),i)),a=cutA(s.slice(j,j+45)),snip=(b.slice(-40)+m[0]+a.slice(0,30)),ap=new RegExp("(?:about|around|roughly|approximately|nearly|almost|just under|just over|~) ?$","i").test(b),role=null;
+if(/^ ?(?:a|per|each|every) month\b|^ ?\/ ?mo|^ ?monthly\b|^ ?(?:a|per) mo\b/i.test(a))role="monthly_payment";
+else if(new RegExp("(?:monthly payments?|monthly installments?|monthly instalments?|payments? (?:each|per|a) month)(?: would be| will be| is| are| of| comes? to| works out to| at|:| =|,)* ?"+AP+"$","i").test(b))role="monthly_payment";
+else if(/^ ?(?:in|of|worth of) (?:total )?interest\b|^ ?(?:total )?interest\b/i.test(a)||new RegExp("interest(?: paid| charges?| costs?| cost| payments?)?(?: over [^$.;]{0,30})?(?: of| is| will be| would be| comes? to| totals?| totaling| adds up to|:| =|,)* ?"+AP+"$","i").test(b))role="total_interest";
+else if(new RegExp("(?:total of payments|total repayment|total cost|total paid|total payments?|total amount(?: paid| repaid)?|repay(?:ing)?|pay(?:ing)? back|paid back|in all|in total|altogether)[^$]{0,25}$","i").test(b)||/^ ?(?:in total|in all|total\b|overall|altogether|over the life)/i.test(a))role="total_paid";
+else if(/^ ?,? ?(?:[\w-]+ ){0,4}(?:loan|mortgage|note|balance)\b/i.test(a)||/(?:loan|mortgage|borrow\w*|principal|financ\w*|balance)[^$]{0,25}$/i.test(b))role="amount";
+if(role)put(role,val,snip,ap)}
+var rates=[],rr=/(\d+(?:\.\d+)?) ?(?:%|percent\b)/gi;while((m=rr.exec(s))){var a2=s.slice(m.index+m[0].length,m.index+m[0].length+30),b2=s.slice(Math.max(0,m.index-30),m.index);
+if(/^ ?(?:down|fee|origination|of the|off\b|tax|deposit|more|less|higher|lower|increase)/i.test(a2)||/(?:down payment of|fee of|by|than) ?$/i.test(b2))continue;rates.push({v:parseFloat(m[1]),near:/interest|rate|apr|fixed/i.test(a2+" "+b2)})}
+var dv=function(x){var o=[];x.forEach(function(r){if(o.indexOf(r.v)<0)o.push(r.v)});return o},d=dv(rates);if(d.length>1){var dn=dv(rates.filter(function(r){return r.near}));if(dn.length)d=dn}
+if(d.length==1){out.rate=d[0]}else if(d.length>1)out.problems.push("more than one interest rate is stated ("+d.join("%, ")+"%)");
+var terms=[],tr=new RegExp("\\b(\\d+|"+Object.keys(LOAN_WORDS).join("|")+")[ -]?(years?|yrs?|months?|mos?)\\b","gi");while((m=tr.exec(s))){var n=/^\d/.test(m[1])?parseInt(m[1],10):LOAN_WORDS[m[1].toLowerCase()],mo=/^y/i.test(m[2])?n*12:n;
+if(/^ ?(?:ago|old|later|earlier|from now)/i.test(s.slice(m.index+m[0].length,m.index+m[0].length+12)))continue;if(terms.indexOf(mo)<0)terms.push(mo)}
+if(terms.length==1){out.months=terms[0]}else if(terms.length>1)out.problems.push("more than one term is stated ("+terms.join(", ")+" months)");
+if(/\bdown payment\b|\b(?:\d+(?:\.\d+)?) ?(?:%|percent) down\b/i.test(s)&&out.amount!==null)out.problems.push("a down payment is mentioned, so the amount read may be a price and not the loan");
+if(/\b(?:bi-?weekly|weekly|fortnightly|quarterly|semi-?annual)\b/i.test(s))out.problems.push("payments other than monthly are mentioned; this check covers monthly payments");
+if(/\binterest[- ]only\b|\bballoon\b/i.test(s))out.problems.push("interest-only or balloon payments are mentioned; enter the loan in the boxes above for those");
+if(/\b(?:adjustable|variable|ARM\b|teaser|introductory)/.test(s))out.problems.push("a rate that changes is mentioned; this check covers one fixed rate");
+return out}
+function cmpStated(k,said,have,approx){var tol=k=="all_in_rate_pct"?0.05:Math.max(1,have*0.0005);if(approx)tol=Math.max(tol,have*0.02);var diff=said-have,v=Math.abs(diff)<=tol?"match":"mismatch";
+if(v=="mismatch"&&said==Math.round(said)&&said>=100){var z=0,x=said;while(x%10===0&&z<6){x/=10;z++}var q=Math.pow(10,z);if(z>0&&Math.round(have/q)*q===said)v="match_rounded"}
+return {figure:k,stated:said,calculated:Math.round(have*100)/100,difference:Math.round(diff*100)/100,tolerance:Math.round(tol*100)/100,verdict:v}}
+function checkLoanText(t){var p=parseLoanText(t),res={read:{amount:p.amount,rate_pct:p.rate,term_months:p.months,stated:p.stated,read_from:p.read},checks:[]};
+if(p.problems.length){res.verdict="not_checked";res.why=p.problems;return res}
+var miss=[];if(p.amount===null)miss.push("loan amount");if(p.rate===null)miss.push("interest rate");if(p.months===null)miss.push("term");
+if(miss.length){res.verdict="needs";res.missing=miss;return res}
+if(!(p.amount>0)||!(p.months>=1)||p.months>600||p.rate>100){res.verdict="not_checked";res.why=["a figure read from the text is out of range"];return res}
+var o=calc({amount:p.amount,rate:p.rate,months:p.months,fee_pct:0,fee_month:0,infl:0,ret:0,tax:0,io:0,balloon:0,budget:0,wage:0}),have={monthly_payment:o.pmt,total_interest:o.interest,total_paid:o.paid};
+res.calculated={monthly_payment:Math.round(o.pmt*100)/100,total_interest:Math.round(o.interest*100)/100,total_paid:Math.round(o.paid*100)/100};
+var ks=Object.keys(have).filter(function(k){return p.stated[k]!==undefined});if(!ks.length){res.verdict="nothing_to_check";return res}
+ks.forEach(function(k){res.checks.push(cmpStated(k,p.stated[k],have[k],!!p.approx[k]))});
+var bad=res.checks.filter(function(c){return c.verdict=="mismatch"});res.verdict=bad.length?"mismatch":res.checks.some(function(c){return c.verdict=="match_rounded"})?"match_rounded":"match";
+if(bad.length){var I=p.amount*p.rate/100*p.months/12,alts=[["add-on interest: interest charged on the full amount for the whole term, with no reduction as the balance is repaid",{monthly_payment:(p.amount+I)/p.months,total_interest:I,total_paid:p.amount+I}],
+["interest-only payments: the payment covers interest alone and the amount is still owed at the end",{monthly_payment:p.amount*p.rate/1200,total_interest:I,total_paid:p.amount+I}]];
+for(var i=0;i<alts.length;i++){if(bad.every(function(c){return cmpStated(c.figure,c.stated,alts[i][1][c.figure],!!p.approx[c.figure]).verdict!="mismatch"})){res.reproduced_by=alts[i][0];break}}}
+return res}
 """
 def money(x): return ("-" if x < 0 else "") + "$" + f"{abs(x):,.0f}"
 def page():
@@ -137,6 +181,11 @@ def page():
 </div>
 <p id="o_line2"></p>
 <p class="small">The gain or loss is the loan's proceeds minus all its payments, each payment discounted at the after-tax return. A loan payment is fixed by contract; a return is not. A deposit can pay less after a rate change and an investment can lose value, and the payments stay the same.</p>
+<h2>Check a loan example someone wrote</h2>
+<p>Paste a sentence that states a loan and its payment or interest, from an article, an advertisement or an assistant's answer. The page reads the amount, the rate and the term from the words, calculates, and says whether the stated figures follow. Nothing you paste leaves your browser.</p>
+<textarea id="f_text" rows="3" style="width:100%;padding:8px;background:#11141b;color:#e8e4d8;border:1px solid rgba(255,255,255,.2);border-radius:6px;font-size:15px" placeholder="A $20,000 loan at 9.5% for 48 months costs $502.46 a month and $4,500 in interest."></textarea>
+<div id="o_text" class="small" style="margin-top:8px"></div>
+<p class="small">A mismatch says the stated figure does not follow from the amount, rate and term read here, with level monthly payments and no fees. It does not say who is wrong: another payment timing, compounding rule or fee gives another figure. Where a different method reproduces the stated figures, the method is named.</p>
 <h2>How each number is calculated</h2>
 <ul><li><strong>Payment:</strong> the level monthly payment for the amount, stated rate and term, plus the monthly charge.</li>
 <li><strong>All-in rate:</strong> the yearly rate at which those payments are worth exactly what you received (the amount minus the upfront fee).</li>
@@ -186,6 +235,13 @@ g("o_budget",o.can>0?"A budget of "+usd(v.budget)+" a month supports a loan of u
 document.getElementById("use_cpi").addEventListener("click",function(){{document.getElementById("f_infl").value=CPI;run()}});
 var q=new URLSearchParams(location.search);for(var i=0;i<K.length;i++){{if(q.has(K[i])&&isFinite(parseFloat(q.get(K[i])))){{document.getElementById("f_"+K[i]).value=parseFloat(q.get(K[i]))}}}}
 if(q.has("state")&&T.states[q.get("state")]){{document.getElementById("f_state").value=q.get("state")}}
+function runText(){{var t=document.getElementById("f_text").value,box=document.getElementById("o_text");box.textContent="";if(!t.trim())return;var r=checkLoanText(t),L={{match:"The stated figures follow.",match_rounded:"The stated figures follow, rounded.",mismatch:"A stated figure does not follow.",needs:"Not enough to calculate: the text does not state the "+(r.missing||[]).join(", the ")+".",not_checked:"Not checked: "+(r.why||[]).join("; ")+".",nothing_to_check:"The loan was read, but no payment, interest or total is stated to compare."}};
+function line(x,b){{var d=document.createElement("div");d.textContent=x;if(b)d.style.fontWeight="600";box.appendChild(d)}}line(L[r.verdict],true);
+if(r.read.amount!==null||r.read.rate_pct!==null||r.read.term_months!==null)line("Read: "+(r.read.amount!==null?usd(r.read.amount):"no amount")+", "+(r.read.rate_pct!==null?r.read.rate_pct+"%":"no rate")+", "+(r.read.term_months!==null?r.read.term_months+" months":"no term")+".");
+r.checks.forEach(function(c){{line(c.figure.replace(/_/g," ")+": stated "+usd2(c.stated)+", calculated "+usd2(c.calculated)+(c.verdict=="mismatch"?", a difference of "+usd2(Math.abs(c.difference)):c.verdict=="match_rounded"?" (rounded)":"")+".")}});
+if(r.calculated&&!r.checks.length)line("Calculated: "+usd2(r.calculated.monthly_payment)+" a month, "+usd2(r.calculated.total_interest)+" interest.");if(r.reproduced_by)line("The stated figures are reproduced by "+r.reproduced_by+".")}}
+function usd2(x){{return "$"+Number(x).toLocaleString("en-US",{{minimumFractionDigits:2,maximumFractionDigits:2}})}}
+document.getElementById("f_text").addEventListener("input",runText);if(q.has("text")){{document.getElementById("f_text").value=q.get("text");runText()}}
 document.getElementById("f_state").addEventListener("change",run);document.getElementById("f_wage").addEventListener("input",function(){{document.getElementById("f_state").value=""}});
 for(var i=0;i<K.length;i++){{document.getElementById("f_"+K[i]).addEventListener("input",run)}}run();
 </script></body></html>
