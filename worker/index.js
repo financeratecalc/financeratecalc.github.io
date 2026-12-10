@@ -162,6 +162,7 @@ async function whereOfferSits(args) {
   if (!FILES[progKey]) return { verdict: "block", reason_code: "PROGRAM_UNKNOWN", note: "program is one of FHA, conventional, VA, USDA" };
   let d; try { d = await getJSON(FILES[progKey]); } catch (e) { return { verdict: "block", reason_code: "PROGRAM_NOT_PUBLISHED", note: `The ${args.program} record is not published here yet.` }; }
   const prog = d.program || "FHA";
+  try { const nmf = await getJSON("/data/offer-lender-names.json"); for (const x of d.lenders) if (!x.name && nmf.names[x.lei]) x.name = nmf.names[x.lei]; } catch (e) {}
   const purpose = args.purpose === "refinance" ? "refinance" : "purchase";
   const q = String(args.lender || "").trim().toLowerCase();
   if (!q) return { verdict: "block", reason_code: "CONDITION_MISSING", missing: ["lender"] };

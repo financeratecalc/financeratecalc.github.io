@@ -79,7 +79,9 @@ function loadProgram(done) {
   fetch(FILES[prog]).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { CACHE[prog] = d; use(d); }).catch(function () { $("out").innerHTML = "<p class=small>The " + prog + " record is not published here yet.</p>"; $("letterBox").style.display = "none"; });
 }
 function $(i) { return document.getElementById(i); }
-function label(L) { return (L.name || "Lender") + " (" + L.lei + ")"; }
+var NAMES = {};
+function nm(L) { return L.name || NAMES[L.lei] || null; }
+function label(L) { return (nm(L) || "Lender") + " (" + L.lei + ")"; }
 function show() {
   if (!D) return;
   var L = byKey[$("lender").value.trim().toLowerCase()], purpose = $("purpose").value, out = [];
@@ -102,13 +104,14 @@ function show() {
   var letter = null;
   if (L && L.cells[purpose]) {
     var qs = new URLSearchParams({ lei: L.lei, purpose: purpose }); if (prog !== "FHA") qs.set("program", prog); if (isFinite(orig)) qs.set("orig", orig); if (isFinite(spread)) qs.set("spread", Math.round(spread * 1000) / 1000);
-    letter = offerLetter({ lender: L.name || "your company", program: prog, purpose: purpose, orig: orig, origPos: isFinite(orig) ? offerPosition(L.cells[purpose].origination_charges_usd, orig) : null, spread: spread,
+    letter = offerLetter({ lender: nm(L) || "your company", program: prog, purpose: purpose, orig: orig, origPos: isFinite(orig) ? offerPosition(L.cells[purpose].origination_charges_usd, orig) : null, spread: spread,
       spreadPos: isFinite(spread) ? offerPosition(L.cells[purpose].rate_spread_pp, spread) : null, aporWeek: found && !isFinite(parseFloat($("apor").value)) && !isFinite(spreadIn) ? found.week : null, url: "https://financeratecalc.com/where-does-my-offer-sit.html?" + qs.toString() });
   }
   $("letterBox").style.display = letter ? "block" : "none"; if (letter) $("letter").value = letter;
   $("out").innerHTML = out.join("") || "<p class=small>Enter an origination charge, or an APR with the average prime offer rate, to see a position.</p>";
 }
 fetch("/data/ffiec-apor-fixed.json").then(function (r) { return r.json(); }).then(function (t) { APOR = t; show(); }).catch(function () {});
+fetch("/data/offer-lender-names.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (n) { if (n && n.names) { NAMES = n.names; if (D) { var d = D; CACHE = {}; CACHE[d.program || "FHA"] = d; loadProgram(); } } }).catch(function () {});
 var q = new URLSearchParams(location.search);
 ["program", "purpose", "orig", "amount", "apr", "apor", "spread", "lock", "term"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
 loadProgram(function () { if (q.get("lei") && byKey[q.get("lei").toLowerCase()]) { $("lender").value = label(byKey[q.get("lei").toLowerCase()]); q.delete("lei"); } });
@@ -128,9 +131,9 @@ $("le").addEventListener("change", function () {
   }).then(function (texts) {
     var text = texts.join(" ");
     if (text.replace(/\s/g, "").length < 200) { note.textContent = "This PDF has no readable text (it looks like a scan or a photo). Type the figures in below."; return; }
-    var r = readLoanEstimate(text, D ? D.lenders.map(function (L) { return L.name; }) : []), got = [];
+    var r = readLoanEstimate(text, D ? D.lenders.map(function (L) { return nm(L); }) : []), got = [];
     if (!r.is_loan_estimate) { note.textContent = "This does not look like a Loan Estimate form. Type the figures in below."; return; }
-    if (r.lender) { var L = D.lenders.filter(function (x) { return x.name === r.lender; })[0]; if (L) { $("lender").value = label(L); got.push("lender"); } }
+    if (r.lender) { var L = D.lenders.filter(function (x) { return nm(x) === r.lender; })[0]; if (L) { $("lender").value = label(L); got.push("lender"); } }
     [["orig", "origination charges"], ["amount", "loan amount"], ["apr", "APR"], ["lock", "date issued"], ["purpose", "purpose"]].forEach(function (k) { if (r[k[0]] != null) { $(k[0]).value = r[k[0]]; got.push(k[1]); } });
     if (r.term && [10, 15, 20, 25, 30].indexOf(r.term) >= 0) { $("term").value = String(r.term); got.push("term"); }
     note.textContent = got.length ? "Read from the file: " + got.join(", ") + ". Check each against your document; choose the loan type yourself." : "No figure could be read from this file. Type them in below.";
