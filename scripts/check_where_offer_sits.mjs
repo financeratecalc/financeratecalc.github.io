@@ -4,7 +4,7 @@ const w = fs.readFileSync(new URL("../worker/index.js", import.meta.url), "utf8"
 const src = w.slice(w.indexOf("// offer-position:begin"), w.indexOf("async function getJSON(path) {"));
 const data = JSON.parse(fs.readFileSync(new URL("../data/offer-distribution-2025.json", import.meta.url), "utf8"));
 const T = { issuer: "FFIEC", source_url: "u", source_sha256: "h", read_on: "2026-12-11", first_week: "2026-11-02", last_week: "2026-12-07", weeks: { "2026-11-30": { "30": 6.3 }, "2026-12-07": { "30": 6.4 } } };
-const f = new Function("getJSON", "BASE", src + "; return whereOfferSits;")(async (p) => p.includes("apor") ? T : data, "https://financeratecalc.com");
+const f = new Function("getJSON", "BASE", src + "; return whereOfferSits;")(async (p) => { if (p.includes("apor")) return T; if (p.includes("-va")) throw new Error("404"); return data; }, "https://financeratecalc.com");
 let ok = 0, n = 0; const t = (name, c) => { n++; if (c) ok++; else console.log("FAIL", name); };
 const big = data.lenders.filter(L => L.name && L.cells.purchase && L.cells.purchase.origination_charges_usd).sort((a, b) => b.cells.purchase.origination_charges_usd.n - a.cells.purchase.origination_charges_usd.n)[0];
 let r = await f({ lender: big.lei, origination_charges: 6000, loan_amount: 300000, apr_pct: 7.1, apor_pct: 6.3 });
@@ -19,4 +19,7 @@ r = await f({ lender: "zzzz no such lender" }); t("unknown lender blocks", r.rea
 r = await f({ lender: "mortgage" }); t("ambiguous name asks", r.verdict === "needs" && r.candidates.length > 1);
 r = await f({ lender: big.name.toLowerCase(), purpose: "refinance" }); t("name match, quartiles only", r.quartiles && Object.keys(r.positions).length === 0 || r.reason_code === "CELL_TOO_SMALL");
 t("no ranking words in output", !/\b(rank|best|worst|cheapest)\b/i.test(JSON.stringify(await f({ lender: big.lei, origination_charges: 1000 })).replace(/no ranking field|nearest rank/g, "")));
+r = await f({ lender: big.lei, program: "VA" }); t("program not built yet blocks", r.reason_code === "PROGRAM_NOT_PUBLISHED");
+r = await f({ lender: big.lei, program: "jumbo" }); t("unknown program blocks", r.reason_code === "PROGRAM_UNKNOWN");
+r = await f({ lender: big.lei, origination_charges: 1000 }); t("program named in output", r.program === "FHA" && /2025 FHA purchase loans/.test(r.positions.origination_charges_usd.among_lender.sentence));
 console.log(`where_offer_sits: ${ok} of ${n} checks`); process.exit(ok === n ? 0 : 1);

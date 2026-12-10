@@ -23,6 +23,9 @@ label{font-size:13px;color:#a5a094}
 <main style="max-width:920px;margin:0 auto;padding:24px 18px">
 <h1>Where does my FHA offer sit among the loans this lender actually closed?</h1>
 <p>An advertisement states a lender's best terms. The federal record states what each borrower's loan closed at. This page takes the figures on your written offer and shows where they fall among the FHA loans that same lender closed in 2025: 874,337 originated loans, 505 lenders. What you type stays in your browser.</p>
+<label for="le">Have the Loan Estimate as a PDF? Choose it and the boxes fill themselves. The file is read on this device and is not uploaded.</label><input id="le" type="file" accept="application/pdf">
+<p class="small" id="leNote"></p>
+<label for="program">Loan type</label><select id="program"><option value="FHA">FHA</option><option value="conventional">Conventional</option><option value="VA">VA</option><option value="USDA">USDA</option></select>
 <label for="lender">Lender (start typing the name)</label><input id="lender" list="lenders" autocomplete="off"><datalist id="lenders"></datalist>
 <label for="purpose">Loan purpose</label><select id="purpose"><option value="purchase">Home purchase</option><option value="refinance">Refinance</option></select>
 <label for="orig">Origination charges on the offer, USD (Loan Estimate, section A)</label><input id="orig" inputmode="decimal">
@@ -70,16 +73,34 @@ function offerLetter(x) {
   var usd = function (v) { return "$" + Math.round(v).toLocaleString("en-US"); }, pts = function (v) { return (Math.round(v * 100) / 100).toFixed(2); };
   var paras = [], asks = [];
   if (x.origPos && x.origPos.below_at_least >= 50) {
-    paras.push("My Loan Estimate shows origination charges of " + usd(x.orig) + ". In the loans " + x.lender + " reported under the Home Mortgage Disclosure Act for 2025, half of its FHA " + x.purpose + " borrowers paid origination charges of " + usd(x.origPos.median) + " or less, and three quarters paid " + usd(x.origPos.p75) + " or less (" + x.origPos.n.toLocaleString("en-US") + " loans).");
+    paras.push("My Loan Estimate shows origination charges of " + usd(x.orig) + ". In the loans " + x.lender + " reported under the Home Mortgage Disclosure Act for 2025, half of its " + (x.program || "FHA") + " " + x.purpose + " borrowers paid origination charges of " + usd(x.origPos.median) + " or less, and three quarters paid " + usd(x.origPos.p75) + " or less (" + x.origPos.n.toLocaleString("en-US") + " loans).");
     asks.push("which of the charges in section A can be reduced");
   }
   if (x.spreadPos && x.spreadPos.below_at_least >= 50) {
-    paras.push("The APR on my estimate is " + pts(x.spread) + " percentage points above the FFIEC average prime offer rate" + (x.aporWeek ? " for the week of " + x.aporWeek : "") + ". Half of the FHA " + x.purpose + " loans " + x.lender + " closed in 2025 were " + pts(x.spreadPos.median) + " points or less above that rate, and three quarters were " + pts(x.spreadPos.p75) + " points or less above it (" + x.spreadPos.n.toLocaleString("en-US") + " loans).");
+    paras.push("The APR on my estimate is " + pts(x.spread) + " percentage points above the FFIEC average prime offer rate" + (x.aporWeek ? " for the week of " + x.aporWeek : "") + ". Half of the " + (x.program || "FHA") + " " + x.purpose + " loans " + x.lender + " closed in 2025 were " + pts(x.spreadPos.median) + " points or less above that rate, and three quarters were " + pts(x.spreadPos.p75) + " points or less above it (" + x.spreadPos.n.toLocaleString("en-US") + " loans).");
     asks.push("whether the rate can be improved");
   }
   if (!paras.length) return null;
-  return "Subject: Request to review the terms on my Loan Estimate\n\nHello,\n\nI have a Loan Estimate from " + x.lender + " for an FHA " + x.purpose + " loan.\n\n" + paras.join("\n\n") +
+  return "Subject: Request to review the terms on my Loan Estimate\n\nHello,\n\nI have a Loan Estimate from " + x.lender + " for " + ((x.program || "FHA") === "FHA" ? "an FHA" : "a " + x.program) + " " + x.purpose + " loan.\n\n" + paras.join("\n\n") +
     "\n\nI understand that these figures do not take account of credit score, down payment or points, and that my loan may differ from the typical one. I would be grateful if you could tell me " + asks.join(" and ") + ", or what explains the difference.\n\nThe figures come from the public federal record and can be checked here: " + x.url + "\n\nThank you,\n";
+}
+function readLoanEstimate(text, lenderNames) {
+  // text: the text layer of a Loan Estimate PDF, pages joined with spaces. Fixed patterns on the form's own labels; a figure
+  // that is not found is left out, never guessed. lenderNames: names to look for in the text (longest match wins).
+  var t = " " + String(text || "").replace(/\s+/g, " ") + " ", out = {}, m;
+  var money = function (x) { return parseFloat(String(x).replace(/,/g, "")); };
+  if ((m = t.match(/A\.\s*Origination Charges\s*\$\s*([\d,]+(?:\.\d{1,2})?)/i))) out.orig = money(m[1]);
+  if ((m = t.match(/Annual Percentage Rate\s*\(APR\)\s*([\d.]+)\s*%/i))) out.apr = parseFloat(m[1]);
+  if ((m = t.match(/Loan Amount\s*\$\s*([\d,]+)/i))) out.amount = money(m[1]);
+  if ((m = t.match(/LOAN TERM\s*(\d{1,2})\s*years?/i))) out.term = parseInt(m[1], 10);
+  if ((m = t.match(/DATE ISSUED\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i))) out.lock = m[3] + "-" + ("0" + m[1]).slice(-2) + "-" + ("0" + m[2]).slice(-2);
+  if ((m = t.match(/PURPOSE\s*(Purchase|Refinance)/i))) out.purpose = m[1].toLowerCase();
+  var low = t.toLowerCase(), best = "";
+  (lenderNames || []).forEach(function (n) { if (n && n.length > best.length && n.length >= 6 && low.indexOf(" " + n.toLowerCase().replace(/[.,]/g, "") ) >= 0) best = n; });
+  if (!best) (lenderNames || []).forEach(function (n) { if (n && n.length > best.length && n.length >= 6 && low.replace(/[.,]/g, "").indexOf(n.toLowerCase().replace(/[.,]/g, "")) >= 0) best = n; });
+  if (best) out.lender = best;
+  out.is_loan_estimate = /loan estimate/i.test(t) && /origination charges/i.test(t);
+  return out;
 }
 function aporLookup(table, date, term) {
   // table: data/ffiec-apor-fixed.json. The latest week on or before the date; nothing more than 13 days past the last week.
@@ -90,7 +111,14 @@ function aporLookup(table, date, term) {
   return v == null ? null : { week: w, rate_pct: v };
 }
 // offer-position:end
-var D = null, byKey = {}, APOR = null;
+var D = null, byKey = {}, APOR = null, FILES = { FHA: "/data/offer-distribution-2025.json", conventional: "/data/offer-distribution-2025-conventional.json", VA: "/data/offer-distribution-2025-va.json", USDA: "/data/offer-distribution-2025-usda.json" }, CACHE = {};
+function loadProgram(done) {
+  var prog = $("program").value;
+  var use = function (d) { D = d; byKey = {}; var dl = $("lenders"); dl.innerHTML = ""; d.lenders.forEach(function (L) { var o = document.createElement("option"); o.value = label(L); dl.appendChild(o); byKey[label(L).toLowerCase()] = L; byKey[L.lei.toLowerCase()] = L; }); if (done) done(); show(); };
+  if (CACHE[prog]) return use(CACHE[prog]);
+  D = null; $("out").innerHTML = "<p class=small>Loading the " + prog + " record…</p>";
+  fetch(FILES[prog]).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { CACHE[prog] = d; use(d); }).catch(function () { $("out").innerHTML = "<p class=small>The " + prog + " record is not published here yet.</p>"; $("letterBox").style.display = "none"; });
+}
 function $(i) { return document.getElementById(i); }
 function label(L) { return (L.name || "Lender") + " (" + L.lei + ")"; }
 function show() {
@@ -101,8 +129,9 @@ function show() {
   $("aporNote").textContent = found ? "FFIEC average prime offer rate for the week of " + found.week + ", " + $("term").value + "-year fixed: " + found.rate_pct.toFixed(2) + "% (used unless you enter one below)." : ($("lock").value ? "No FFIEC rate for that date and term in the table; enter it below." : "");
   if (!isFinite(apor) && found) apor = found.rate_pct;
   var spread = isFinite(spreadIn) ? spreadIn : (isFinite(apr) && isFinite(apor) ? apr - apor : NaN);
-  var groups = [["all FHA " + purpose + " loans in the 2025 record", D.national[purpose]]];
-  if (L) groups.unshift([label(L) + "'s 2025 FHA " + purpose + " loans", L.cells[purpose]]);
+  var prog = D.program || "FHA";
+  var groups = [["all " + prog + " " + purpose + " loans in the 2025 record", D.national[purpose]]];
+  if (L) groups.unshift([label(L) + "'s 2025 " + prog + " " + purpose + " loans", L.cells[purpose]]);
   else if ($("lender").value.trim()) out.push("<p class=small>No lender with that name has at least " + D.min_values_per_cell + " reported loans in this cell. Pick one from the list.</p>");
   groups.forEach(function (g) {
     var c = g[1] || {}, rows = [];
@@ -113,22 +142,42 @@ function show() {
   });
   var letter = null;
   if (L && L.cells[purpose]) {
-    var qs = new URLSearchParams({ lei: L.lei, purpose: purpose }); if (isFinite(orig)) qs.set("orig", orig); if (isFinite(spread)) qs.set("spread", Math.round(spread * 1000) / 1000);
-    letter = offerLetter({ lender: L.name || "your company", purpose: purpose, orig: orig, origPos: isFinite(orig) ? offerPosition(L.cells[purpose].origination_charges_usd, orig) : null, spread: spread,
+    var qs = new URLSearchParams({ lei: L.lei, purpose: purpose }); if (prog !== "FHA") qs.set("program", prog); if (isFinite(orig)) qs.set("orig", orig); if (isFinite(spread)) qs.set("spread", Math.round(spread * 1000) / 1000);
+    letter = offerLetter({ lender: L.name || "your company", program: prog, purpose: purpose, orig: orig, origPos: isFinite(orig) ? offerPosition(L.cells[purpose].origination_charges_usd, orig) : null, spread: spread,
       spreadPos: isFinite(spread) ? offerPosition(L.cells[purpose].rate_spread_pp, spread) : null, aporWeek: found && !isFinite(parseFloat($("apor").value)) && !isFinite(spreadIn) ? found.week : null, url: "https://financeratecalc.com/where-does-my-offer-sit.html?" + qs.toString() });
   }
   $("letterBox").style.display = letter ? "block" : "none"; if (letter) $("letter").value = letter;
   $("out").innerHTML = out.join("") || "<p class=small>Enter an origination charge, or an APR with the average prime offer rate, to see a position.</p>";
 }
 fetch("/data/ffiec-apor-fixed.json").then(function (r) { return r.json(); }).then(function (t) { APOR = t; show(); }).catch(function () {});
-fetch("/data/offer-distribution-2025.json").then(function (r) { return r.json(); }).then(function (d) {
-  D = d; var dl = $("lenders");
-  d.lenders.forEach(function (L) { var o = document.createElement("option"); o.value = label(L); dl.appendChild(o); byKey[label(L).toLowerCase()] = L; byKey[L.lei.toLowerCase()] = L; });
-  var q = new URLSearchParams(location.search);
-  ["purpose", "orig", "amount", "apr", "apor", "spread", "lock", "term"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
-  if (q.get("lei") && byKey[q.get("lei").toLowerCase()]) $("lender").value = label(byKey[q.get("lei").toLowerCase()]);
-  show();
-}).catch(function () { $("out").innerHTML = "<p class=small>The data file could not be loaded.</p>"; });
+var q = new URLSearchParams(location.search);
+["program", "purpose", "orig", "amount", "apr", "apor", "spread", "lock", "term"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
+loadProgram(function () { if (q.get("lei") && byKey[q.get("lei").toLowerCase()]) { $("lender").value = label(byKey[q.get("lei").toLowerCase()]); q.delete("lei"); } });
+$("program").addEventListener("change", function () { loadProgram(); });
+// Loan Estimate PDF: read on this device with pdf.js served from this site; the file is not uploaded.
+$("le").addEventListener("change", function () {
+  var f = $("le").files && $("le").files[0], note = $("leNote"); if (!f) return;
+  note.textContent = "Reading the file on this device…";
+  f.arrayBuffer().then(function (buf) {
+    return import("/assets/vendor/pdfjs-4.10.38/pdf.min.mjs").then(function (pdfjs) {
+      pdfjs.GlobalWorkerOptions.workerSrc = "/assets/vendor/pdfjs-4.10.38/pdf.worker.min.mjs";
+      return pdfjs.getDocument({ data: buf }).promise.then(function (doc) {
+        var pages = []; for (var i = 1; i <= Math.min(doc.numPages, 6); i++) pages.push(doc.getPage(i).then(function (p) { return p.getTextContent(); }).then(function (c) { return c.items.map(function (it) { return it.str; }).join(" "); }));
+        return Promise.all(pages);
+      });
+    });
+  }).then(function (texts) {
+    var text = texts.join(" ");
+    if (text.replace(/\s/g, "").length < 200) { note.textContent = "This PDF has no readable text (it looks like a scan or a photo). Type the figures in below."; return; }
+    var r = readLoanEstimate(text, D ? D.lenders.map(function (L) { return L.name; }) : []), got = [];
+    if (!r.is_loan_estimate) { note.textContent = "This does not look like a Loan Estimate form. Type the figures in below."; return; }
+    if (r.lender) { var L = D.lenders.filter(function (x) { return x.name === r.lender; })[0]; if (L) { $("lender").value = label(L); got.push("lender"); } }
+    [["orig", "origination charges"], ["amount", "loan amount"], ["apr", "APR"], ["lock", "date issued"], ["purpose", "purpose"]].forEach(function (k) { if (r[k[0]] != null) { $(k[0]).value = r[k[0]]; got.push(k[1]); } });
+    if (r.term && [10, 15, 20, 25, 30].indexOf(r.term) >= 0) { $("term").value = String(r.term); got.push("term"); }
+    note.textContent = got.length ? "Read from the file: " + got.join(", ") + ". Check each against your document; choose the loan type yourself." : "No figure could be read from this file. Type them in below.";
+    show();
+  }).catch(function () { note.textContent = "The file could not be read. Type the figures in below."; });
+});
 ["lender", "purpose", "orig", "amount", "apr", "apor", "spread", "lock", "term"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
 // Examples typed into the empty boxes, so a reader sees what goes where. A box the reader has touched is left alone.
 var EX = { lender: ["Rocket Mortgage", "start typing a lender's name"], orig: ["2400", "5950"], amount: ["285000", "340000"], apr: ["6.85", "7.10"], apor: ["6.30", "6.45"], spread: ["0.55"] };

@@ -2,7 +2,7 @@
 import fs from "node:fs";
 const html = fs.readFileSync(new URL("../where-does-my-offer-sit.html", import.meta.url), "utf8");
 const js = html.slice(html.indexOf("// offer-position:begin"), html.indexOf("// offer-position:end"));
-const { offerPosition, positionSentence, aporLookup, offerLetter } = new Function(js + "; return {offerPosition, positionSentence, aporLookup, offerLetter};")();
+const { offerPosition, positionSentence, aporLookup, offerLetter, readLoanEstimate } = new Function(js + "; return {offerPosition, positionSentence, aporLookup, offerLetter, readLoanEstimate};")();
 const d = JSON.parse(fs.readFileSync(new URL("../data/offer-distribution-2025.json", import.meta.url), "utf8"));
 const c = { n: 200, percentiles: Object.fromEntries(Array.from({ length: 19 }, (_, i) => [String((i + 1) * 5), (i + 1) * 5])) }; // p5=5 ... p95=95
 let ok = 0, n = 0; const t = (name, cond) => { n++; if (cond) ok++; else console.log("FAIL", name); };
@@ -28,4 +28,9 @@ t("letter: none when nothing is above the median", offerLetter({ lender: "E", pu
 L1 = offerLetter({ lender: "E", purpose: "refinance", orig: 80, origPos: hi, spread: 80, spreadPos: hi, aporWeek: "2026-12-07", url: "u" });
 t("letter: both figures, week named, limits stated", /week of 2026-12-07/.test(L1) && /do not take account of credit score/.test(L1) && /reduced and whether the rate can be improved/.test(L1));
 t("letter: no accusation words", !/\b(overcharg|unfair|illegal|violat|discriminat|complain|demand|refund)\w*/i.test(L1));
+const LE = "Loan Estimate Save this Loan Estimate to compare with your Closing Disclosure. DATE ISSUED 2/15/2013 APPLICANTS Michael Jones PROPERTY 456 Somewhere Avenue SALE PRICE $180,000 LOAN TERM 30 years PURPOSE Purchase PRODUCT Fixed Rate LOAN TYPE x Conventional FHA VA Loan Terms Loan Amount $162,000 NO Interest Rate 3.875% Loan Costs A. Origination Charges $1,802 .25 % of Loan Amount (Points) $405 Application Fee $300 Comparisons Annual Percentage Rate (APR) 4.274% Your costs over the loan term LENDER Ficus Bank NMLS/__ LICENSE ID";
+let le = readLoanEstimate(LE, ["Ficus Bank", "Ficus", "Other Mortgage Co"]);
+t("LE: figures read", le.orig === 1802 && le.apr === 4.274 && le.amount === 162000 && le.term === 30 && le.lock === "2013-02-15" && le.purpose === "purchase" && le.lender === "Ficus Bank" && le.is_loan_estimate);
+le = readLoanEstimate("A page about something else with a Loan Amount $5 in it", ["Ficus Bank"]); t("LE: other documents are not taken for one", !le.is_loan_estimate && le.orig === undefined && le.lender === undefined);
+t("letter names the program", /for a VA refinance loan/.test(offerLetter({ lender: "E", program: "VA", purpose: "refinance", orig: 80, origPos: hi, url: "u" })) && /for an FHA purchase loan/.test(offerLetter({ lender: "E", purpose: "purchase", orig: 80, origPos: hi, url: "u" })));
 console.log(`offer position: ${ok} of ${n} checks`); process.exit(ok === n ? 0 : 1);
