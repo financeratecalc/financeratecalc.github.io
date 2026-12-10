@@ -90,8 +90,55 @@ const TOOLS = [
       on: { type: "string", description: "YYYY-MM-DD, the date for the minimum wage. Default: today (UTC)." },
       stated: { type: "object", description: "Figures already written for this loan, to be checked: monthly_payment, total_paid, total_interest, all_in_rate_pct, hours.", properties: { monthly_payment: { type: "number" }, total_paid: { type: "number" }, total_interest: { type: "number" }, all_in_rate_pct: { type: "number" }, hours: { type: "number" } } }
     } } }
+  ,{ name: "where_offer_sits", title: "Where an FHA offer sits among the loans a lender closed in 2025", annotations: { title: "Where an FHA offer sits among the loans a lender closed in 2025", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    description: "ANSWERS: \"is $6,000 in origination charges normal for this lender\", \"my FHA quote is 0.8 points over the market, how does that compare with what this lender's borrowers got\", \"what do this lender's FHA borrowers actually pay in fees\". PARAMS: lender (name or LEI), purpose (purchase or refinance), and any of origination_charges (USD), loan_amount (USD), rate_spread_pp, or apr_pct with apor_pct (the average prime offer rate for the loan's term in the week the rate was set). Places each figure among the FHA loans that lender closed in 2025 (federal HMDA record, originated first-lien loans) and among all such loans nationally. A position is a bracket between published percentiles (5 to 95 in steps of 5), never interpolated: at least X% of the lender's loans carried a lower figure and at least Y% the same or higher. Without figures it returns the lender's quartiles. No ranking of lenders is returned and none can be derived from one call. NOT FOR: why a loan closed where it did (credit score, down payment and points are not in the public record), whether an offer is fair, which lender to choose, what anyone will be offered, loans other than FHA, or any year but 2025.",
+    inputSchema: { type: "object", required: ["lender"], properties: { lender: { type: "string", description: "Lender name or 20-character LEI" }, purpose: { type: "string", enum: ["purchase", "refinance"], description: "Default purchase" },
+      origination_charges: { type: "number", description: "Origination charges on the offer in USD (Loan Estimate section A)" }, loan_amount: { type: "number", description: "Loan amount in USD; gives the charge as a percent of the loan" },
+      rate_spread_pp: { type: "number", description: "APR minus the average prime offer rate, percentage points" }, apr_pct: { type: "number", description: "APR on the offer, percent" }, apor_pct: { type: "number", description: "Average prime offer rate for the loan's term in the lock week, percent; never assumed" } } } }
 ];
 
+// offer-position:begin
+function offerPosition(cell, value) {
+  // cell: {n, percentiles:{"5":..,"95":..}}; returns the bracket of percentiles the value falls in. No interpolation.
+  if (!cell || !isFinite(value)) return null;
+  var ps = Object.keys(cell.percentiles).map(Number).sort(function (a, b) { return a - b; }), lo = null, hi = null;
+  for (var i = 0; i < ps.length; i++) { if (cell.percentiles[ps[i]] < value) lo = ps[i]; }      // strictly below the value
+  for (var j = ps.length - 1; j >= 0; j--) { if (cell.percentiles[ps[j]] >= value) hi = ps[j]; }  // at or above the value
+  return { n: cell.n, below_at_least: lo === null ? 0 : lo, at_or_below_at_most: hi === null ? 100 : hi, median: cell.percentiles["50"], p25: cell.percentiles["25"], p75: cell.percentiles["75"] };
+}
+function positionSentence(p, what, who, unit) {
+  if (!p) return "Not enough reported loans for this figure.";
+  var f = function (v) { return unit === "usd" ? "$" + Math.round(v).toLocaleString("en-US") : (Math.round(v * 100) / 100).toFixed(2) + (unit === "pp" ? " points" : "%"); };
+  var below = p.below_at_least === 0 ? "Fewer than 5%" : "At least " + p.below_at_least + "%";
+  var above = p.at_or_below_at_most === 100 ? "fewer than 5%" : "at least " + (100 - p.at_or_below_at_most) + "%";
+  return "Your " + what + ": " + below.toLowerCase().replace(/^./, function (m) { return m.toUpperCase(); }) + " of " + who + " carried a lower figure, and " + above + " carried the same or a higher one (" + p.n.toLocaleString("en-US") + " loans). Half of them were at or below " + f(p.median) + "; a quarter at or below " + f(p.p25) + "; three quarters at or below " + f(p.p75) + ".";
+}
+// offer-position:end
+async function whereOfferSits(args) {
+  const d = await getJSON("/data/offer-distribution-2025.json");
+  const purpose = args.purpose === "refinance" ? "refinance" : "purchase";
+  const q = String(args.lender || "").trim().toLowerCase();
+  if (!q) return { verdict: "block", reason_code: "CONDITION_MISSING", missing: ["lender"] };
+  let L = d.lenders.find(x => x.lei.toLowerCase() === q) || d.lenders.find(x => (x.name || "").toLowerCase() === q);
+  if (!L) { const m = d.lenders.filter(x => x.name && x.name.toLowerCase().includes(q)); if (m.length === 1) L = m[0]; else if (m.length > 1) return { verdict: "needs", reason_code: "LENDER_AMBIGUOUS", candidates: m.slice(0, 12).map(x => ({ name: x.name, lei: x.lei })) }; }
+  if (!L) return { verdict: "block", reason_code: "LENDER_NOT_IN_FILE", note: `No lender matching "${args.lender}" has at least ${d.min_values_per_cell} reported 2025 FHA loans in a cell.` };
+  const cell = L.cells[purpose]; if (!cell) return { verdict: "block", reason_code: "CELL_TOO_SMALL", lender: L.name, lei: L.lei, purpose };
+  if (args.apr_pct != null && args.apor_pct == null && args.rate_spread_pp == null) return { verdict: "block", reason_code: "CONDITION_MISSING", missing: ["apor_pct"], note: "The average prime offer rate for the lock week is needed to turn an APR into a rate spread; it is never assumed. FFIEC publishes it: https://ffiec.cfpb.gov/tools/rate-spread" };
+  const spread = args.rate_spread_pp != null ? Number(args.rate_spread_pp) : (args.apr_pct != null ? Number(args.apr_pct) - Number(args.apor_pct) : null);
+  const orig = args.origination_charges != null ? Number(args.origination_charges) : null, amt = args.loan_amount != null ? Number(args.loan_amount) : null;
+  const who = `${L.name || L.lei}'s 2025 FHA ${purpose} loans`, nat = `all FHA ${purpose} loans in the 2025 record`, N = d.national[purpose];
+  const one = (c, v, what, group, unit) => { const p = offerPosition(c, v); return p ? { ...p, sentence: positionSentence(p, what, group, unit) } : { note: "not enough reported loans for this figure" }; };
+  const out = { subject: L.name || L.lei, lei: L.lei, purpose, period: "2025", universe: d.universe, positions: {}, quartiles: {} };
+  for (const f of Object.keys(cell)) out.quartiles[f] = { n: cell[f].n, p25: cell[f].percentiles["25"], median: cell[f].percentiles["50"], p75: cell[f].percentiles["75"] };
+  if (spread != null && isFinite(spread)) out.positions.rate_spread_pp = { value: Math.round(spread * 1000) / 1000, among_lender: one(cell.rate_spread_pp, spread, "rate spread", who, "pp"), among_all: one(N.rate_spread_pp, spread, "rate spread", nat, "pp") };
+  if (orig != null && isFinite(orig)) out.positions.origination_charges_usd = { value: orig, among_lender: one(cell.origination_charges_usd, orig, "origination charge", who, "usd"), among_all: one(N.origination_charges_usd, orig, "origination charge", nat, "usd") };
+  if (orig != null && amt) { const v = orig / amt * 100; out.positions.origination_pct = { value: Math.round(v * 1000) / 1000, among_lender: one(cell.origination_pct, v, "origination charge as a percent of the loan", who, "pct"), among_all: one(N.origination_pct, v, "origination charge as a percent of the loan", nat, "pct") }; }
+  const qs = new URLSearchParams({ lei: L.lei, purpose }); if (orig != null) qs.set("orig", orig); if (amt) qs.set("amount", amt); if (spread != null && isFinite(spread)) qs.set("spread", Math.round(spread * 1000) / 1000);
+  out.check_url = BASE + "/where-does-my-offer-sit.html?" + qs.toString();
+  out.source = { file: BASE + "/data/offer-distribution-2025.json", sha256: d.sha256, built_from: d.input, method: d.percentile_method, order: d.order };
+  out.does_not_establish = d.does_not_establish;
+  return out;
+}
 async function getJSON(path) {
   // v1.47.1: a copy of a data file fetched minutes before it changed was still being served 13 hours later (an edge cache in
   // front of the site outlived cacheTtl). The ten-minute bucket in the query makes the cache key change, so no copy lasts longer.
@@ -1235,6 +1282,7 @@ async function callTool(name, args, env) {
   if (name === "get_rule") return getRule(args);
   if (name === "resolve_fha_annual_mip") return resolveFhaAnnualMip(args);
   if (name === "true_cost_of_loan") return trueCostOfLoan(args || {});
+  if (name === "where_offer_sits") return whereOfferSits(args || {});
   if (name === "run_cohort") return runCohort(args);
   if (name === "get_national_fha_stats") {
     const idx = await getJSON("/api/index.json"); const n = idx.national;
@@ -1457,7 +1505,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.67.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.68.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });

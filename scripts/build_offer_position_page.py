@@ -56,6 +56,25 @@ fetch("/data/offer-distribution-2025.json").then(function (r) { return r.json();
   show();
 }).catch(function () { $("out").innerHTML = "<p class=small>The data file could not be loaded.</p>"; });
 ["lender", "purpose", "orig", "amount", "apr", "apor", "spread"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
+// Examples typed into the empty boxes, so a reader sees what goes where. A box the reader has touched is left alone.
+var EX = { lender: ["Rocket Mortgage", "start typing a lender's name"], orig: ["2400", "5950"], amount: ["285000", "340000"], apr: ["6.85", "7.10"], apor: ["6.30", "6.45"], spread: ["0.55"] };
+function typeExamples() {
+  var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  Object.keys(EX).forEach(function (k, idx) {
+    var el = $(k), list = EX[k], i = 0, n = 0, dir = 1, touched = false;
+    el.addEventListener("focus", function () { touched = true; el.placeholder = "e.g. " + list[0]; });
+    if (still) { el.placeholder = "e.g. " + list[0]; return; }
+    function tick() {
+      if (touched) return;
+      var w = list[i]; n += dir; el.placeholder = w.slice(0, n);
+      var wait = dir > 0 ? 90 : 40;
+      if (n >= w.length) { dir = -1; wait = 1800; } else if (n <= 0) { dir = 1; i = (i + 1) % list.length; wait = 500; }
+      setTimeout(tick, wait);
+    }
+    setTimeout(tick, 400 * idx);                                // boxes start one after another
+  });
+}
+typeExamples();
 '''
 usd = lambda v: f"${v:,.0f}"
 
@@ -102,11 +121,19 @@ def page():
 '''
 
 
+WORKER = os.path.join(ROOT, "worker", "index.js")
+def worker_with_js():
+    w = open(WORKER, encoding="utf-8").read(); a, b = "// offer-position:begin", "// offer-position:end"
+    if a not in w: sys.exit("worker has no offer-position markers")
+    return w[:w.index(a)] + JS + w[w.index(b) + len(b):]
+
+
 def main():
     h = page()
     if "--check" in sys.argv:
-        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h
+        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h and open(WORKER, encoding="utf-8").read() == worker_with_js()
         print("offer position page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)
+    nw = worker_with_js(); open(WORKER, "w", encoding="utf-8").write(nw)
     open(OUT, "w", encoding="utf-8").write(h); print("wrote", os.path.basename(OUT), len(h))
 
 
