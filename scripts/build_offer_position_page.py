@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""where-does-my-offer-sit.html: a written FHA offer placed among the loans one lender actually closed in 2025.
+
+Reads data/offer-distribution-2025.json (built by scripts/offer_distribution.py from the CFPB HMDA file). The page loads
+that file in the reader's browser; nothing the reader types leaves the page. Every number printed in the page text is
+taken from the data file here. The position function is kept in one place (JS below) and tested by
+scripts/check_offer_position.mjs.   --check compares the written page with a fresh build.
+"""
+import json, os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "where-does-my-offer-sit.html"); DATA = os.path.join(ROOT, "data", "offer-distribution-2025.json")
+JS = r'''// offer-position:begin
+function offerPosition(cell, value) {
+  // cell: {n, percentiles:{"5":..,"95":..}}; returns the bracket of percentiles the value falls in. No interpolation.
+  if (!cell || !isFinite(value)) return null;
+  var ps = Object.keys(cell.percentiles).map(Number).sort(function (a, b) { return a - b; }), lo = null, hi = null;
+  for (var i = 0; i < ps.length; i++) { if (cell.percentiles[ps[i]] < value) lo = ps[i]; }      // strictly below the value
+  for (var j = ps.length - 1; j >= 0; j--) { if (cell.percentiles[ps[j]] >= value) hi = ps[j]; }  // at or above the value
+  return { n: cell.n, below_at_least: lo === null ? 0 : lo, at_or_below_at_most: hi === null ? 100 : hi, median: cell.percentiles["50"], p25: cell.percentiles["25"], p75: cell.percentiles["75"] };
+}
+function positionSentence(p, what, who, unit) {
+  if (!p) return "Not enough reported loans for this figure.";
+  var f = function (v) { return unit === "usd" ? "$" + Math.round(v).toLocaleString("en-US") : (Math.round(v * 100) / 100).toFixed(2) + (unit === "pp" ? " points" : "%"); };
+  var below = p.below_at_least === 0 ? "Fewer than 5%" : "At least " + p.below_at_least + "%";
+  var above = p.at_or_below_at_most === 100 ? "fewer than 5%" : "at least " + (100 - p.at_or_below_at_most) + "%";
+  return "Your " + what + ": " + below.toLowerCase().replace(/^./, function (m) { return m.toUpperCase(); }) + " of " + who + " carried a lower figure, and " + above + " carried the same or a higher one (" + p.n.toLocaleString("en-US") + " loans). Half of them were at or below " + f(p.median) + "; a quarter at or below " + f(p.p25) + "; three quarters at or below " + f(p.p75) + ".";
+}
+// offer-position:end'''
+PAGE_JS = r'''
+var D = null, byKey = {};
+function $(i) { return document.getElementById(i); }
+function label(L) { return (L.name || "Lender") + " (" + L.lei + ")"; }
+function show() {
+  if (!D) return;
+  var L = byKey[$("lender").value.trim().toLowerCase()], purpose = $("purpose").value, out = [];
+  var orig = parseFloat($("orig").value), amount = parseFloat($("amount").value), apr = parseFloat($("apr").value), apor = parseFloat($("apor").value), spreadIn = parseFloat($("spread").value);
+  var spread = isFinite(spreadIn) ? spreadIn : (isFinite(apr) && isFinite(apor) ? apr - apor : NaN);
+  var groups = [["all FHA " + purpose + " loans in the 2025 record", D.national[purpose]]];
+  if (L) groups.unshift([label(L) + "'s 2025 FHA " + purpose + " loans", L.cells[purpose]]);
+  else if ($("lender").value.trim()) out.push("<p class=small>No lender with that name has at least " + D.min_values_per_cell + " reported loans in this cell. Pick one from the list.</p>");
+  groups.forEach(function (g) {
+    var c = g[1] || {}, rows = [];
+    if (isFinite(spread)) rows.push(positionSentence(offerPosition(c.rate_spread_pp, spread), "rate spread of " + spread.toFixed(2) + " points", g[0], "pp"));
+    if (isFinite(orig)) rows.push(positionSentence(offerPosition(c.origination_charges_usd, orig), "origination charge of $" + Math.round(orig).toLocaleString("en-US"), g[0], "usd"));
+    if (isFinite(orig) && isFinite(amount) && amount > 0) rows.push(positionSentence(offerPosition(c.origination_pct, orig / amount * 100), "origination charge of " + (orig / amount * 100).toFixed(2) + "% of the loan", g[0], "pct"));
+    if (rows.length) out.push("<h3>" + g[0].replace(/^./, function (m) { return m.toUpperCase(); }) + "</h3><ul><li>" + rows.join("</li><li>") + "</li></ul>");
+  });
+  $("out").innerHTML = out.join("") || "<p class=small>Enter an origination charge, or an APR with the average prime offer rate, to see a position.</p>";
+}
+fetch("/data/offer-distribution-2025.json").then(function (r) { return r.json(); }).then(function (d) {
+  D = d; var dl = $("lenders");
+  d.lenders.forEach(function (L) { var o = document.createElement("option"); o.value = label(L); dl.appendChild(o); byKey[label(L).toLowerCase()] = L; byKey[L.lei.toLowerCase()] = L; });
+  var q = new URLSearchParams(location.search);
+  ["purpose", "orig", "amount", "apr", "apor", "spread"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); });
+  if (q.get("lei") && byKey[q.get("lei").toLowerCase()]) $("lender").value = label(byKey[q.get("lei").toLowerCase()]);
+  show();
+}).catch(function () { $("out").innerHTML = "<p class=small>The data file could not be loaded.</p>"; });
+["lender", "purpose", "orig", "amount", "apr", "apor", "spread"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
+'''
+usd = lambda v: f"${v:,.0f}"
+
+
+def page():
+    d = json.load(open(DATA, encoding="utf-8"))
+    src = open(os.path.join(ROOT, "claim-audit.html"), encoding="utf-8").read()
+    style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid rgba(255,255,255,.12);padding:7px 8px;text-align:left;font-size:14px}label{display:block;margin:10px 0 4px;font-size:14px}input,select{width:100%;max-width:520px;padding:9px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-size:15px}</style>")
+    nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
+    P = d["national"]["purchase"]; q = lambda f, p: P[f]["percentiles"][p]
+    n_l = len(d["lenders"]); n_loans = d["rows_in_universe"]
+    meds = sorted(L["cells"]["purchase"]["origination_charges_usd"]["percentiles"]["50"] for L in d["lenders"] if "origination_charges_usd" in L["cells"].get("purchase", {}))
+    lo_med, hi_med = meds[max(0, round(0.1 * len(meds)) - 1)], meds[round(0.9 * len(meds)) - 1]
+    rows = "".join(f"<tr><td>{lab}</td><td>{fmt(q(f, '25'))}</td><td>{fmt(q(f, '50'))}</td><td>{fmt(q(f, '75'))}</td><td>{P[f]['n']:,}</td></tr>" for lab, f, fmt in (
+        ("Rate spread (APR minus the average prime offer rate), points", "rate_spread_pp", lambda v: f"{v:.2f}"), ("Origination charges", "origination_charges_usd", usd),
+        ("Origination charges, % of the loan", "origination_pct", lambda v: f"{v:.2f}%"), ("Total loan costs", "total_loan_costs_usd", usd)))
+    title = "Where does my FHA offer sit among the loans this lender actually closed?"
+    desc = f"Enter the origination charge and APR on a written FHA offer and see where they fall among the loans that lender closed in 2025: {n_loans:,} originated FHA loans from the federal HMDA record, {n_l} lenders. No ranking, no advice."
+    return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} | FinanceRateCalc</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="https://financeratecalc.com/where-does-my-offer-sit.html">
+{style}</head><body>{nav}
+<main style="max-width:920px;margin:0 auto;padding:24px 18px">
+<h1>{title}</h1>
+<p>An advertisement states a lender's best terms. The federal record states what each borrower's loan closed at. This page takes the figures on your written offer and shows where they fall among the FHA loans that same lender closed in 2025: {n_loans:,} originated loans, {n_l} lenders. What you type stays in your browser.</p>
+<label for="lender">Lender (start typing the name)</label><input id="lender" list="lenders" autocomplete="off"><datalist id="lenders"></datalist>
+<label for="purpose">Loan purpose</label><select id="purpose"><option value="purchase">Home purchase</option><option value="refinance">Refinance</option></select>
+<label for="orig">Origination charges on the offer, USD (Loan Estimate, section A)</label><input id="orig" inputmode="decimal">
+<label for="amount">Loan amount, USD (optional; gives the charge as a percent of the loan)</label><input id="amount" inputmode="decimal">
+<label for="apr">APR on the offer, percent</label><input id="apr" inputmode="decimal">
+<label for="apor">Average prime offer rate for your loan's term in the week the rate was set, percent (<a href="https://ffiec.cfpb.gov/tools/rate-spread">FFIEC rate spread tool and tables</a>)</label><input id="apor" inputmode="decimal">
+<label for="spread">Or enter the rate spread directly, points</label><input id="spread" inputmode="decimal">
+<div id="out" style="margin-top:18px"></div>
+<h2>All FHA home purchase loans closed in 2025</h2>
+<table><thead><tr><th>Figure</th><th>A quarter of loans at or below</th><th>Half at or below</th><th>Three quarters at or below</th><th>Loans reporting it</th></tr></thead><tbody>{rows}</tbody></table>
+<p>Lenders differ as much as borrowers do: the middle origination charge on a purchase loan was {usd(lo_med)} or less at one lender in ten and {usd(hi_med)} or more at one in ten.</p>
+<h2>What a position does not tell you</h2>
+<ul>{"".join(f"<li>{x[0].upper() + x[1:]}.</li>" for x in d["does_not_establish"])}
+<li>Whether a low rate was paid for elsewhere. A lender tied to a home builder can close loans well below the market rate; the price of the house is not in this record.</li>
+<li>Anything about loans other than FHA, or about 2026. These are 2025 loans as each lender reported them.</li></ul>
+<p class="small">Positions are brackets between published percentiles (5 to 95 in steps of 5), not interpolated. Lenders appear with at least {d["min_values_per_cell"]} reported loans in a cell and are listed in no order. Definitions were <a href="/provenance/offer-distribution/README.md">registered before the first run</a>. Data: <a href="/data/offer-distribution-2025.json">offer-distribution-2025.json</a>, sealed, built from the CFPB HMDA file with sha256 {d["input"]["sha256"][:16]}… by <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/scripts/offer_distribution.py">scripts/offer_distribution.py</a>. FinanceRateCalc takes no money from lenders. This page is arithmetic on a public record, not advice on which loan to take.</p>
+</main><script>{JS}{PAGE_JS}</script></body></html>
+'''
+
+
+def main():
+    h = page()
+    if "--check" in sys.argv:
+        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h
+        print("offer position page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)
+    open(OUT, "w", encoding="utf-8").write(h); print("wrote", os.path.basename(OUT), len(h))
+
+
+if __name__ == "__main__":
+    main()
