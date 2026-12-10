@@ -128,6 +128,13 @@ def page():
     rows = "".join(f"<tr><td>{lab}</td><td>{fmt(q(f, '25'))}</td><td>{fmt(q(f, '50'))}</td><td>{fmt(q(f, '75'))}</td><td>{P[f]['n']:,}</td></tr>" for lab, f, fmt in (
         ("Rate spread (APR minus the average prime offer rate), points", "rate_spread_pp", lambda v: f"{v:.2f}"), ("Origination charges", "origination_charges_usd", usd),
         ("Origination charges, % of the loan", "origination_pct", lambda v: f"{v:.2f}%"), ("Total loan costs", "total_loan_costs_usd", usd)))
+    W = json.load(open(os.path.join(ROOT, "data", "within-lender-spread-2025.json"), encoding="utf-8")); A = W["all"]
+    bn = lambda v: f"${v / 1e9:.2f} billion"
+    spread_html = (f"<h2>One lender, one product, different charges</h2><p>FHA borrowers paid {bn(A['charges_usd'])} in origination charges on {A['loans']:,} loans in 2025. {bn(A['above_median_usd'])} of it is the part that lies above "
+                   f"each lender's own middle charge for the same kind of loan: {A['loans_above_median']:,} loans, on average ${A['above_median_usd'] / A['loans_above_median']:,.0f} above what half of that lender's other borrowers paid. "
+                   f"Above each lender's own three-quarter mark the figure is ${A['above_p75_usd'] / 1e6:,.0f} million on {A['loans_above_p75']:,} loans.</p>"
+                   f"<p class=\"small\">This measures how much one lender's charges differ between its own borrowers. It is not an overcharge: origination charges include points bought to lower the rate, and loan size, credit and channel are not controlled. "
+                   f"No lender-level figure is published. Definition <a href=\"/provenance/within-lender-spread/README.md\">registered before the run</a>; data: <a href=\"/data/within-lender-spread-2025.json\">within-lender-spread-2025.json</a>.</p>")
     title = "Where does my FHA offer sit among the loans this lender actually closed?"
     desc = f"Enter the origination charge and APR on a written FHA offer and see where they fall among the loans that lender closed in 2025: {n_loans:,} originated FHA loans from the federal HMDA record, {n_l} lenders. No ranking, no advice."
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -157,6 +164,7 @@ def page():
 <h2>All FHA home purchase loans closed in 2025</h2>
 <table><thead><tr><th>Figure</th><th>A quarter of loans at or below</th><th>Half at or below</th><th>Three quarters at or below</th><th>Loans reporting it</th></tr></thead><tbody>{rows}</tbody></table>
 <p>Lenders differ as much as borrowers do: the middle origination charge on a purchase loan was {usd(lo_med)} or less at one lender in ten and {usd(hi_med)} or more at one in ten.</p>
+{spread_html}
 <h2>What a position does not tell you</h2>
 <ul>{"".join(f"<li>{x[0].upper() + x[1:]}.</li>" for x in d["does_not_establish"])}
 <li>Whether a low rate was paid for elsewhere. A lender tied to a home builder can close loans well below the market rate; the price of the house is not in this record.</li>
