@@ -26,6 +26,7 @@ E = [
  ("FER-2026-0009", "2026-12-10", "401(k) elective deferral limits, yearly chart", "wrong-arithmetic", "membership association", "2026-12-10", None, None, "irs-retirement-plan-limits-2026", "two rows do not agree with their own change column"),
  ("FER-2026-0010", "2026-12-10", "Property assessment grievance deadline, one New York county, in a table of county deadlines", "wrong-date", "property-tax appeal service", "2026-12-10", None, None, None, "the printed date fell after the deadline the town gives; the day named in the note and the date printed do not agree either"),
  ("FER-2026-0011", "2026-12-10", "Personal-injury filing deadlines for two states, in a fifty-state table", "wrong-date", "national legal directory", "2026-12-10", None, None, None, "both rows give the period that applied before the state changed it; the page carries a later update date and a fact-checked label"),
+ ("FER-2026-0012", "2026-12-10", "Residential clean energy (solar) tax credit: last year available", "stale-figure", "personal finance publisher", "2026-12-10", None, None, None, "the article says the credit runs for years after the date the IRS page gives as its end"),
 ]
 def data():
     items = []
