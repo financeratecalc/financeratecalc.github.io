@@ -81,7 +81,20 @@ def list_or_report(out):
         json.dump(info, open(out.replace(".json", ".error.json"), "w"), indent=1); print(info)
 
 
+def sample(name, out, nbytes=400000):
+    """Stage B0: the first bytes of one in-network file, decompressed, to see its layout before writing the reader."""
+    url = API + "download?" + urllib.parse.urlencode({"fd": name[:10], "fn": name})
+    with get(url, timeout=600) as resp:
+        f = gzip.GzipFile(fileobj=resp) if name.endswith(".gz") else resp
+        head = f.read(nbytes).decode("utf-8", "ignore")
+        more = f.read(20_000_000).decode("utf-8", "ignore")
+    keys = {k: (head + more).find('"%s"' % k) for k in ("provider_references", "in_network", "negotiated_rates", "provider_groups", "billing_code", "negotiation_arrangement")}
+    open(out, "w").write(json.dumps({"file": name, "first_20mb_key_offsets": keys}, indent=1) + "\n\n" + head[:60000])
+    print(keys)
+
+
 if __name__ == "__main__":
+    if "--sample" in sys.argv: sample(sys.argv[2], sys.argv[3]); sys.exit()
     if "--list" in sys.argv: list_or_report(sys.argv[sys.argv.index("--list") + 1])
     elif "--extract" in sys.argv: extract(sys.argv[2], sys.argv[3])
     else: print(__doc__)
