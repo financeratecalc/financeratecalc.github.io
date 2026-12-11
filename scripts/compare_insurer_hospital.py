@@ -74,7 +74,22 @@ def insurer_cells2(doc, via):
     return cells
 
 
+def valid_npis():
+    """Addendum 3: an NPI counts for a location only through a shared word that is not part of the location's city."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("ir", os.path.join(ROOT, "scripts", "insurer_rates.py")); ir = importlib.util.module_from_spec(spec); spec.loader.exec_module(ir)
+    nd = json.load(open(os.path.join(ROOT, "provenance", "insurer-rates", "hospital-npis.json"))); ok = set()
+    for l in nd["locations"]:
+        words = ir.distinctive(l["location"]) - set(re.findall(r"[a-z]+", l.get("city", "").lower()))
+        for r in l.get("kept", []):
+            if any(words & ir.distinctive(n) for n in [r["name"]] + r.get("other_names", [])): ok.add((l["location"], r["npi"]))
+    return ok
+
+
 def compare2(ins_doc, locations):
+    ok = valid_npis(); dropped = sorted({(r[1], r[9]) for r in ins_doc["rows"] if r[2] == "npi" and (r[1], r[9]) not in ok})
+    ins_doc = dict(ins_doc, rows=[r for r in ins_doc["rows"] if r[2] != "npi" or (r[1], r[9]) in ok])
+    print("addendum 3: NPI matches dropped:", dropped[:20])
     by = {v: insurer_cells2(ins_doc, v) for v in ("npi", "ein")}; cells = []
     for loc in locations:
         hc = hospital_cells(loc["doc"]); name = loc["location"]
@@ -97,7 +112,7 @@ def main2(private_out):
         for c in cells: out[c[key]] = out.get(c[key], 0) + 1
         return out
     both = [c for c in cells if c["outcome"] in ("same_rate_on_both_sides", "both_post_none_equal")]
-    anon = {"id": "frc:insurer-rates:comparison-npi", "definition": "provenance/insurer-rates/DEFINITION.md + ADDENDUM-1 + ADDENDUM-2", "insurer_file": ins["file"],
+    anon = {"id": "frc:insurer-rates:comparison-npi", "definition": "provenance/insurer-rates/DEFINITION.md + ADDENDUM-1 + ADDENDUM-2 + ADDENDUM-3", "insurer_file": ins["file"],
             "hospital_rates_run": idx["run_at"], "cells": len(cells), "outcomes_by_npi": cnt("outcome"), "outcomes_by_ein_only": cnt("outcome_ein"),
             "locations_with_a_cell_posted_on_both_sides_by_npi": len({c["location"] for c in both}),
             "note": "Cell = hospital location x code x setting. No hospital names here."}
