@@ -36,7 +36,7 @@ def page():
 {style}</head><body>{nav}
 <main style="max-width:920px;margin:0 auto;padding:24px 18px">
 <h1>{title}</h1>
-<p>Most tables of car loan rates by credit score come from surveys or from advertised rates. These come from the contracts themselves: {loans:,} loans that {nshelf} issuers of auto loan securities reported to the SEC, loan by loan, {d["window"]}. Loans with a manufacturer-paid low rate are left out. Built {d["generated"]}.</p>
+<p>These are not advertised rates and not a survey. They come from the contracts themselves: {loans:,} loans that {nshelf} issuers of auto loan securities reported to the SEC, loan by loan, {d["window"]}. Loans with a manufacturer-paid low rate are left out. Built {d["generated"]}.</p>
 <h2>Used vehicles</h2>{table("used")}
 <h2>New vehicles</h2>{table("new")}
 <h2>What stands out</h2>
