@@ -1,0 +1,31 @@
+name: Hospital posted rates for common services
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/hospital-rates/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ijson
+      - run: python scripts/hospital_rates.py --selftest
+      - run: mkdir -p /tmp/hr && python scripts/hospital_rates.py data/hospital-rates > /tmp/hr/build.log 2>&1; tail -40 /tmp/hr/build.log
+
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: hospital-rates-log, path: /tmp/hr, retention-days: 30 }
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/hospital-rates provenance/hospital-rates/consistency-anonymous.json
+          git commit -m "hospital posted rates [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
