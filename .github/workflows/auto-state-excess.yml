@@ -1,0 +1,25 @@
+name: Auto loans by state and like-loan spread (SEC EDGAR loan-level files)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/auto-state-excess/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/auto_state_excess.py --selftest
+      - run: python scripts/auto_state_excess.py data/auto-state-excess.json 2>&1 | tee provenance/auto-state-excess/last-run.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/auto-state-excess.json provenance/auto-state-excess 2>/dev/null || git add provenance/auto-state-excess
+          git commit -m "auto state excess run [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
