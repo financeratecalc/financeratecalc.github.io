@@ -65,6 +65,46 @@ def counts(cells):
             "nearest_relative_gap_when_none_equal": {"median": gaps[len(gaps) // 2] if gaps else None, "share_over_10pct": round(sum(g > .10 for g in gaps) / len(gaps), 3) if gaps else None}}
 
 
+def insurer_cells2(doc, via):
+    """Second read (Addendum 2): cells keyed by location; via is 'npi' or 'ein'."""
+    cells = {}
+    for code, loc, v, typ, rate, bclass, sc, mods, exp, npis, tin, bn, ng in doc["rows"]:
+        if v != via or bclass != "institutional" or mods or typ not in ("negotiated", "fee schedule") or not isinstance(rate, (int, float)): continue
+        cells.setdefault((loc, code, setting_of_insurer(code, sc)), set()).add(round(float(rate), 2))
+    return cells
+
+
+def compare2(ins_doc, locations):
+    by = {v: insurer_cells2(ins_doc, v) for v in ("npi", "ein")}; cells = []
+    for loc in locations:
+        hc = hospital_cells(loc["doc"]); name = loc["location"]
+        keys = {(c, s) for (l, c, s) in by["npi"] if l == name} | {(c, s) for (l, c, s) in by["ein"] if l == name} | set(hc)
+        for c, s in sorted(keys):
+            i = sorted(by["npi"].get((name, c, s), set())); e = sorted(by["ein"].get((name, c, s), set())); h = hc.get((c, s), {})
+            cells.append({"location": name, "code": c, "setting": s, "insurer_rates_by_npi": i, "insurer_rates_by_ein_only": e, "hospital_rates": sorted(h),
+                          "hospital_plans": sorted({p for v in h.values() for p in v}), "outcome": outcome(i, list(h)), "outcome_ein": outcome(e, list(h))})
+    return cells
+
+
+def main2(private_out):
+    ins = json.load(open(os.path.join(ROOT, "data", "insurer-rates", "uhc-choice-plus-npi.json")))
+    idx = json.load(open(os.path.join(ROOT, "data", "hospital-rates", "index.json")))
+    locs = [{"location": l["location"], "doc": json.load(open(os.path.join(ROOT, l["path"])))} for l in idx["locations"]]
+    cells = compare2(ins, locs)
+    json.dump({"insurer_file": ins["file"], "institutional_npis": ins.get("institutional_npis"), "cells": cells}, open(private_out, "w"), indent=1)
+    def cnt(key):
+        out = {}
+        for c in cells: out[c[key]] = out.get(c[key], 0) + 1
+        return out
+    both = [c for c in cells if c["outcome"] in ("same_rate_on_both_sides", "both_post_none_equal")]
+    anon = {"id": "frc:insurer-rates:comparison-npi", "definition": "provenance/insurer-rates/DEFINITION.md + ADDENDUM-1 + ADDENDUM-2", "insurer_file": ins["file"],
+            "hospital_rates_run": idx["run_at"], "cells": len(cells), "outcomes_by_npi": cnt("outcome"), "outcomes_by_ein_only": cnt("outcome_ein"),
+            "locations_with_a_cell_posted_on_both_sides_by_npi": len({c["location"] for c in both}),
+            "note": "Cell = hospital location x code x setting. No hospital names here."}
+    json.dump(anon, open(os.path.join(ROOT, "provenance", "insurer-rates", "comparison-npi-anonymous.json"), "w"), indent=1)
+    print(json.dumps(anon, indent=1))
+
+
 def main(private_out):
     ins = json.load(open(os.path.join(ROOT, "data", "insurer-rates", "uhc-choice-plus.json")))
     idx = json.load(open(os.path.join(ROOT, "data", "hospital-rates", "index.json")))
@@ -101,4 +141,6 @@ def selftest():
 
 
 if __name__ == "__main__":
-    selftest() if "--selftest" in sys.argv else main(sys.argv[1])
+    if "--selftest" in sys.argv: selftest()
+    elif "--npi" in sys.argv: main2(sys.argv[2])
+    else: main(sys.argv[1])
