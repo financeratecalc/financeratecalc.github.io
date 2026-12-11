@@ -150,6 +150,191 @@ def selftest():
         if not all(ok): sys.exit(1)
 
 
+# location name -> (city, state) as each hospital publishes its address
+LOCATION_CITY = {
+    "Mount Sinai Brooklyn": ("Brooklyn", "NY"), "Mount Sinai Hospital": ("New York", "NY"), "Stanford Health Care": ("Palo Alto", "CA"),
+    "Stanford Health Care Tri-Valley": ("Pleasanton", "CA"), "Oregon Health and Science University": ("Portland", "OR"),
+    "UCHealth Yampa Valley Medical Center": ("Steamboat Springs", "CO"), "Intermountain Health Alta View Hospital": ("Sandy", "UT"),
+    "Intermountain Health American Fork Hospital": ("American Fork", "UT"), "Banner University Medical Center Phoenix": ("Phoenix", "AZ"),
+    "Banner University Medical Center Tucson": ("Tucson", "AZ"), "BAYLOR SCOTT & WHITE MEDICAL CENTER - AUSTIN": ("Austin", "TX"),
+    "University of Texas MD Anderson Cancer Center": ("Houston", "TX"), "UPMC Altoona": ("Altoona", "PA"), "UPMC Bedford": ("Everett", "PA"),
+    "UNIVERSITY OF MICHIGAN HEALTH": ("Ann Arbor", "MI"), "Vanderbilt University Medical Center": ("Nashville", "TN"),
+    "Vanderbilt Wilson County Hospital": ("Lebanon", "TN"), "Emory Decatur Hospital": ("Decatur", "GA"), "Emory Hillandale Hospital": ("Lithonia", "GA"),
+    "Cedars-Sinai Medical Center": ("Los Angeles", "CA"), "Cedars-Sinai Marina Hospital": ("Marina Del Rey", "CA"),
+    "Sanford Clear Lake Medical Center": ("Clear Lake", "SD"), "Corewell Health Big Rapids": ("Big Rapids", "MI"), "Corewell Health Gerber": ("Fremont", "MI"),
+    "Advocate Christ Medical Center": ("Oak Lawn", "IL"), "Advocate Childrens Hospital - Oak Lawn": ("Oak Lawn", "IL"),
+    "CHRISTUS Coushatta Health Care Center": ("Coushatta", "LA"), "CHRISTUS Health - West Beaumont": ("Beaumont", "TX"),
+    "OSF Sacred Heart Medical Center – Urbana": ("Urbana", "IL"), "OSF Holy Family Medical Center": ("Monmouth", "IL"),
+}
+STOP = {"hospital", "medical", "center", "centre", "health", "healthcare", "care", "university", "county", "valley", "memorial", "regional",
+        "community", "system", "campus", "the", "and"}
+NPPES = "https://npiregistry.cms.hhs.gov/api/?"
+
+
+def nppes(**q):
+    q = dict(version="2.1", limit=200, **q)
+    return json.loads(get(NPPES + urllib.parse.urlencode(q), timeout=60).read()).get("results") or []
+
+
+def distinctive(name):
+    return {w for w in re.findall(r"[a-z]+", name.lower()) if len(w) >= 4 and w not in STOP}
+
+
+def hospital_npis(out):
+    """Stage N: organisation NPIs of each location from NPPES (Addendum 2)."""
+    doc = {"id": "frc:insurer-rates:hospital-npis", "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "source": NPPES, "locations": []}
+    for loc, (city, st) in LOCATION_CITY.items():
+        words = distinctive(loc); kept, dropped = [], []
+        try: res = nppes(enumeration_type="NPI-2", taxonomy_description="General Acute Care Hospital", city=city, state=st)
+        except Exception as e: doc["locations"].append({"location": loc, "error": repr(e)[:200]}); continue
+        for r in res:
+            names = [r.get("basic", {}).get("organization_name", "")] + [o.get("organization_name", "") for o in r.get("other_names") or []]
+            rec = {"npi": str(r["number"]), "name": names[0], "other_names": names[1:], "taxonomies": [t.get("code") for t in r.get("taxonomies") or []]}
+            (kept if any(words & distinctive(n) for n in names) else dropped).append(rec)
+        doc["locations"].append({"location": loc, "city": city, "state": st, "distinctive_words": sorted(words), "kept": kept, "dropped": dropped})
+        time.sleep(0.3)
+    json.dump(doc, open(out, "w"), indent=1)
+    print(sum(len(l.get("kept", [])) for l in doc["locations"]), "NPIs kept for", sum(1 for l in doc["locations"] if l.get("kept")), "locations")
+
+
+GROUP = re.compile(rb'\{"provider_groups"\s*:\s*\[.*?\]\s*,\s*"provider_group_id"\s*:\s*(\d+)', re.S)
+
+
+def scan2(stream, tins, npis, code_key, chunk=1 << 24):
+    """Like scan(), but each provider reference object is parsed when it names a hospital EIN or NPI, so the matching NPIs,
+    TIN and business name are kept."""
+    want = [t.encode() for t in tins] + [n.encode() for n in npis]
+    refs = {}; buf = b""; in_net = False; items = []; seen = 0; dec = json.JSONDecoder()
+    rx = re.compile(b"|".join(re.escape(w) for w in want)) if want else None
+    while True:
+        data = stream.read(chunk); eof = not data; buf += data
+        if not in_net:
+            k = buf.find(b'"in_network"')
+            part = buf if k < 0 else buf[:k]
+            pos = 0
+            while True:
+                i = part.find(b'{"provider_groups"', pos)
+                if i < 0: break
+                m = REF_ID.search(part, i)
+                if m is None: break
+                # end of this reference object: the closing brace after its network_name list
+                if part.find(b'"network_name"', m.end(), m.end() + 40) >= 0:
+                    b = part.find(b"]", m.end())
+                    if b < 0: break
+                    j = part.find(b"}", b)
+                else: j = part.find(b"}", m.end())
+                if j < 0: break
+                seg = part[i:j + 1]
+                if rx.search(seg):
+                    try:
+                        obj = json.loads(seg)
+                        refs[int(obj["provider_group_id"])] = obj["provider_groups"]
+                    except ValueError: pass
+                pos = j + 1
+            if k >= 0: in_net = True; buf = buf[k:]
+            else: buf = buf[pos:]
+            if not in_net:
+                if eof: break
+                continue
+        pos = 0
+        while True:
+            i = buf.find(ITEM, pos)
+            if i < 0: pos = max(len(buf) - len(ITEM), pos); break
+            j = buf.find(ITEM, i + 1)
+            if j < 0 and not eof: pos = i; break
+            end = j if j >= 0 else len(buf)
+            seen += 1
+            h = HEAD_CODE.search(buf, i, min(i + 600, end))
+            if h:
+                key = code_key(h.group(2).decode(), h.group(1).decode())
+                if key:
+                    obj, _ = dec.raw_decode(buf[i:end].decode("utf-8"))
+                    items.append((key, obj))
+            pos = end
+            if j < 0: break
+        buf = buf[pos:] if not eof else b""
+        if eof: break
+    return refs, items, seen
+
+
+def rows_from2(items, refs, tin_loc, npi_loc):
+    """One row per negotiated price and matched location; 'via' says whether the match was by the location's NPI or its EIN."""
+    out = []
+    def matches(groups):
+        hits = {}
+        for g in groups:
+            tin = str((g.get("tin") or {}).get("value", "")); bn = (g.get("tin") or {}).get("business_name", "")
+            gn = [str(n) for n in g.get("npi") or []]
+            for n in gn:
+                for loc in npi_loc.get(n, []): hits.setdefault((loc, "npi"), set()).add((n, tin, bn))
+            for loc in tin_loc.get(tin, []): hits.setdefault((loc, "ein"), set()).add((",".join(gn[:5]) + ("..." if len(gn) > 5 else ""), tin, bn))
+        return hits
+    for key, it in items:
+        for nr in it.get("negotiated_rates") or []:
+            groups = []
+            for rid in nr.get("provider_references") or []: groups += refs.get(int(rid), [])
+            groups += nr.get("provider_groups") or []
+            hits = matches(groups)
+            if not hits: continue
+            for pr in nr.get("negotiated_prices") or []:
+                for (loc, via), who in sorted(hits.items()):
+                    w = sorted(who)[0]
+                    out.append([key, loc, via, pr.get("negotiated_type"), pr.get("negotiated_rate"), pr.get("billing_class"), ",".join(pr.get("service_code") or []),
+                                ",".join(pr.get("billing_code_modifier") or []), pr.get("expiration_date"), w[0], w[1], w[2], len(who)])
+    return out
+
+
+def extract2(name, outdir):
+    import hospital_rates as H
+    os.makedirs(outdir, exist_ok=True); t0 = time.time()
+    npdoc = os.path.join(ROOT, "provenance", "insurer-rates", "hospital-npis.json")
+    hospital_npis(npdoc)
+    nd = json.load(open(npdoc))
+    npi_loc = {}
+    for l in nd["locations"]:
+        for r in l.get("kept", []): npi_loc.setdefault(r["npi"], []).append(l["location"])
+    tin_loc = {t: locs for t, locs in hospital_tins().items()}
+    with get(file_url(name), timeout=900) as resp:
+        f = gzip.GzipFile(fileobj=resp) if name.endswith(".gz") else resp
+        refs, items, seen = scan2(f, set(tin_loc), set(npi_loc), H.code_key)
+    rows = rows_from2(items, refs, tin_loc, npi_loc)
+    # who the institutional rows' NPIs are (Addendum 2): name, taxonomy, city from NPPES
+    inst_npis = sorted({n for r in rows if r[5] == "institutional" for n in r[9].replace("...", "").split(",") if n})[:400]
+    who = {}
+    for n in inst_npis:
+        try:
+            res = nppes(number=n)
+            if res:
+                r = res[0]; a = [x for x in r.get("addresses") or [] if x.get("address_purpose") == "LOCATION"] or r.get("addresses") or [{}]
+                who[n] = {"name": r.get("basic", {}).get("organization_name") or r.get("basic", {}).get("last_name"), "taxonomy": [t.get("desc") for t in r.get("taxonomies") or [] if t.get("primary")],
+                          "city": a[0].get("city"), "state": a[0].get("state")}
+        except Exception as e: who[n] = {"error": repr(e)[:100]}
+        time.sleep(0.2)
+    doc = {"id": "frc:insurer-rates:uhc-choice-plus-npi", "definition": "provenance/insurer-rates/DEFINITION.md + ADDENDUM-1 + ADDENDUM-2", "file": name,
+           "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0), "in_network_items_seen": seen,
+           "items_for_listed_codes": len(items), "references_kept": len(refs),
+           "row_fields": ["code", "location", "via", "negotiated_type", "negotiated_rate", "billing_class", "service_codes", "modifiers", "expiration_date",
+                          "npi_or_npis", "tin", "business_name", "groups_matched"], "rows": rows, "institutional_npis": who}
+    json.dump(doc, open(os.path.join(outdir, "uhc-choice-plus-npi.json"), "w"), separators=(",", ":"))
+    print(seen, "items;", len(refs), "references;", len(rows), "rows;", sum(1 for r in rows if r[5] == "institutional"), "institutional;", doc["seconds"], "s")
+
+
+def selftest2():
+    import hospital_rates as H, io
+    body = ('{"provider_references":[{"provider_groups": [{"npi": ["1999999999"], "tin": {"type": "ein", "value": "222222222", "business_name": "HOSP"}}], "provider_group_id": 3, "network_name": ["Choice-Plus"]},'
+            '{"provider_groups": [{"npi": ["1888888888", "1777777777"], "tin": {"type": "ein", "value": "131624096", "business_name": "SINAI DOCS"}}], "provider_group_id": 4, "network_name": ["Choice-Plus"]},'
+            '{"provider_groups": [{"npi": ["1000000000"], "tin": {"type": "ein", "value": "333333333", "business_name": "OTHER"}}], "provider_group_id": 5, "network_name": ["Choice-Plus"]}],'
+            '"in_network":[{"negotiation_arrangement": "ffs", "name": "c", "billing_code_type": "CPT", "billing_code_type_version": "2026", "billing_code": "45378", "description": "x",'
+            ' "negotiated_rates": [{"provider_references": [3, 4, 5], "negotiated_prices": [{"negotiated_type": "negotiated", "negotiated_rate": 1532, "billing_class": "institutional"}]}]}]}')
+    for chunk in (29, 1 << 20):
+        refs, items, seen = scan2(io.BytesIO(body.encode()), {"131624096"}, {"1999999999"}, H.code_key, chunk=chunk)
+        rows = rows_from2(items, refs, {"131624096": ["Mount Sinai Hospital"]}, {"1999999999": ["Mount Sinai Hospital"]})
+        ok = [set(refs) == {3, 4}, len(rows) == 2, {(r[2], r[10]) for r in rows} == {("npi", "222222222"), ("ein", "131624096")},
+              [r for r in rows if r[2] == "ein"][0][9] == "1777777777,1888888888" or [r for r in rows if r[2] == "ein"][0][9] == "1888888888,1777777777"]
+        print("insurer rates npi selftest chunk", chunk, ":", sum(ok), "of", len(ok))
+        if not all(ok): sys.exit(1)
+
+
 def list_or_report(out):
     """Run stage A; on failure write what the directory answered, so the reason is in the repository and not only in the run log."""
     try: list_files(out)
@@ -197,5 +382,7 @@ if __name__ == "__main__":
         sys.exit()
     if "--list" in sys.argv: list_or_report(sys.argv[sys.argv.index("--list") + 1])
     elif "--extract" in sys.argv: extract(sys.argv[2], sys.argv[3])
-    elif "--selftest" in sys.argv: selftest()
+    elif "--extract2" in sys.argv: extract2(sys.argv[2], sys.argv[3])
+    elif "--npis" in sys.argv: hospital_npis(sys.argv[2])
+    elif "--selftest" in sys.argv: selftest(); selftest2()
     else: print(__doc__)
