@@ -65,7 +65,23 @@ def extract(name, outdir):
     raise SystemExit("stage B is written after stage A shows the file layout")
 
 
+def list_or_report(out):
+    """Run stage A; on failure write what the directory answered, so the reason is in the repository and not only in the run log."""
+    try: list_files(out)
+    except BaseException as e:
+        info = {"read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "error": repr(e)[:500]}
+        if hasattr(e, "code"): info["http_status"] = e.code
+        if hasattr(e, "read"):
+            try: info["body_start"] = e.read()[:400].decode("utf-8", "ignore")
+            except Exception: pass
+        for alt in (API.rstrip("/"), "https://transparency-in-coverage.uhc.com/"):
+            try:
+                r = get(alt, timeout=60); info.setdefault("tried", []).append({"url": alt, "status": r.status, "type": r.headers.get("content-type"), "start": r.read(600).decode("utf-8", "ignore")})
+            except Exception as x: info.setdefault("tried", []).append({"url": alt, "error": repr(x)[:200]})
+        json.dump(info, open(out.replace(".json", ".error.json"), "w"), indent=1); print(info)
+
+
 if __name__ == "__main__":
-    if "--list" in sys.argv: list_files(sys.argv[sys.argv.index("--list") + 1])
+    if "--list" in sys.argv: list_or_report(sys.argv[sys.argv.index("--list") + 1])
     elif "--extract" in sys.argv: extract(sys.argv[2], sys.argv[3])
     else: print(__doc__)
