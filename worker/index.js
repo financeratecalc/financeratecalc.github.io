@@ -95,8 +95,50 @@ const TOOLS = [
     inputSchema: { type: "object", required: ["lender"], properties: { lender: { type: "string", description: "Lender name or 20-character LEI" }, program: { type: "string", enum: ["FHA", "conventional", "VA", "USDA"], description: "Loan type; default FHA" }, purpose: { type: "string", enum: ["purchase", "refinance"], description: "Default purchase" },
       origination_charges: { type: "number", description: "Origination charges on the offer in USD (Loan Estimate section A)" }, loan_amount: { type: "number", description: "Loan amount in USD; gives the charge as a percent of the loan" },
       rate_spread_pp: { type: "number", description: "APR minus the average prime offer rate, percentage points" }, apr_pct: { type: "number", description: "APR on the offer, percent" }, apor_pct: { type: "number", description: "Average prime offer rate for the loan's term in the lock week, percent; never assumed" }, lock_date: { type: "string", description: "YYYY-MM-DD, the date the rate was set or quoted; used to look up the FFIEC average prime offer rate" }, term_years: { type: "number", description: "Fixed-rate term in years; default 30" } } } }
+  ,{ name: "where_car_loan_sits", title: "Where a car loan rate sits among the loans an issuer sold into securities", annotations: { title: "Where a car loan rate sits among the loans an issuer sold into securities", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    description: "ANSWERS: \"is 11.9% normal for a used car loan with a 705 score from this lender\", \"what rates did this auto lender actually write for my credit score\". PARAMS: lender (the issuer as named in SEC filings, or part of the name; omit it to list the issuers), new_or_used, and any of rate_pct and credit_score. Places the rate among the loans that issuer sold into securities (SEC form ABS-EE loan-level files, recent originations, manufacturer-subsidised loans left out), within the borrower's score band where the issuer reports a bureau score, and among all issuers that do. A position is a bracket between published percentiles, never interpolated. Returns the filings read with their hashes. NOT FOR: loans that were not securitised or a lender's whole business, why a loan was written at its rate, whether an offer is fair, which lender or dealer to choose, or what anyone will be offered. No ranking of issuers is returned.",
+    inputSchema: { type: "object", properties: { lender: { type: "string", description: "Issuer shelf name or part of it, e.g. the brand of the finance company" }, new_or_used: { type: "string", enum: ["new", "used"], description: "Default used" }, rate_pct: { type: "number", description: "The rate offered, percent" }, credit_score: { type: "number", description: "Credit score, 300 to 850" } } } }
 ];
 
+// car-loan:begin
+function scoreBand(s) { s = Number(s); if (!(s >= 300 && s <= 850)) return null; return s < 580 ? "under 580" : s < 620 ? "580-619" : s < 660 ? "620-659" : s < 720 ? "660-719" : "720 and over"; }
+function carCell(shelf, newUsed, score) {
+  // The score band is used only where the shelf reports a bureau score and has enough loans in that band; otherwise all scores.
+  var b = scoreBand(score), k = shelf && shelf.score_reads_as_bureau && b ? newUsed + "|" + b : null;
+  if (k && shelf.cells[k]) return { key: k, band: b, cell: shelf.cells[k] };
+  k = newUsed + "|all scores";
+  return shelf && shelf.cells[k] ? { key: k, band: null, cell: shelf.cells[k] } : null;
+}
+function carNote(x) {
+  // x: shelf, newUsed, rate, pos, band, window, url. Written only when at least half of the loans in the cell carried a lower rate.
+  if (!x.pos || x.pos.below_at_least < 50) return null;
+  var p = function (v) { return (Math.round(v * 100) / 100).toFixed(2) + "%"; };
+  return "Subject: Request to review the rate on my auto loan offer\n\nHello,\n\nI have been offered a rate of " + p(x.rate) + " on a " + x.newUsed + " vehicle loan.\n\nIn the loan files that " + x.shelf + " filed with the SEC, covering " + x.window + ", half of the " + x.newUsed + " vehicle loans" + (x.band ? " to borrowers with credit scores in my range (" + x.band + ")" : "") + " were written at " + p(x.pos.median) + " or less, and three quarters at " + p(x.pos.p75) + " or less (" + x.pos.n.toLocaleString("en-US") + " loans).\n\nI understand that these are loans sold into securities, that income, the amount financed and the term also move the rate, and that my loan may differ from the typical one. I would be grateful if you could tell me what rate the lender approved before any dealer addition, and whether the rate can be reduced.\n\nThe figures come from public SEC filings and can be checked here: " + x.url + "\n\nThank you,\n";
+}
+// car-loan:end
+async function whereCarLoanSits(args) {
+  let d; try { d = await getJSON("/data/auto-offer-distribution.json"); } catch (e) { return { verdict: "block", reason_code: "RECORD_NOT_PUBLISHED", scope_note: "The record of securitized auto loans is not published here yet." }; }
+  const scope = "Loans sold into auto loan securities, read from SEC form ABS-EE files; a position within one issuer's loans, not a prediction and not a judgement of an offer. Attribution: FinanceRateCalc, CC BY 4.0.";
+  const q = String(args.lender || "").trim().toLowerCase(), nu = args.new_or_used === "new" ? "new" : "used";
+  if (!q) return { verdict: "needs", reason_code: "LENDER_MISSING", issuers: d.shelves.map(s => s.shelf), window: d.window, scope_note: scope };
+  const m = d.shelves.filter(s => s.shelf.toLowerCase() === q); const m2 = m.length ? m : d.shelves.filter(s => s.shelf.toLowerCase().includes(q));
+  if (m2.length !== 1) return { verdict: m2.length ? "needs" : "block", reason_code: m2.length ? "LENDER_AMBIGUOUS" : "LENDER_NOT_IN_FILE", candidates: (m2.length ? m2 : d.shelves).map(s => s.shelf), scope_note: scope };
+  const S = m2[0], rate = args.rate_pct != null ? Number(args.rate_pct) : null, score = args.credit_score != null ? Number(args.credit_score) : NaN;
+  const c = carCell(S, nu, score); if (!c) return { verdict: "block", reason_code: "CELL_TOO_SMALL", issuer: S.shelf, new_or_used: nu, scope_note: scope };
+  const who = `${S.shelf}'s ${nu} vehicle loans${c.band ? ", scores " + c.band : ", all scores"}`;
+  const out = { subject: S.shelf, new_or_used: nu, window: d.window, score_described_as: S.score_described_as, score_band_used: c.band, cell: c.key,
+    quartiles: { n: c.cell.n, p25: c.cell.percentiles["25"], median: c.cell.percentiles["50"], p75: c.cell.percentiles["75"] } };
+  if (rate != null && isFinite(rate)) {
+    const p = offerPosition(c.cell, rate); out.position = { value: rate, among_issuer: { ...p, sentence: positionSentence(p, `rate of ${rate.toFixed(2)}%`, who, "pct") } };
+    const b = scoreBand(score), pc = d.all_bureau_score_shelves[`${nu}|${b || "all scores"}`];
+    if (pc) { const pp = offerPosition(pc, rate), pw = `all ${nu} vehicle loans read from issuers that report a bureau score${b ? ", scores " + b : ""}`; out.position.among_all = { ...pp, sentence: positionSentence(pp, `rate of ${rate.toFixed(2)}%`, pw, "pct") }; }
+    const qs = new URLSearchParams({ shelf: S.shelf, nu, rate }); if (isFinite(score)) qs.set("score", score); out.check_url = BASE + "/where-does-my-car-loan-sit.html?" + qs.toString();
+  }
+  out.filings_read = S.trusts.map(t => ({ trust: t.trust, filed: t.filed, accession: t.accession, file: t.file, sha256: t.sha256 }));
+  out.source = { file: BASE + "/data/auto-offer-distribution.json", sha256: d.sha256, figure: d.figure, method: d.percentile_method, order: d.order };
+  out.does_not_establish = d.does_not_establish; out.scope_note = scope;
+  return out;
+}
 // offer-position:begin
 function offerPosition(cell, value) {
   // cell: {n, percentiles:{"5":..,"95":..}}; returns the bracket of percentiles the value falls in. No interpolation.
@@ -1340,6 +1382,7 @@ async function callTool(name, args, env) {
   if (name === "resolve_fha_annual_mip") return resolveFhaAnnualMip(args);
   if (name === "true_cost_of_loan") return trueCostOfLoan(args || {});
   if (name === "where_offer_sits") return whereOfferSits(args || {});
+  if (name === "where_car_loan_sits") return whereCarLoanSits(args || {});
   if (name === "run_cohort") return runCohort(args);
   if (name === "get_national_fha_stats") {
     const idx = await getJSON("/api/index.json"); const n = idx.national;
@@ -1562,7 +1605,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.70.1" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.71.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
