@@ -19,6 +19,7 @@ jobs:
       - run: mkdir -p /tmp/hr && python scripts/hospital_rates.py data/hospital-rates > /tmp/hr/build.log 2>&1; tail -40 /tmp/hr/build.log
 
 
+      - run: python scripts/build_hospital_bill_page.py
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: hospital-rates-log, path: /tmp/hr, retention-days: 30 }
@@ -26,6 +27,6 @@ jobs:
         if: always()
         run: |
           git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
-          git add data/hospital-rates provenance/hospital-rates/consistency-anonymous.json
+          git add data/hospital-rates provenance/hospital-rates/consistency-anonymous.json check-a-hospital-bill.html
           git commit -m "hospital posted rates [skip ci]" || echo "nothing to commit"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
