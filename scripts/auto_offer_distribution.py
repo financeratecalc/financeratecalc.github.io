@@ -16,6 +16,10 @@ Definition, fixed before the first full run (an exploratory probe on 2026-12-11 
             "all scores" cells only, because its bands would not mean what a reader's own score means.
   figure    original interest rate in percent; percentiles 5 to 95 in steps of 5, nearest rank; a cell needs MIN_CELL loans.
 
+Addendum, registered 2026-12-11 after the first full run and before the second: the first run recognised a series only at the
+end of a trust's name and so missed trusts named "... 2026-A Owner Trust". Those names are now read as well. Nothing else in
+the definition changed. The first run's output is kept as data/auto-offer-distribution-run1.json.
+
 These are loans that were sold into securities, not every loan a lender wrote, and a shelf is not a lender's whole business.
 The rate is the contract rate reported to investors, not an APR disclosure. No ranking is written; shelves are in name order.
 
@@ -27,6 +31,7 @@ from collections import Counter, defaultdict
 UA = "FinanceRateCalc/1.0 (open research; press@financeratecalc.com)"
 AUTO = re.compile(r"auto|carmax|carvana|drive|bridgecrest|exeter|americredit|world omni", re.I); LEASE = re.compile(r"leas", re.I)
 SERIES = re.compile(r"^(.*?)(?:\s+trust)?\s+(20\d{2})\s*-\s*([A-Za-z0-9]+)\s*$", re.I)
+SERIES_MID = re.compile(r"^(.*?)\s+(20\d{2})\s*-\s*([A-Za-z0-9]+)\s+owner\s+trust\s*$", re.I)      # addendum of 2026-12-11, see the docstring
 BANDS = [(300, 579, "under 580"), (580, 619, "580-619"), (620, 659, "620-659"), (660, 719, "660-719"), (720, 850, "720 and over")]
 PCTS = list(range(5, 100, 5)); MIN_CELL = 100; TRUSTS_PER_SHELF = 3; WINDOW_MONTHS = 18
 BUREAU = re.compile(r"fico|bureau|vantage|equifax|experian|transunion|beacon", re.I); NOT_BUREAU = re.compile(r"propriet|custom|internal|in-house|scorecard", re.I)
@@ -59,7 +64,7 @@ def parse_form_idx(text):
 
 
 def shelf_of(name):
-    m = SERIES.match(re.sub(r"\s+", " ", name).strip())
+    nm = re.sub(r"\s+", " ", name).strip(); m = SERIES.match(nm) or SERIES_MID.match(nm)
     if not m: return None
     return re.sub(r"\s+", " ", m.group(1)).strip().title(), int(m.group(2)), m.group(3).upper()
 
@@ -132,7 +137,7 @@ def selftest():
     d = build({"Example Auto Receivables": {"rows": rows, "types": types}, "Own Score Auto": {"rows": rows, "types": Counter({"Proprietary custom score": 5})}}, {"Example Auto Receivables": [], "Own Score Auto": []}, "2025-06", [])
     ex = d["shelves"][0]; own = d["shelves"][1]
     ch = [c["loans_read"] == 1000, c["outside_window"] == 100, c["subvented"] == 20, c["kept"] == 880, shelf_of("Santander Drive Auto Receivables Trust 2026-1") == ("Santander Drive Auto Receivables", 2026, "1"),
-          shelf_of("CARMAX AUTO OWNER TRUST 2025-3")[0] == "Carmax Auto Owner", shelf_of("Ford Credit Auto Receivables Two LLC") is None, ex["score_reads_as_bureau"] and "used|720 and over" in ex["cells"] and "used|580-619" in ex["cells"],
+          shelf_of("CARMAX AUTO OWNER TRUST 2025-3")[0] == "Carmax Auto Owner", shelf_of("Ford Credit Auto Receivables Two LLC") is None, shelf_of("Toyota Auto Receivables 2026-A Owner Trust") == ("Toyota Auto Receivables", 2026, "A"), shelf_of("Honda Auto Receivables 2025-4 Owner Trust")[1:] == (2025, "4"), ex["score_reads_as_bureau"] and "used|720 and over" in ex["cells"] and "used|580-619" in ex["cells"],
           not own["score_reads_as_bureau"] and list(own["cells"]) == ["used|all scores"], d["all_bureau_score_shelves"]["used|all scores"]["n"] == 880, band(299) is None and band(851) is None and band(720) == "720 and over",
           len(parse_form_idx("ABS-EE      Example Auto Receivables Trust 2026-3                         1999999     2026-11-15  edgar/data/1999999/0001999999-26-000123.txt\n")) == 1]
     print("auto offer distribution selftest:", sum(ch), "of", len(ch)); sys.exit(0 if all(ch) else 1)

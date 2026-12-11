@@ -121,7 +121,8 @@ async function whereCarLoanSits(args) {
   const scope = "Loans sold into auto loan securities, read from SEC form ABS-EE files; a position within one issuer's loans, not a prediction and not a judgement of an offer. Attribution: FinanceRateCalc, CC BY 4.0.";
   const q = String(args.lender || "").trim().toLowerCase(), nu = args.new_or_used === "new" ? "new" : "used";
   if (!q) return { verdict: "needs", reason_code: "LENDER_MISSING", issuers: d.shelves.map(s => s.shelf), window: d.window, scope_note: scope };
-  const m = d.shelves.filter(s => s.shelf.toLowerCase() === q); const m2 = m.length ? m : d.shelves.filter(s => s.shelf.toLowerCase().includes(q));
+  let LB = {}; try { LB = (await getJSON("/data/auto-shelf-labels.json")).labels || {}; } catch (e) {}
+  const m = d.shelves.filter(s => s.shelf.toLowerCase() === q); const m2 = m.length ? m : d.shelves.filter(s => s.shelf.toLowerCase().includes(q) || (LB[s.shelf] || "").toLowerCase().includes(q));
   if (m2.length !== 1) return { verdict: m2.length ? "needs" : "block", reason_code: m2.length ? "LENDER_AMBIGUOUS" : "LENDER_NOT_IN_FILE", candidates: (m2.length ? m2 : d.shelves).map(s => s.shelf), scope_note: scope };
   const S = m2[0], rate = args.rate_pct != null ? Number(args.rate_pct) : null, score = args.credit_score != null ? Number(args.credit_score) : NaN;
   const c = carCell(S, nu, score); if (!c) return { verdict: "block", reason_code: "CELL_TOO_SMALL", issuer: S.shelf, new_or_used: nu, scope_note: scope };
@@ -1605,7 +1606,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.71.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.71.1" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });

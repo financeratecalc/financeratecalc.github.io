@@ -48,7 +48,8 @@ function show() {
   $("out").innerHTML = out.join("") || "<p class=small>Choose the issuer and enter the rate you were offered.</p>";
 }
 fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
-  D = d; d.shelves.forEach(function (s) { var o = document.createElement("option"); o.value = s.shelf; o.textContent = s.shelf; $("shelf").appendChild(o); });
+  D = d; var fill = function (L) { var sel = $("shelf"), keep = sel.value; sel.innerHTML = "<option value=\"\">Choose…</option>"; d.shelves.map(function (s) { return [L[s.shelf] ? L[s.shelf] + " (filed as " + s.shelf + ")" : s.shelf, s.shelf]; }).sort().forEach(function (x) { var o = document.createElement("option"); o.value = x[1]; o.textContent = x[0]; sel.appendChild(o); }); sel.value = keep; };
+  fill({}); fetch("/data/auto-shelf-labels.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.labels) { fill(j.labels); var q2 = new URLSearchParams(location.search); if (q2.get("shelf")) $("shelf").value = q2.get("shelf"); show(); } }).catch(function () {});
   $("cover").textContent = d.shelves.length + " issuers, " + d.shelves.reduce(function (a, s) { return a + s.loans_kept; }, 0).toLocaleString("en-US") + " loans, " + d.window + "; built " + d.generated + ".";
   var q = new URLSearchParams(location.search); ["shelf", "nu", "rate", "score"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); }); show();
 }).catch(function () { $("out").innerHTML = "<p class=small>The record of securitized auto loans is not published here yet.</p>"; });
