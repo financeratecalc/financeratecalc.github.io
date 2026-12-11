@@ -50,19 +50,104 @@ def hospital_tins():
     return tins
 
 
+REF_TIN = re.compile(rb'"value"\s*:\s*"(\d{9})"')
+REF_ID = re.compile(rb'"provider_group_id"\s*:\s*(\d+)')
+ITEM = b'{"negotiation_arrangement"'
+HEAD_CODE = re.compile(rb'"billing_code_type"\s*:\s*"([^"]*)".{0,200}?"billing_code"\s*:\s*"([^"]*)"', re.S)
+
+
+def scan(stream, tins, code_key, chunk=1 << 24):
+    """One pass over a decompressed in-network file (bytes). Provider references come first in these files: every reference
+    whose provider groups list one of the TINs is noted with its id. Then each in_network item is cut out at the next item's
+    start; only items whose billing code is in the list are parsed."""
+    want = {t.encode() for t in tins}; ref_tins = {}; buf = b""; in_net = False; items = []; seen = 0; dec = json.JSONDecoder()
+    while True:
+        data = stream.read(chunk); eof = not data; buf += data
+        if not in_net:
+            k = buf.find(b'"in_network"')
+            part = buf if k < 0 else buf[:k]
+            # a reference object: provider_groups (with TINs) then provider_group_id; scan up to the last complete id
+            last = 0
+            for m in REF_TIN.finditer(part):
+                if m.group(1) in want:
+                    idm = REF_ID.search(part, m.end())
+                    if idm is None: break
+                    ref_tins.setdefault(int(idm.group(1)), set()).add(m.group(1).decode())
+            ids = list(REF_ID.finditer(part))
+            if k >= 0: in_net = True; buf = buf[k:]
+            elif ids: last = ids[-1].end(); buf = buf[last:]
+            if not in_net:
+                if eof: break
+                continue
+        pos = 0
+        while True:
+            i = buf.find(ITEM, pos)
+            if i < 0: pos = max(len(buf) - len(ITEM), pos); break
+            j = buf.find(ITEM, i + 1)
+            if j < 0 and not eof: pos = i; break
+            end = j if j >= 0 else len(buf)
+            seen += 1
+            h = HEAD_CODE.search(buf, i, min(i + 600, end))
+            if h:
+                key = code_key(h.group(2).decode(), h.group(1).decode())
+                if key:
+                    obj, _ = dec.raw_decode(buf[i:end].decode("utf-8"))
+                    items.append((key, obj))
+            pos = end
+            if j < 0: break
+        buf = buf[pos:] if not eof else b""
+        if eof: break
+    return ref_tins, items, seen
+
+
+def rows_from(items, ref_tins, tins):
+    out = []
+    for key, it in items:
+        for nr in it.get("negotiated_rates") or []:
+            hit = set()
+            for rid in nr.get("provider_references") or []: hit |= ref_tins.get(int(rid), set())
+            for g in nr.get("provider_groups") or []:
+                v = str((g.get("tin") or {}).get("value", ""))
+                if v in tins: hit.add(v)
+            if not hit: continue
+            for pr in nr.get("negotiated_prices") or []:
+                for t in sorted(hit):
+                    out.append([key, t, pr.get("negotiated_type"), pr.get("negotiated_rate"), pr.get("billing_class"), ",".join(pr.get("service_code") or []),
+                                ",".join(pr.get("billing_code_modifier") or []), pr.get("expiration_date"), it.get("negotiation_arrangement")])
+    return out
+
+
 def extract(name, outdir):
-    """Stream one in-network file. Keeps negotiated rates for CODES whose provider group TIN is one of the hospitals' TINs."""
-    import ijson
     import hospital_rates as H
-    codes = {("CPT", c) for c in H.CODES["CPT"]} | {("HCPCS", c) for c in H.CODES["CPT"]} | {("MS-DRG", c) for c in H.CODES["MS-DRG"]}
-    tins = hospital_tins()
-    url = API + "download?" + urllib.parse.urlencode({"fd": name[:10], "fn": name})
-    t0 = time.time(); refs_wanted = {}; kept = []; inline = 0; seen_items = 0
-    with get(url, timeout=600) as resp:
+    tins = hospital_tins(); os.makedirs(outdir, exist_ok=True); t0 = time.time()
+    with get(file_url(name), timeout=900) as resp:
         f = gzip.GzipFile(fileobj=resp) if name.endswith(".gz") else resp
-        for prefix, event, value in ijson.parse(f):
-            pass  # placeholder replaced below
-    raise SystemExit("stage B is written after stage A shows the file layout")
+        ref_tins, items, seen = scan(f, tins, H.code_key)
+    rows = rows_from(items, ref_tins, set(tins))
+    doc = {"id": "frc:insurer-rates:uhc-choice-plus", "definition": "provenance/insurer-rates/DEFINITION.md (+ ADDENDUM-1)", "file": name, "file_url": file_url(name),
+           "read_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds": round(time.time() - t0), "in_network_items_seen": seen,
+           "items_for_listed_codes": len(items), "hospital_tins": tins, "references_naming_a_hospital_tin": len(ref_tins),
+           "row_fields": ["code", "tin", "negotiated_type", "negotiated_rate", "billing_class", "service_codes", "modifiers", "expiration_date", "arrangement"], "rows": rows}
+    json.dump(doc, open(os.path.join(outdir, "uhc-choice-plus.json"), "w"), separators=(",", ":"))
+    print(seen, "items;", len(items), "for listed codes;", len(ref_tins), "references;", len(rows), "rows;", doc["seconds"], "s")
+
+
+def selftest():
+    import hospital_rates as H, io
+    body = ('{"reporting_entity_name":"X","version":"2.0.0","provider_references":['
+            '{"provider_groups": [{"npi": ["1"], "tin": {"type": "ein", "value": "352528741", "business_name": "A"}}], "provider_group_id": 7, "network_name": ["Choice-Plus"]},'
+            '{"provider_groups": [{"npi": ["2"], "tin": {"type": "ein", "value": "111111111", "business_name": "B"}}], "provider_group_id": 8, "network_name": ["Choice-Plus"]}],'
+            '"in_network":[{"negotiation_arrangement": "ffs", "name": "MRI", "billing_code_type": "CPT", "billing_code_type_version": "2026", "billing_code": "70553", "description": "x",'
+            ' "negotiated_rates": [{"provider_references": [7, 8], "negotiated_prices": [{"negotiated_type": "negotiated", "negotiated_rate": 812.5, "expiration_date": "9999-12-31", "service_code": ["22"], "billing_class": "institutional"}]}]},'
+            '{"negotiation_arrangement": "ffs", "name": "other", "billing_code_type": "CPT", "billing_code_type_version": "2026", "billing_code": "12345", "description": "y", "negotiated_rates": [{"provider_references": [7], "negotiated_prices": [{"negotiated_type": "negotiated", "negotiated_rate": 1, "billing_class": "institutional"}]}]},'
+            '{"negotiation_arrangement": "ffs", "name": "DRG", "billing_code_type": "MS-DRG", "billing_code_type_version": "42", "billing_code": "470", "description": "z", "negotiated_rates": [{"provider_groups": [{"npi": ["3"], "tin": {"type": "ein", "value": "352528741"}}], "negotiated_prices": [{"negotiated_type": "negotiated", "negotiated_rate": 30000, "billing_class": "institutional"}]}]}]}')
+    tins = {"352528741": ["Example"]}
+    for chunk in (37, 1 << 20):
+        ref, items, seen = scan(io.BytesIO(body.encode()), tins, H.code_key, chunk=chunk)
+        rows = rows_from(items, ref, set(tins))
+        ok = [ref == {7: {"352528741"}}, seen == 3, len(items) == 2, sorted((r[0], r[3]) for r in rows) == [("CPT 70553", 812.5), ("MS-DRG 470", 30000)]]
+        print("insurer rates selftest chunk", chunk, ":", sum(ok), "of", len(ok))
+        if not all(ok): sys.exit(1)
 
 
 def list_or_report(out):
@@ -112,4 +197,5 @@ if __name__ == "__main__":
         sys.exit()
     if "--list" in sys.argv: list_or_report(sys.argv[sys.argv.index("--list") + 1])
     elif "--extract" in sys.argv: extract(sys.argv[2], sys.argv[3])
+    elif "--selftest" in sys.argv: selftest()
     else: print(__doc__)
