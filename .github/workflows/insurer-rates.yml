@@ -25,6 +25,6 @@ jobs:
         if: always()
         run: |
           git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
-          git add provenance/insurer-rates data/insurer-rates 2>/dev/null || true
+          git add provenance/insurer-rates; [ -d data/insurer-rates ] && git add data/insurer-rates || true
           git commit -m "insurer rates probe [skip ci]" || echo "nothing to commit"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
