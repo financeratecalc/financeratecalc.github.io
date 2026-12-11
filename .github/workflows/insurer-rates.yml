@@ -1,0 +1,30 @@
+name: Insurer posted rates (UnitedHealthcare probe)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/insurer-rates/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ijson
+      - name: Stage
+        run: |
+          set -o pipefail
+          f=$(ls provenance/insurer-rates/RUN-* | sort | tail -1); echo "run file: $f"; cat "$f"
+          cmd=$(grep '^stage:' "$f" | cut -d' ' -f2-)
+          eval "python scripts/insurer_rates.py $cmd" 2>&1 | tail -60
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add provenance/insurer-rates data/insurer-rates 2>/dev/null || true
+          git commit -m "insurer rates probe [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
