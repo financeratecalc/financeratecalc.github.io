@@ -6,6 +6,28 @@ Every number is read from data/auto-offer-distribution.json (built by scripts/au
 import json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, "auto-loan-rates-by-credit-score.html")
 BANDS = ["720 and over", "660-719", "620-659", "580-619", "under 580"]
+STATES = dict(AL="Alabama", AK="Alaska", AZ="Arizona", AR="Arkansas", CA="California", CO="Colorado", CT="Connecticut", DE="Delaware", DC="District of Columbia", FL="Florida", GA="Georgia", HI="Hawaii", ID="Idaho", IL="Illinois", IN="Indiana", IA="Iowa", KS="Kansas", KY="Kentucky", LA="Louisiana", ME="Maine", MD="Maryland", MA="Massachusetts", MI="Michigan", MN="Minnesota", MS="Mississippi", MO="Missouri", MT="Montana", NE="Nebraska", NV="Nevada", NH="New Hampshire", NJ="New Jersey", NM="New Mexico", NY="New York", NC="North Carolina", ND="North Dakota", OH="Ohio", OK="Oklahoma", OR="Oregon", PA="Pennsylvania", RI="Rhode Island", SC="South Carolina", SD="South Dakota", TN="Tennessee", TX="Texas", UT="Utah", VT="Vermont", VA="Virginia", WA="Washington", WV="West Virginia", WI="Wisconsin", WY="Wyoming")
+
+
+def extra_sections():
+    fp = os.path.join(ROOT, "data", "auto-state-excess.json")
+    if not os.path.exists(fp): return ""
+    x = json.load(open(fp, encoding="utf-8")); L = x["like_loans"]; a, t = L["all scores"], L["720 and over"]
+    bn = lambda v: f"${v / 1e9:.2f} billion" if v >= 1e9 else f"${v / 1e6:,.0f} million"
+    out = (f"<h2>Like loans, different rates</h2><p>Inside one issuer, take loans to borrowers in the same score band, with the same loan-to-value band and the same term band. "
+           f"{a['loans']:,} loans fall into {a['cells']:,} such groups of at least {x['min_loans_per_cell']}. In the typical group, a quarter of the loans carry a rate at least {a['like_loan_spread_p75_minus_p25_pp_weighted_median']:.2f} points above another quarter.</p>"
+           f"<p>Paid to term, the loans above their group's middle rate carry {bn(a['above_median_usd'])} more interest than they would at that middle rate ({a['loans_above_median']:,} loans, ${a['above_median_usd'] / a['loans_above_median']:,.0f} each on average). "
+           f"Above the group's three-quarter mark the figure is {bn(a['above_p75_usd'])} on {a['loans_above_p75']:,} loans. For borrowers with scores of 720 and over alone: {bn(t['above_median_usd'])} above the middle rate, {bn(t['above_p75_usd'])} above the three-quarter mark.</p>"
+           f"<p class=\"small\">This measures how far rates differ between loans that look alike on score, loan-to-value and term inside one issuer. It is not an overcharge: income, the dealer, the car and early payoff are not held fixed, and many loans are paid off before term. No issuer-level figure is published. "
+           f"Definition <a href=\"/provenance/auto-state-excess/README.md\">registered before the run</a>; data <a href=\"/data/auto-state-excess.json\">auto-state-excess.json</a>.</p>")
+    U = x["by_state"].get("used", {}); rows = ""
+    for code in sorted(U, key=lambda c: STATES.get(c, c)):
+        if code not in STATES: continue
+        c = U[code]; cell = lambda b: f"{c[b]['percentiles']['50']:.2f}%" if b in c else "–"
+        rows += f"<tr><td>{STATES[code]}</td>" + "".join(f"<td>{cell(b)}</td>" for b in BANDS) + f"<td>{c['all scores']['n']:,}</td></tr>" if "all scores" in c else ""
+    out += (f"<h2>Used vehicles by state: the middle rate in each score band</h2><table><thead><tr><th>State</th>" + "".join(f"<th>{b}</th>" for b in BANDS) + f"<th>Loans</th></tr></thead><tbody>{rows}</tbody></table>"
+            f"<p class=\"small\">Half of the loans in each cell were written at or below the rate shown; a dash marks fewer than {x['min_loans_per_cell']} loans. A state's figures reflect which issuers lend there as much as anything about the state.</p>")
+    return out
 
 
 def pmt(P, apr, n):
@@ -42,6 +64,7 @@ def page():
 <h2>What stands out</h2>
 <ul><li>The score sets the level, not the rate. Among used-car borrowers with scores of 660 to 719, a quarter were written at {lo:.2f}% or less and a quarter at {hi:.2f}% or more. On ${P:,} over {n} months that is ${gap:,.0f} a month, ${gap * n:,.0f} over the loan.</li>
 <li>A good score does not guarantee a good rate. Half of used-car borrowers with scores of 720 and over were written at {t["50"]:.2f}% or less; one in ten was written at {t["90"]:.2f}% or more.</li></ul>
+{extra_sections()}
 <p>To place a rate you were offered among one lender's own loans: <a href="/where-does-my-car-loan-sit.html">where does my car loan rate sit?</a></p>
 <h2>What these figures are not</h2>
 <ul>{"".join(f"<li>{x[0].upper() + x[1:]}.</li>" for x in d["does_not_establish"])}
