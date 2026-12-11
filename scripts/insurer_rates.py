@@ -81,9 +81,17 @@ def list_or_report(out):
         json.dump(info, open(out.replace(".json", ".error.json"), "w"), indent=1); print(info)
 
 
+def file_url(name):
+    """The download address the directory itself gives for this file (stage A list)."""
+    d = json.load(open(os.path.join(ROOT, "provenance", "insurer-rates", "uhc-files.json")))
+    for r in d["insured_files_all"]:
+        if r["name"] == name and r.get("url"): return r["url"]
+    return API + "download/" + name[:10] + "/" + name
+
+
 def sample(name, out, nbytes=400000):
     """Stage B0: the first bytes of one in-network file, decompressed, to see its layout before writing the reader."""
-    url = API + "download?" + urllib.parse.urlencode({"fd": name[:10], "fn": name})
+    url = file_url(name)
     with get(url, timeout=600) as resp:
         f = gzip.GzipFile(fileobj=resp) if name.endswith(".gz") else resp
         head = f.read(nbytes).decode("utf-8", "ignore")
@@ -94,7 +102,14 @@ def sample(name, out, nbytes=400000):
 
 
 if __name__ == "__main__":
-    if "--sample" in sys.argv: sample(sys.argv[2], sys.argv[3]); sys.exit()
+    if "--sample" in sys.argv:
+        try: sample(sys.argv[2], sys.argv[3])
+        except BaseException as e:
+            info = {"stage": "sample", "error": repr(e)[:500], "http_status": getattr(e, "code", None)}
+            try: info["body_start"] = e.read()[:400].decode("utf-8", "ignore")
+            except Exception: pass
+            json.dump(info, open(os.path.join(ROOT, "provenance", "insurer-rates", "last-error.json"), "w"), indent=1); print(info)
+        sys.exit()
     if "--list" in sys.argv: list_or_report(sys.argv[sys.argv.index("--list") + 1])
     elif "--extract" in sys.argv: extract(sys.argv[2], sys.argv[3])
     else: print(__doc__)
