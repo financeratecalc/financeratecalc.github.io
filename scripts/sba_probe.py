@@ -74,7 +74,16 @@ def main(out):
             rep["resources_seen"] = [{"name": x.get("name"), "url": x.get("url"), "last_modified": x.get("last_modified")} for x in pk["resources"]]
             x = sorted(res, key=lambda z: z.get("last_modified") or "")[-1]
         else:
-            x = {"name": "7(a) FY2020-Present (resource d67d3ccb, direct download)", "url": "https://data.sba.gov/dataset/0ff8e8e9-b967-4f4e-987c-6ac78c575087/resource/d67d3ccb-2002-4134-a288-481b51cd3479/download"}
+            links = []
+            for u in ("https://data.sba.gov/dataset/7-a-504-foia", "https://data.sba.gov/en/dataset/7-a-504-foia", "https://data.sba.gov/en/dataset/7-a-504-foia/resource/d67d3ccb-2002-4134-a288-481b51cd3479"):
+                try:
+                    html = get(u).read().decode("utf-8", "ignore"); found = re.findall(r'href="([^"]+\.csv[^"]*)"', html); links += found; tried.append(f"{u} ok, {len(found)} csv links, {len(html)} chars")
+                except Exception as e: tried.append(u + " " + repr(e)[:60])
+            rep["csv_links_seen"] = sorted(set(links))[:40]
+            cand = [l for l in links if re.search(r"7a.*2020|2020.*present", l, re.I)]
+            if not cand: raise RuntimeError("no link to the FY2020-Present file found on the catalogue pages")
+            url = cand[-1]; url = url if url.startswith("http") else "https://data.sba.gov" + url
+            x = {"name": "7(a) FY2020-Present (link on the catalogue page)", "url": url}
         rep["file"] = {"name": x["name"], "url": x["url"], "last_modified": x.get("last_modified")}
         raw = get(x["url"]).read(); rep["file"]["bytes"] = len(raw)
         import hashlib; rep["file"]["sha256"] = hashlib.sha256(raw).hexdigest()
