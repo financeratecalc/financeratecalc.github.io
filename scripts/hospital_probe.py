@@ -172,6 +172,13 @@ def main(out):
                 f["error"] = str(e)[:200]
             h["files"].append(f); print(dom, f.get("location"), f.get("bytes"), f.get("format"), f.get("rows_with_percentiles"), f.get("issues"), f.get("error"), flush=True)
         rep["hospitals"].append(h); json.dump(rep, open(out, "w"), indent=1, default=str)
+    # what is committed to the public repository carries no hospital name, address or file location
+    from collections import Counter as C
+    files = [f for h in rep["hospitals"] for f in h["files"]]; read = [f for f in files if "rows_read" in f]
+    pub = {"id": rep["id"], "status": "exploratory probe; hospitals are not named here", "run_at": rep["run_at"], "websites_tried": len(rep["hospitals"]), "files_read": len(read),
+           "rows_read": sum(f["rows_read"] for f in read), "rows_with_percentiles": sum(f["rows_with_percentiles"] for f in read),
+           "files_with_an_internal_inconsistency": sum(1 for f in read if f["issues"]), "inconsistencies": dict(sum((C(f["issues"]) for f in read), C()))}
+    json.dump(pub, open(out.replace(".json", "-summary.json"), "w"), indent=1)
 
 
 if __name__ == "__main__":
