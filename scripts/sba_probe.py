@@ -64,10 +64,18 @@ def main(out):
     get = lambda u: urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=600)
     rep = {"id": "frc:probe:sba-7a", "status": "exploratory probe, not a published figure"}
     try:
-        pk = json.loads(get("https://data.sba.gov/api/3/action/package_show?id=7-a-504-foia").read())["result"]
-        res = [x for x in pk["resources"] if re.search(r"7\(a\).*FY2020", x.get("name", ""), re.I) and x.get("format", "").lower() == "csv"]
-        rep["resources_seen"] = [{"name": x.get("name"), "url": x.get("url"), "last_modified": x.get("last_modified")} for x in pk["resources"]]
-        x = sorted(res, key=lambda z: z.get("last_modified") or "")[-1]; rep["file"] = {"name": x["name"], "url": x["url"], "last_modified": x.get("last_modified")}
+        pk = None; tried = []
+        for u in ("https://data.sba.gov/api/3/action/package_show?id=7-a-504-foia", "https://data.sba.gov/api/3/action/package_show?id=0ff8e8e9-b967-4f4e-987c-6ac78c575087", "https://data.sba.gov/en/api/3/action/package_show?id=7-a-504-foia", "https://web.data.sba.gov/api/3/action/package_show?id=7-a-504-foia"):
+            try: pk = json.loads(get(u).read())["result"]; tried.append(u + " ok"); break
+            except Exception as e: tried.append(u + " " + repr(e)[:60])
+        rep["catalogue_calls"] = tried
+        if pk:
+            res = [x for x in pk["resources"] if re.search(r"7\(a\).*FY2020", x.get("name", ""), re.I) and x.get("format", "").lower() == "csv"]
+            rep["resources_seen"] = [{"name": x.get("name"), "url": x.get("url"), "last_modified": x.get("last_modified")} for x in pk["resources"]]
+            x = sorted(res, key=lambda z: z.get("last_modified") or "")[-1]
+        else:
+            x = {"name": "7(a) FY2020-Present (resource d67d3ccb, direct download)", "url": "https://data.sba.gov/dataset/0ff8e8e9-b967-4f4e-987c-6ac78c575087/resource/d67d3ccb-2002-4134-a288-481b51cd3479/download"}
+        rep["file"] = {"name": x["name"], "url": x["url"], "last_modified": x.get("last_modified")}
         raw = get(x["url"]).read(); rep["file"]["bytes"] = len(raw)
         import hashlib; rep["file"]["sha256"] = hashlib.sha256(raw).hexdigest()
         rd = csv.reader(io.StringIO(raw.decode("utf-8", "ignore"))); header = next(rd); rep.update(analyse(rd, header))
