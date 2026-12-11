@@ -84,7 +84,7 @@ class Out:
         if not (payer or plan): return
         d = P.num(dollar); p = P.num(pct); a = 1 if (algo or "").strip() else 0
         if d is None and p is None and not a: return
-        self.rows.append([key, st, (mods or "").strip(), self.s(payer), self.s(plan), d, p, a, self.s(meth)])
+        self.rows.append([key, st, (mods or "").strip(), self.s(payer), self.s(plan), d, p, a, self.s(meth), self.s(desc)])
 
 
 def csv_rows(fh, o):
@@ -162,7 +162,7 @@ def slug(s): return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")[:70
 def pack(o, meta):
     rows = sorted(o.rows, key=lambda r: (r[0], r[1], o.strings[r[3]].lower(), o.strings[r[4]].lower()))
     return dict(meta, strings=o.strings, charges=o.charges,
-                row_fields=["code", "setting", "modifiers", "payer", "plan", "negotiated_dollar", "negotiated_percentage", "algorithm_posted", "methodology"], rows=rows)
+                row_fields=["code", "setting", "modifiers", "payer", "plan", "negotiated_dollar", "negotiated_percentage", "algorithm_posted", "methodology", "description"], rows=rows)
 
 
 def build(outdir):

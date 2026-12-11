@@ -1,0 +1,135 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check a hospital bill: your EOB's allowed amount beside the hospital's posted rate | FinanceRateCalc</title>
+<meta name="description" content="Pick the hospital, the service and your plan. The page shows the negotiated rate the hospital posted for that plan under federal price transparency rules, beside the allowed amount on your explanation of benefits. 29 hospitals, 184,851 posted dollar rates.">
+<link rel="canonical" href="https://financeratecalc.com/check-a-hospital-bill.html">
+<style>
+body{background:#08090c;color:#e8e4da;font-family:'DM Sans',sans-serif;margin:0;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 70px}
+h1{font-family:'Fraunces',Georgia,serif;font-size:30px;color:#f5f2ea;line-height:1.18;margin:8px 0 12px}
+h2{font-family:'Fraunces',Georgia,serif;font-size:20px;color:#f5f2ea;margin:34px 0 10px}
+.kicker{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:#C8A84B;text-transform:uppercase}
+.sub{color:#cbc7bb;font-size:15.5px} a{color:#C8A84B}
+.card{border:1px solid #23262e;border-radius:12px;padding:16px 18px;background:#0d0f14;margin:12px 0;font-size:15px}
+.mono{font-family:'DM Mono',monospace;font-size:12.5px}
+.pill{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;padding:2px 8px;border-radius:20px;margin-right:6px}
+.p-pass{background:rgba(95,180,162,.14);color:#5fb4a2}.p-q{background:rgba(200,168,75,.14);color:#C8A84B}.p-o{background:rgba(201,111,111,.14);color:#c96f6f}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th,td{border:1px solid #23262e;padding:9px 10px;text-align:left}th{background:#0d0f14;font-family:'DM Mono',monospace;font-size:11px;color:#C8A84B}
+.limit{border:1px solid #c96f6f;border-radius:12px;padding:15px 18px;color:#cbc7bb;font-size:14px;margin:18px 0}
+input,textarea,select{width:100%;box-sizing:border-box;background:#0d0f14;border:1px solid #23262e;border-radius:8px;color:#e8e4da;padding:10px;font-family:'DM Sans',sans-serif;font-size:14px;margin:6px 0 12px}
+button{background:#C8A84B;color:#000;border:0;border-radius:9px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+label{font-size:13px;color:#a5a094}
+.small{font-size:13px;color:#a5a094}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid rgba(255,255,255,.12);padding:7px 8px;text-align:left;font-size:14px;vertical-align:top}label{display:block;margin:10px 0 4px;font-size:14px}input,select{width:100%;max-width:520px;padding:9px;border-radius:6px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.06);color:inherit;font-size:15px}select option{color:#111}input::placeholder{color:#b9b4a6;opacity:1}textarea{width:100%;min-height:210px;padding:10px;border-radius:6px;background:rgba(255,255,255,.06);color:inherit;border:1px solid rgba(255,255,255,.25);font:14px/1.5 inherit}#o b{font-size:20px}</style></head><body><nav data-frc-nav="1" aria-label="Site" style="font-family:system-ui,sans-serif;font-size:12.5px;padding:8px 16px;background:#0b0d12;border-bottom:1px solid rgba(255,255,255,.08);display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a href="/" style="color:#C8A84B;font-weight:700;text-decoration:none">FinanceRateCalc</a><a href="/fha-denial-rates-top-100.html" style="color:rgba(255,255,255,.7);text-decoration:none">Lenders</a><a href="/fha-denial-rates-by-state.html" style="color:rgba(255,255,255,.7);text-decoration:none">States</a><a href="/metro-gaps.html" style="color:rgba(255,255,255,.7);text-decoration:none">Metros</a><a href="/check-answer.html" style="color:rgba(255,255,255,.7);text-decoration:none">Check an answer</a><a href="/corrections.html" style="color:rgba(255,255,255,.7);text-decoration:none">Corrections</a><a href="/about.html" style="color:rgba(255,255,255,.7);text-decoration:none">About</a></nav>
+<main style="max-width:920px;margin:0 auto;padding:24px 18px">
+<h1>Does your insurer's allowed amount match the rate the hospital posted?</h1>
+<p>Hospitals must post the rate they negotiated with each insurance plan, for each service. Your explanation of benefits (EOB) shows the "allowed amount" the plan used. The two should usually agree. Pick the hospital, the service code and the plan from your EOB, and type the allowed amount. What you type stays in your browser.</p>
+<label for="h">Hospital</label><select id="h"><option value="">Choose a hospital</option><option value="data/hospital-rates/advocate-childrens-hospital-oak-lawn.json">Advocate Childrens Hospital - Oak Lawn</option><option value="data/hospital-rates/advocate-christ-medical-center.json">Advocate Christ Medical Center</option><option value="data/hospital-rates/banner-university-medical-center-phoenix.json">Banner University Medical Center Phoenix</option><option value="data/hospital-rates/banner-university-medical-center-tucson.json">Banner University Medical Center Tucson</option><option value="data/hospital-rates/baylor-scott-white-medical-center-austin.json">BAYLOR SCOTT &amp; WHITE MEDICAL CENTER - AUSTIN</option><option value="data/hospital-rates/cedars-sinai-marina-hospital.json">Cedars-Sinai Marina Hospital</option><option value="data/hospital-rates/cedars-sinai-medical-center.json">Cedars-Sinai Medical Center</option><option value="data/hospital-rates/christus-coushatta-health-care-center.json">CHRISTUS Coushatta Health Care Center</option><option value="data/hospital-rates/christus-health-west-beaumont.json">CHRISTUS Health - West Beaumont</option><option value="data/hospital-rates/corewell-health-big-rapids.json">Corewell Health Big Rapids</option><option value="data/hospital-rates/corewell-health-gerber.json">Corewell Health Gerber</option><option value="data/hospital-rates/emory-decatur-hospital.json">Emory Decatur Hospital</option><option value="data/hospital-rates/emory-hillandale-hospital.json">Emory Hillandale Hospital</option><option value="data/hospital-rates/intermountain-health-alta-view-hospital.json">Intermountain Health Alta View Hospital</option><option value="data/hospital-rates/intermountain-health-american-fork-hospital.json">Intermountain Health American Fork Hospital</option><option value="data/hospital-rates/mount-sinai-brooklyn.json">Mount Sinai Brooklyn</option><option value="data/hospital-rates/mount-sinai-hospital.json">Mount Sinai Hospital</option><option value="data/hospital-rates/oregon-health-and-science-university.json">Oregon Health and Science University</option><option value="data/hospital-rates/osf-sacred-heart-medical-center-urbana.json">OSF Sacred Heart Medical Center – Urbana</option><option value="data/hospital-rates/sanford-clear-lake-medical-center.json">Sanford Clear Lake Medical Center</option><option value="data/hospital-rates/stanford-health-care.json">Stanford Health Care</option><option value="data/hospital-rates/stanford-health-care-tri-valley.json">Stanford Health Care Tri-Valley</option><option value="data/hospital-rates/uchealth-yampa-valley-medical-center.json">UCHealth Yampa Valley Medical Center</option><option value="data/hospital-rates/university-of-michigan-health.json">UNIVERSITY OF MICHIGAN HEALTH</option><option value="data/hospital-rates/university-of-texas-md-anderson-cancer-center.json">University of Texas MD Anderson Cancer Center</option><option value="data/hospital-rates/upmc-altoona.json">UPMC Altoona</option><option value="data/hospital-rates/upmc-bedford.json">UPMC Bedford</option><option value="data/hospital-rates/vanderbilt-university-medical-center.json">Vanderbilt University Medical Center</option><option value="data/hospital-rates/vanderbilt-wilson-county-hospital.json">Vanderbilt Wilson County Hospital</option></select>
+<label for="c">Service (the code on your EOB or itemised bill)</label><select id="c" disabled><option value="">Choose a hospital first</option></select>
+<label for="p">Insurance company, as the hospital names it</label><select id="p" disabled></select>
+<label for="pl">Plan</label><select id="pl" disabled></select>
+<label for="s">Setting</label><select id="s"><option value="">Either</option><option value="outpatient">Outpatient (no overnight admission)</option><option value="inpatient">Inpatient (admitted)</option></select>
+<label for="a">Allowed amount on your EOB for this line, USD</label><input id="a" inputmode="decimal" placeholder="e.g. 1250.00">
+<label for="u">Units on the line (usually 1)</label><input id="u" inputmode="numeric" placeholder="1">
+<label for="d">Date of service (optional, for the letter)</label><input id="d" placeholder="e.g. March 4, 2026">
+<div id="o" style="margin-top:18px"></div>
+<h2>Why a correct claim can still differ</h2>
+<ul><li>A hospital can post several lines for one code (a contrast agent, a different room or department, a facility and a professional part). Each is shown with the hospital's own description; match it to the line on your itemised bill.</li>
+<li>A modifier on the line (a bilateral procedure, an assistant surgeon, a reduced service) changes the rate. Rows with modifiers are shown separately.</li>
+<li>More than one unit, or a service paid as part of a package (a surgery day, an inpatient stay paid by DRG) rather than line by line.</li>
+<li>The plan on your card may be a different product from the one you picked; hospitals and insurers name plans differently.</li>
+<li>The contract may have changed after the file date shown with the results; stop-loss and outlier terms can raise an inpatient payment.</li>
+<li>Rates posted as a percentage or a formula are listed but not compared: the dollar figure depends on the claim.</li></ul>
+<p>So a difference is a reason to ask, not proof of an error. The letter this page drafts asks the plan which rate it applied; it does not claim the bill is wrong.</p>
+<h2>Where the rates come from</h2>
+<p>Each hospital's own machine-readable file, found through the cms-hpt.txt file it must publish (45 CFR 180.50). The rates are copied as posted, for 87 common services; nothing is averaged or estimated. The file name, its date and its location are shown with every result. Read on 2026-12-11. Definition, registered before the first read: <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/hospital-rates/DEFINITION.md">DEFINITION.md</a>. Files: <a href="/data/hospital-rates/index.json">index.json</a>.</p>
+<p class="small">This page does not rank hospitals or insurers and does not say that any of them broke a rule. FinanceRateCalc takes no money from hospitals, insurers or billing advocates.</p>
+</main><script>// hospital-bill:begin
+function hbRows(doc, q) {
+  // q: code ("CPT 70553"), payer, plan, setting ("inpatient" | "outpatient" | ""). Returns posted rows as objects, as posted.
+  var S = doc.strings, out = [];
+  doc.rows.forEach(function (r) {
+    if (r[0] !== q.code) return;
+    if (q.payer && S[r[3]] !== q.payer) return;
+    if (q.plan && S[r[4]] !== q.plan) return;
+    if (q.setting && r[1] && r[1] !== "both" && r[1] !== q.setting) return;
+    out.push({ setting: r[1], modifiers: r[2], payer: S[r[3]], plan: S[r[4]], dollar: r[5], percentage: r[6], algorithm: r[7] === 1, methodology: S[r[8]], description: r.length > 9 ? S[r[9]] : "" });
+  });
+  return out;
+}
+function hbCompare(allowed, units, rows) {
+  // allowed: the EOB's allowed amount for the line; units: units on the line (default 1). Compares with each posted dollar rate.
+  units = units > 0 ? units : 1;
+  var dollars = rows.filter(function (r) { return typeof r.dollar === "number"; });
+  if (!rows.length) return { verdict: "no_posted_row" };
+  if (!dollars.length) return { verdict: "no_dollar_rate", rows: rows.length };
+  if (!(allowed >= 0)) return { verdict: "needs_allowed", rows: rows.length };
+  var res = dollars.map(function (r) { var posted = r.dollar * units; return { row: r, posted: posted, difference: allowed - posted }; });
+  var exact = res.filter(function (x) { return Math.abs(x.difference) < 0.5; });
+  var lo = Math.min.apply(null, res.map(function (x) { return x.posted; })), hi = Math.max.apply(null, res.map(function (x) { return x.posted; }));
+  return { verdict: exact.length ? "matches_a_posted_rate" : allowed > hi + 0.5 ? "above_every_posted_rate" : allowed < lo - 0.5 ? "below_every_posted_rate" : "between_posted_rates",
+           compared: res, lowest: lo, highest: hi, units: units };
+}
+function hbLetter(v) {
+  // v: hospital, file_date, code_label, code, payer, plan, setting, allowed, posted, service_date
+  return "Subject: Question about the allowed amount on a claim\n\n" +
+    "My explanation of benefits for services at " + v.hospital + (v.service_date ? " on " + v.service_date : "") + " shows an allowed amount of $" + v.allowed.toFixed(2) +
+    " for " + v.code + " (" + v.code_label + ").\n\n" +
+    "The hospital's standard charges file, posted under 45 CFR 180.50" + (v.file_date ? " and dated " + v.file_date : "") + ", lists a negotiated rate of $" + v.posted.toFixed(2) +
+    " for " + v.payer + ", " + v.plan + (v.setting ? ", " + v.setting : "") + ".\n\n" +
+    "Please tell me which rate and contract terms were applied to this line and why the allowed amount differs from the posted rate. " +
+    "If the posted rate applies, please reprocess the claim and recalculate my share.\n";
+}
+// hospital-bill:end
+var LABELS = {"CPT 99202": "Office visit, new patient, short", "CPT 99203": "Office visit, new patient, low complexity", "CPT 99204": "Office visit, new patient, moderate complexity", "CPT 99205": "Office visit, new patient, high complexity", "CPT 99212": "Office visit, returning patient, short", "CPT 99213": "Office visit, returning patient, low complexity", "CPT 99214": "Office visit, returning patient, moderate complexity", "CPT 99215": "Office visit, returning patient, high complexity", "CPT 99281": "Emergency room visit, level 1", "CPT 99282": "Emergency room visit, level 2", "CPT 99283": "Emergency room visit, level 3", "CPT 99284": "Emergency room visit, level 4", "CPT 99285": "Emergency room visit, level 5", "CPT 99385": "Preventive checkup, new patient, 18-39", "CPT 99386": "Preventive checkup, new patient, 40-64", "CPT 99395": "Preventive checkup, returning patient, 18-39", "CPT 99396": "Preventive checkup, returning patient, 40-64", "CPT 90791": "Psychiatric diagnostic evaluation", "CPT 90832": "Psychotherapy, 30 minutes", "CPT 90834": "Psychotherapy, 45 minutes", "CPT 90837": "Psychotherapy, 60 minutes", "CPT 97110": "Physical therapy, therapeutic exercise", "CPT 97140": "Physical therapy, manual therapy", "CPT 97161": "Physical therapy evaluation, low complexity", "CPT 97162": "Physical therapy evaluation, moderate complexity", "CPT 36415": "Blood draw", "CPT 80048": "Basic metabolic panel", "CPT 80053": "Comprehensive metabolic panel", "CPT 80061": "Lipid panel", "CPT 81001": "Urinalysis", "CPT 83036": "Hemoglobin A1c", "CPT 84443": "Thyroid stimulating hormone (TSH)", "CPT 85025": "Complete blood count (CBC) with differential", "CPT 87086": "Urine culture", "CPT 84153": "Prostate specific antigen (PSA)", "CPT 82306": "Vitamin D", "CPT 70450": "CT head without contrast", "CPT 70551": "MRI brain without contrast", "CPT 70553": "MRI brain with and without contrast", "CPT 71045": "Chest X-ray, one view", "CPT 71046": "Chest X-ray, two views", "CPT 71250": "CT chest without contrast", "CPT 72141": "MRI neck spine without contrast", "CPT 72148": "MRI lower back without contrast", "CPT 72110": "X-ray lower back", "CPT 73721": "MRI knee or other leg joint without contrast", "CPT 74176": "CT abdomen and pelvis without contrast", "CPT 74177": "CT abdomen and pelvis with contrast", "CPT 76700": "Ultrasound, abdomen", "CPT 76805": "Ultrasound, pregnancy", "CPT 76830": "Ultrasound, transvaginal", "CPT 77067": "Screening mammogram, both breasts", "CPT 93000": "Electrocardiogram (ECG)", "CPT 93306": "Echocardiogram", "CPT 45378": "Colonoscopy, diagnostic", "CPT 45380": "Colonoscopy with biopsy", "CPT 45385": "Colonoscopy with polyp removal", "CPT 43239": "Upper endoscopy with biopsy", "CPT 29881": "Knee arthroscopy with meniscus surgery", "CPT 47562": "Gallbladder removal, laparoscopic", "CPT 49505": "Inguinal hernia repair", "CPT 66984": "Cataract surgery with lens implant", "CPT 64483": "Spinal nerve block injection, lower back", "CPT 62323": "Epidural injection, lower back", "CPT 19083": "Breast biopsy, ultrasound guided", "CPT 58558": "Hysteroscopy with biopsy", "CPT 55700": "Prostate biopsy", "CPT 20610": "Joint injection or drainage, large joint", "CPT 59400": "Vaginal delivery with routine care", "CPT 59409": "Vaginal delivery only", "CPT 59510": "Cesarean delivery with routine care", "CPT 59514": "Cesarean delivery only", "MS-DRG 470": "Hip or knee replacement without major complications", "MS-DRG 469": "Hip or knee replacement with major complications", "MS-DRG 871": "Sepsis with major complications", "MS-DRG 291": "Heart failure with major complications", "MS-DRG 392": "Digestive disorders without major complications", "MS-DRG 194": "Pneumonia with complications", "MS-DRG 177": "Respiratory infections with major complications", "MS-DRG 190": "COPD with major complications", "MS-DRG 247": "Coronary stent without major complications", "MS-DRG 807": "Vaginal delivery without complications", "MS-DRG 788": "Cesarean delivery without complications", "MS-DRG 743": "Uterine procedures without major complications", "MS-DRG 460": "Spinal fusion without major complications", "MS-DRG 853": "Infection with procedure and major complications", "MS-DRG 690": "Kidney or urinary infection without major complications"}, DOC = null, META = null;
+function $(i) { return document.getElementById(i); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function usd(x) { return "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function fill(sel, items, first) { sel.innerHTML = '<option value="">' + first + '</option>' + items.map(function (x) { return '<option value="' + esc(x[0]) + '">' + esc(x[1]) + '</option>'; }).join(""); sel.disabled = !items.length; }
+function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }).sort(function (x, y) { return x.toLowerCase() < y.toLowerCase() ? -1 : 1; }); }
+$("h").addEventListener("change", function () {
+  DOC = null; $("o").innerHTML = ""; if (!this.value) return;
+  $("o").innerHTML = "<p class=small>Loading this hospital's posted rates.</p>";
+  fetch("/" + this.value).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+    DOC = d; var codes = uniq(d.rows.map(function (r) { return r[0]; }));
+    fill($("c"), codes.map(function (c) { return [c, c.replace("CPT ", "").replace("MS-DRG ", "DRG ") + ": " + (LABELS[c] || "")]; }), "Choose a service (" + codes.length + " posted)");
+    fill($("p"), [], ""); fill($("pl"), [], ""); show();
+  }).catch(function (e) { $("o").innerHTML = "<p class=small>This hospital's file could not be loaded (" + esc(e.message) + ").</p>"; });
+});
+$("c").addEventListener("change", function () {
+  if (!DOC) return; var c = this.value, S = DOC.strings;
+  fill($("p"), uniq(DOC.rows.filter(function (r) { return r[0] === c; }).map(function (r) { return S[r[3]]; })).map(function (x) { return [x, x]; }), "Choose the insurance company");
+  fill($("pl"), [], ""); show();
+});
+$("p").addEventListener("change", function () {
+  var c = $("c").value, p = this.value, S = DOC.strings;
+  fill($("pl"), uniq(DOC.rows.filter(function (r) { return r[0] === c && S[r[3]] === p; }).map(function (r) { return S[r[4]]; })).map(function (x) { return [x, x]; }), "Any plan of this insurer");
+  show();
+});
+["pl", "s", "a", "u", "d"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
+function show() {
+  var o = $("o"); if (!DOC || !$("c").value || !$("p").value) { if (DOC) o.innerHTML = "<p class=small>Choose the service and the insurance company.</p>"; return; }
+  var q = { code: $("c").value, payer: $("p").value, plan: $("pl").value, setting: $("s").value }, rows = hbRows(DOC, q);
+  var allowed = parseFloat(String($("a").value).replace(/[,$\s]/g, "")), units = parseFloat($("u").value) || 1, r = hbCompare(allowed, units, rows);
+  var ch = DOC.charges, gross = [], cash = [];
+  Object.keys(ch).forEach(function (k) { if (k.indexOf(q.code + "|") === 0) { if (ch[k][1] != null) gross.push(ch[k][1]); if (ch[k][2] != null) cash.push(ch[k][2]); } });
+  var src = '<p class=small>Source: ' + esc(DOC.location) + ' standard charges file' + (DOC.last_updated_on ? ', dated ' + esc(DOC.last_updated_on) : '') + ', read ' + esc(DOC.read_at.slice(0, 10)) + '. <a href="' + esc(DOC.file) + '">File</a> (' + Math.round(DOC.file_bytes / 1e6) + ' MB).</p>';
+  var table = "<table><thead><tr><th>Plan</th><th>Hospital's line</th><th>Setting</th><th>Modifiers</th><th>Posted rate</th><th>Method</th></tr></thead><tbody>" + rows.slice(0, 60).map(function (x) {
+    var rate = typeof x.dollar === "number" ? usd(x.dollar) : x.percentage != null ? x.percentage + "% (a percentage)" : x.algorithm ? "a formula (not a dollar figure)" : "";
+    return "<tr><td>" + esc(x.plan) + "</td><td>" + esc(x.description) + "</td><td>" + esc(x.setting) + "</td><td>" + esc(x.modifiers) + "</td><td>" + rate + "</td><td>" + esc(x.methodology) + "</td></tr>"; }).join("") + "</tbody></table>" + (rows.length > 60 ? "<p class=small>" + rows.length + " rows; pick a plan to narrow them.</p>" : "");
+  var ctx = (gross.length ? "<p class=small>For comparison: the hospital's list price (gross charge) for this service is " + usd(Math.min.apply(null, gross)) + (gross.length > 1 ? " to " + usd(Math.max.apply(null, gross)) : "") + (cash.length ? "; its cash price is " + usd(Math.min.apply(null, cash)) + (cash.length > 1 ? " to " + usd(Math.max.apply(null, cash)) : "") : "") + ".</p>" : "");
+  var head = "";
+  if (r.verdict === "no_posted_row") head = "<p>The hospital posted no rate for this service with this insurer" + (q.plan ? " and plan" : "") + (q.setting ? " in this setting" : "") + ".</p>";
+  else if (r.verdict === "no_dollar_rate") head = "<p>The hospital posted this rate as a percentage or a formula, not a dollar amount, so there is nothing to compare your EOB with. The rows are below.</p>";
+  else if (r.verdict === "needs_allowed") head = "<p>Posted dollar rates: " + usd(Math.min.apply(null, rows.filter(function (x) { return typeof x.dollar === "number"; }).map(function (x) { return x.dollar; }))) + " and up. Type the allowed amount from your EOB to compare.</p>";
+  else {
+    var say = { matches_a_posted_rate: "Your allowed amount matches a posted rate.", above_every_posted_rate: "Your allowed amount is higher than every posted rate shown.", below_every_posted_rate: "Your allowed amount is lower than every posted rate shown.", between_posted_rates: "Your allowed amount falls between the posted rates shown." }[r.verdict];
+    head = "<p><b>" + say + "</b></p><p>Posted rate" + (units > 1 ? " times " + units + " units" : "") + ": " + (r.lowest === r.highest ? usd(r.lowest) : usd(r.lowest) + " to " + usd(r.highest)) + ". Your EOB: " + usd(allowed) + ".</p>";
+    if (r.verdict !== "matches_a_posted_rate") {
+      var nearest = r.compared.slice().sort(function (x, y) { return Math.abs(x.difference) - Math.abs(y.difference); })[0];
+      var letter = hbLetter({ hospital: DOC.location, file_date: DOC.last_updated_on, code_label: LABELS[q.code] || "", code: q.code, payer: nearest.row.payer, plan: nearest.row.plan, setting: nearest.row.setting, allowed: allowed, posted: nearest.row.dollar, service_date: $("d").value.trim() });
+      head += "<p>A question you can send to your plan (member portal message or the address on the EOB), using the posted rate nearest your EOB:</p><textarea readonly>" + esc(letter) + "</textarea>";
+    }
+  }
+  o.innerHTML = head + table + ctx + src;
+}
+</script></body></html>
