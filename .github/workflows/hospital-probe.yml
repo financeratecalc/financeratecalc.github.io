@@ -1,0 +1,26 @@
+name: Hospital price file probe (exploratory)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/hospital-probe/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install ijson
+      - run: python scripts/hospital_probe.py --selftest
+      - run: python scripts/hospital_probe.py provenance/hospital-probe/report.json 2>&1 | tee provenance/hospital-probe/last-run.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add provenance/hospital-probe
+          git commit -m "hospital probe [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
