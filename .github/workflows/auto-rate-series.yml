@@ -56,7 +56,8 @@ jobs:
         run: |
           git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
           python scripts/build_hf_auto_mirror.py
+          python scripts/auto_rate_vs_fed.py data/auto-rate-vs-fed.json
           python scripts/build_auto_rate_history_page.py
-          git add data/auto-rate-series.json provenance/auto-rate-series/trusts.json data/hf-mirrors/us-car-loan-rates-by-credit-score car-loan-rates-history.html
+          git add data/auto-rate-series.json provenance/auto-rate-series/trusts.json data/hf-mirrors/us-car-loan-rates-by-credit-score car-loan-rates-history.html data/auto-rate-vs-fed.json
           git commit -m "car loan rate series run [skip ci]" || echo "nothing to commit"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done

@@ -42,6 +42,23 @@ def chart(series, nu, w=600, h=400):
             f'<figcaption class="small">{legend}<br>Middle (median) contract rate by month the loan was made. Dashed: months still filling as later trusts are sold.</figcaption></figure>')
 
 
+def fed_section():
+    fp = os.path.join(ROOT, "data", "auto-rate-vs-fed.json")
+    if not os.path.exists(fp): return ""
+    f = json.load(open(fp, encoding="utf-8")); P = f["pairs"]; sid = "RIFLPBCIANM72NM"
+    a, b, c = P.get(f"new|720 and over vs {sid}"), P.get(f"new|660-719 vs {sid}"), P.get(f"new|all scores vs {sid}")
+    if not (a and b and c): return ""
+    return (f"<h2>Checked against the Federal Reserve</h2><p>The Federal Reserve reports the rate on 72-month new-car loans at commercial banks four times a year. "
+            f"Over the {a['months']} reported months from {a['first']['month']} to {a['last']['month']}, the bank rate moved {a['change_fed']:+.2f} points; the middle rate on securitized new-car loans "
+            f"to borrowers scoring 720 and over moved {a['change_ours']:+.2f}, and for 660-719 {b['change_ours']:+.2f}. Month by month the two follow each other closely "
+            f"(correlation {a['correlation']:.2f} for 720 and over, {b['correlation']:.2f} for 660-719), and the bank rate sits between the two bands, on average {abs(a['mean_gap_points']):.2f} points "
+            f"above the first and {abs(b['mean_gap_points']):.2f} below the second.</p><p>Without the score bands the match is weak (correlation {c['correlation']:.2f}): the all-borrower middle rate moves "
+            f"with which issuers happened to securitize that month. That is why the figures here are by credit score.</p>"
+            f"<p class=\"small\">Fed series {sid} (G.19), read from FRED; the values used are stored with their source in "
+            f"<a href=\"https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-rate-vs-fed/fred-{sid}.txt\">a receipt file</a>. Comparison: <a href=\"/data/auto-rate-vs-fed.json\">auto-rate-vs-fed.json</a>. "
+            f"The populations differ (bank loans only on one side, every lender type on the other), so this checks direction and level, not equality.</p>")
+
+
 def page(d):
     S = d["series"]; src = open(os.path.join(ROOT, "claim-audit.html"), encoding="utf-8").read()
     style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid rgba(255,255,255,.12);padding:7px 8px;text-align:right;font-size:14px}td:first-child,th:first-child{text-align:left}</style>")
@@ -81,6 +98,7 @@ def page(d):
 <h2>First full year against the latest full year</h2>
 <div style="overflow-x:auto"><table><thead><tr><th>Vehicle, credit score</th><th>{y0} middle rate</th><th>{y1} middle rate</th><th>Change, points</th><th>Latest firm month</th><th>Its middle rate</th><th>Its loans</th><th>Its median score</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="small">A year's middle rate is the median of its monthly middle rates, firm months only, and is shown only when the year has at least six firm months. The median score column shows when the mix of borrowers in a band moved.</p>
+{fed_section()}
 <h2>What this is and is not</h2>
 <p>Every auto loan securitization files a loan-level list of its pool with the SEC (form ABS-EE). Each trust is read once, from its first filing, before any loan was paid off, so early payoffs do not bias the rates. Manufacturer-subsidised (subvented) loans are left out. Score bands are used only where the issuer describes its score as a credit bureau score.</p>
 <p>The 2016 months are drawn only from loans that were still unpaid when the first trusts filing these lists were sold in 2017, so they lean towards loans that were not paid off early; they are charted but start no comparison.</p>
