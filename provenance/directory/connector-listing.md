@@ -28,7 +28,7 @@ Privacy policy: https://financeratecalc.com/privacy.html   Support contact: pres
 5. Company: FinanceRateCalc, https://financeratecalc.com, contact press@financeratecalc.com
 6. Authentication: none required.
 7. Data handling: own API over public federal data (CFPB HMDA, SEC EDGAR, IRS, HUD, FHFA, SSA, CMS). No personal health data. No sponsored content.
-8. Test & launch: no credentials needed. Suggested reviewer calls: where_offer_sits (program "conventional", lender name "Rocket Mortgage", rate 6.875, origination charges 4500); where_car_loan_sits (used, score 700, rate 11.9, term 72); get_official_figure ("2027 conforming loan limit"); true_cost_of_loan (300000, 6.5%, 30 years, fees 6000). Owner confirms each tool was run from a Claude conversation as a custom connector first.
+8. Test & launch: no credentials needed. Suggested reviewer calls: where_offer_sits {lender: "Rocket Mortgage", program: "conventional", purpose: "purchase", origination_charges: 4500, loan_amount: 400000}; where_car_loan_sits {lender: "Ally", new_or_used: "used", rate_pct: 11.9, credit_score: 700}; get_official_figure {source: "FHFA", period: "2027", figure: "conforming loan limit"}; true_cost_of_loan {amount: 300000, rate_pct: 6.5, term_months: 360, upfront_fee_pct: 2}. Owner confirms each tool was run from a Claude conversation as a custom connector first.
 9. Compliance: one point to read carefully before ticking, "financial transactions": no tool moves money. One tool (screen_counterparties) has a paid tier bought by a person on a web page; the tool never takes payment and its description says an agent cannot complete a purchase.
 10. Review and submit.
 
