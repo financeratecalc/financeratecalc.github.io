@@ -1,0 +1,60 @@
+name: Car loan rate series (SEC EDGAR loan-level files, 2016 on)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "29 7 23 * *"   # monthly, after the month's new trusts
+  push:
+    branches: [main]
+    paths: ["provenance/auto-rate-series/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/auto_rate_series.py --selftest
+      - run: python scripts/auto_rate_series.py --list trusts.json
+      - uses: actions/upload-artifact@v4
+        with: { name: trusts, path: trusts.json }
+  shard:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { name: trusts }
+      - run: python scripts/auto_rate_series.py --shard trusts.json ${{ matrix.k }} 12 partial-${{ matrix.k }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "partial-${{ matrix.k }}", path: "partial-${{ matrix.k }}.json", if-no-files-found: warn }
+  combine:
+    needs: shard
+    if: always() && needs.shard.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { path: parts }
+      - run: |
+          cp parts/trusts/trusts.json provenance/auto-rate-series/trusts.json
+          rm -rf parts/trusts
+          python scripts/auto_rate_series.py --combine parts data/auto-rate-series.json
+      - name: Commit
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/auto-rate-series.json provenance/auto-rate-series/trusts.json
+          git commit -m "car loan rate series run [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
