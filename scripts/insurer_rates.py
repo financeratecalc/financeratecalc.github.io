@@ -253,6 +253,8 @@ def scan2(stream, tins, npis, code_key, chunk=1 << 24):
             pos = end
             if j < 0: break
         buf = buf[pos:] if not eof else b""
+        if len(buf) > 1_500_000_000:
+            raise RuntimeError("an in_network item longer than 1.5 GB or no item marker; seen=%d; head=%r" % (seen, buf[:1500]))
         if eof: break
     return refs, items, seen
 
@@ -383,7 +385,12 @@ if __name__ == "__main__":
     if "--list" in sys.argv: list_or_report(sys.argv[sys.argv.index("--list") + 1])
     elif "--extract" in sys.argv: extract(sys.argv[2], sys.argv[3])
     elif "--extract2" in sys.argv: extract2(sys.argv[2], sys.argv[3])
-    elif "--extract2-file" in sys.argv: extract2(sys.argv[2], sys.argv[3], out_name=sys.argv[4], reuse_npis=True)
+    elif "--extract2-file" in sys.argv:
+        try: extract2(sys.argv[2], sys.argv[3], out_name=sys.argv[4], reuse_npis=True)
+        except BaseException as e:
+            import traceback
+            info = {"stage": "extract2-file", "file": sys.argv[2], "error": repr(e)[:3000], "trace": traceback.format_exc()[-3000:]}
+            json.dump(info, open(os.path.join(ROOT, "provenance", "insurer-rates", "last-error-" + sys.argv[4]), "w"), indent=1); print(info)
     elif "--npis" in sys.argv: hospital_npis(sys.argv[2])
     elif "--selftest" in sys.argv: selftest(); selftest2()
     else: print(__doc__)

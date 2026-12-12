@@ -101,8 +101,8 @@ def compare2(ins_doc, locations):
     return cells
 
 
-def main2(private_out):
-    ins = json.load(open(os.path.join(ROOT, "data", "insurer-rates", "uhc-choice-plus-npi.json")))
+def main2(private_out, ins_name="uhc-choice-plus-npi.json", anon_name="comparison-npi-anonymous.json"):
+    ins = json.load(open(os.path.join(ROOT, "data", "insurer-rates", ins_name)))
     idx = json.load(open(os.path.join(ROOT, "data", "hospital-rates", "index.json")))
     locs = [{"location": l["location"], "doc": json.load(open(os.path.join(ROOT, l["path"])))} for l in idx["locations"]]
     cells = compare2(ins, locs)
@@ -116,7 +116,7 @@ def main2(private_out):
             "hospital_rates_run": idx["run_at"], "cells": len(cells), "outcomes_by_npi": cnt("outcome"), "outcomes_by_ein_only": cnt("outcome_ein"),
             "locations_with_a_cell_posted_on_both_sides_by_npi": len({c["location"] for c in both}),
             "note": "Cell = hospital location x code x setting. No hospital names here."}
-    json.dump(anon, open(os.path.join(ROOT, "provenance", "insurer-rates", "comparison-npi-anonymous.json"), "w"), indent=1)
+    json.dump(anon, open(os.path.join(ROOT, "provenance", "insurer-rates", anon_name), "w"), indent=1)
     print(json.dumps(anon, indent=1))
 
 
@@ -157,5 +157,5 @@ def selftest():
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv: selftest()
-    elif "--npi" in sys.argv: main2(sys.argv[2])
+    elif "--npi" in sys.argv: main2(*sys.argv[2:5])
     else: main(sys.argv[1])
