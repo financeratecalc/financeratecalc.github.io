@@ -284,11 +284,11 @@ def rows_from2(items, refs, tin_loc, npi_loc):
     return out
 
 
-def extract2(name, outdir):
+def extract2(name, outdir, out_name="uhc-choice-plus-npi.json", reuse_npis=False):
     import hospital_rates as H
     os.makedirs(outdir, exist_ok=True); t0 = time.time()
     npdoc = os.path.join(ROOT, "provenance", "insurer-rates", "hospital-npis.json")
-    hospital_npis(npdoc)
+    if not (reuse_npis and os.path.exists(npdoc)): hospital_npis(npdoc)
     nd = json.load(open(npdoc))
     npi_loc = {}
     for l in nd["locations"]:
@@ -315,7 +315,7 @@ def extract2(name, outdir):
            "items_for_listed_codes": len(items), "references_kept": len(refs),
            "row_fields": ["code", "location", "via", "negotiated_type", "negotiated_rate", "billing_class", "service_codes", "modifiers", "expiration_date",
                           "npi_or_npis", "tin", "business_name", "groups_matched"], "rows": rows, "institutional_npis": who}
-    json.dump(doc, open(os.path.join(outdir, "uhc-choice-plus-npi.json"), "w"), separators=(",", ":"))
+    json.dump(doc, open(os.path.join(outdir, out_name), "w"), separators=(",", ":"))
     print(seen, "items;", len(refs), "references;", len(rows), "rows;", sum(1 for r in rows if r[5] == "institutional"), "institutional;", doc["seconds"], "s")
 
 
@@ -383,6 +383,7 @@ if __name__ == "__main__":
     if "--list" in sys.argv: list_or_report(sys.argv[sys.argv.index("--list") + 1])
     elif "--extract" in sys.argv: extract(sys.argv[2], sys.argv[3])
     elif "--extract2" in sys.argv: extract2(sys.argv[2], sys.argv[3])
+    elif "--extract2-file" in sys.argv: extract2(sys.argv[2], sys.argv[3], out_name=sys.argv[4], reuse_npis=True)
     elif "--npis" in sys.argv: hospital_npis(sys.argv[2])
     elif "--selftest" in sys.argv: selftest(); selftest2()
     else: print(__doc__)
