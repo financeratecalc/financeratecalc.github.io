@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Check my page: are the official amounts on it still in force? | FinanceRateCalc</title>
+<meta name="description" content="Enter the address of a page you publish. Every US official amount on it that we track (401(k) limit, standard deduction, Social Security, loan limits, state minimum wages) is marked in force or out of date, with the agency source.">
+<link rel="canonical" href="https://financeratecalc.com/check-my-page.html">
+<style>
+body{background:#08090c;color:#e8e4da;font-family:'DM Sans',sans-serif;margin:0;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 70px}
+h1{font-family:'Fraunces',Georgia,serif;font-size:30px;color:#f5f2ea;line-height:1.18;margin:8px 0 12px}
+h2{font-family:'Fraunces',Georgia,serif;font-size:20px;color:#f5f2ea;margin:34px 0 10px}
+.kicker{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:#C8A84B;text-transform:uppercase}
+.sub{color:#cbc7bb;font-size:15.5px} a{color:#C8A84B}
+.card{border:1px solid #23262e;border-radius:12px;padding:16px 18px;background:#0d0f14;margin:12px 0;font-size:15px}
+.mono{font-family:'DM Mono',monospace;font-size:12.5px}
+.pill{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;padding:2px 8px;border-radius:20px;margin-right:6px}
+.p-pass{background:rgba(95,180,162,.14);color:#5fb4a2}.p-q{background:rgba(200,168,75,.14);color:#C8A84B}.p-o{background:rgba(201,111,111,.14);color:#c96f6f}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th,td{border:1px solid #23262e;padding:9px 10px;text-align:left}th{background:#0d0f14;font-family:'DM Mono',monospace;font-size:11px;color:#C8A84B}
+.limit{border:1px solid #c96f6f;border-radius:12px;padding:15px 18px;color:#cbc7bb;font-size:14px;margin:18px 0}
+input,textarea,select{width:100%;box-sizing:border-box;background:#0d0f14;border:1px solid #23262e;border-radius:8px;color:#e8e4da;padding:10px;font-family:'DM Sans',sans-serif;font-size:14px;margin:6px 0 12px}
+button{background:#C8A84B;color:#000;border:0;border-radius:9px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+label{font-size:13px;color:#a5a094}
+.small{font-size:13px;color:#a5a094}
+form.pc{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}form.pc input{flex:1 1 280px;padding:10px;font-size:16px;border-radius:6px;border:1px solid #555;background:#1b1a17;color:inherit}
+form.pc button{padding:10px 18px;font-size:16px;border-radius:6px;border:0;background:#c8a84b;color:#1b1a17;font-weight:600;cursor:pointer}
+form.pc button:focus-visible,form.pc input:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
+.hit{border-left:4px solid #666;padding:8px 12px;margin:10px 0;background:rgba(255,255,255,.03)}
+.hit.stale{border-color:#ff8a80}.hit.soon{border-color:#c8a84b}.hit.ok{border-color:#6fcf97}.hit.future{border-color:#8fb4ff}.hit.dated{border-color:#888}
+.hit q{display:block;font-size:14px;color:#c9c4b6;margin-top:4px}td,th{vertical-align:top;text-align:left;padding:6px 8px}</style></head><body><nav data-frc-nav="1" aria-label="Site" style="font-family:system-ui,sans-serif;font-size:12.5px;padding:8px 16px;background:#0b0d12;border-bottom:1px solid rgba(255,255,255,.08);display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a href="/" style="color:#C8A84B;font-weight:700;text-decoration:none">FinanceRateCalc</a><a href="/fha-denial-rates-top-100.html" style="color:rgba(255,255,255,.7);text-decoration:none">Lenders</a><a href="/fha-denial-rates-by-state.html" style="color:rgba(255,255,255,.7);text-decoration:none">States</a><a href="/metro-gaps.html" style="color:rgba(255,255,255,.7);text-decoration:none">Metros</a><a href="/check-answer.html" style="color:rgba(255,255,255,.7);text-decoration:none">Check an answer</a><a href="/corrections.html" style="color:rgba(255,255,255,.7);text-decoration:none">Corrections</a><a href="/about.html" style="color:rgba(255,255,255,.7);text-decoration:none">About</a></nav>
+<div class="wrap">
+<h1>Check my page</h1>
+<p>Enter the address of a page you publish, or one you rely on. We read it once and mark every official US amount on it that we track &mdash; 97 amounts, such as the 401(k) limit, the standard deduction, the Social Security wage base, FHA and conforming loan limits and state minimum wages &mdash; as in force on today&rsquo;s date or out of date, with the agency document. On 1 January 2027 many of these amounts change on the same day.</p>
+<form class="pc" id="pc-form"><label for="pc-url" class="small" style="flex-basis:100%">Page address</label>
+<input id="pc-url" type="url" required placeholder="https://www.example.com/401k-limits" autocomplete="url">
+<button type="submit">Check this page</button></form>
+<div id="pc-status" role="status" aria-live="polite"></div>
+<div id="pc-out"></div>
+<h2>What is checked, and what is not</h2>
+<p>Only the amounts in our table, and only where a word about the subject (for example &ldquo;401(k)&rdquo; or &ldquo;standard deduction&rdquo;) is in the same paragraph or table row, so 24,500 square feet is left alone. An amount labelled with its own past year (&ldquo;the 2025 limit was&rdquo;) is reported as an old year&rsquo;s amount, not as an error. A page with no finding is not certified correct: other numbers and sentences on it are not looked at. These are the same rules as the <a href="figure-check.html">FRC Figure Check</a> browser extension; the definition is <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/page-check/DEFINITION.md">published</a>.</p>
+<h2 id="privacy">Privacy</h2>
+<p>The address you enter is sent to our server, which fetches that one page and sends its text back to your browser; the checking happens in your browser. We do not store the address or the page, and keep only a daily count of how many pages were fetched. Pages behind a sign-in, pages over 2&nbsp;MB and pages that are drawn entirely by script after loading cannot be read; you will be told so. See <a href="privacy.html">privacy</a>.</p>
+<p class="small">Free, no account. No ads, no affiliates, no lead generation.</p>
+</div>
+<script src="extension/table.js"></script>
+<script>
+(() => {
+  "use strict";
+  const T = self.FRC_TABLE; if (!T) return;
+  const DAY = 864e5;
+  const today = new Date(new Date().toISOString().slice(0, 10) + "T00:00:00Z");
+  const BLOCK = /^(P|LI|TD|TH|DIV|SECTION|ARTICLE|BLOCKQUOTE|H[1-6]|DD|DT)$/;
+  const CURRENT_WORD = /\b(current|currently|today|now|this year)\b/i;
+// --- copied from extension/content.js at build time ---
+  const ents = T.entries.map((e) => {
+    // an hourly rate with cents (state minimum wages): 13.73 or $13.73, not part of a longer number
+    if (e.cents) return { ...e, rx: new RegExp("(?<![\\d.,_])\\$?\\s?" + Number(e.value).toFixed(2).replace(".", "\\.") + "(?!\\d)", "g") };
+    const s = Number(e.value).toLocaleString("en-US");
+    return { ...e, rx: new RegExp("(?<![\\d.,_])\\$?\\s?" + s.replace(/,/g, "[,_]?") + "(?![\\d_]|\\.\\d)", "g") };
+  });
+  function judge(e, ctx) {
+    const low = ctx.toLowerCase();
+    if (!e.keywords.some((k) => low.includes(k))) return null;
+    // a state rate is marked only where its state is named in the same block (or table row)
+    if (e.require && !e.require.every((alts) => alts.some((a) => low.includes(a)))) return null;
+    const from = e.valid_from ? new Date(e.valid_from + "T00:00:00Z") : null;
+    const to = new Date(e.valid_to + "T00:00:00Z");
+    const years = (ctx.match(/(?<!\d)(20\d{2})(?!\d)/g) || []).map(Number);
+    const own = to.getUTCFullYear();
+    if (from && today < from) return { cls: "future", head: "Not yet in force", text: `${e.meaning}, in force from ${e.valid_from}.` };
+    if (today <= to) {
+      const days = Math.round((to - today) / DAY);
+      const next = e.next ? ` From ${e.next_from}: ${e.next}.` : "";
+      return { cls: days <= 45 && e.next ? "soon" : "ok", head: days <= 45 && e.next ? `Changes in ${days} days` : "In force",
+               text: `${e.meaning}, in force until ${e.valid_to}.${next}` };
+    }
+    // A tax-year amount (standard deduction, foreign earned income exclusion) still applies to that year's return, which is
+    // filed in the following year: until 15 April it is shown as last year's amount, not as out of date.
+    if (e.tax_year && today < new Date(Date.UTC(own + 1, 3, 16)) && !years.some((y) => y > own))
+      return { cls: "dated", head: `Tax year ${own} amount`, text: `${e.meaning}: the amount for tax year ${own} returns, filed in ${own + 1}. For tax year ${own + 1}: ${e.now}.` };
+    // past its date: an old amount, unless the text says which year it belongs to and does not call it current
+    if (years.includes(own) && !years.some((y) => y > own) && !CURRENT_WORD.test(ctx))
+      return { cls: "dated", head: `A ${own} amount`, text: `${e.meaning}. Correct for ${own}; no longer in force.` };
+    // the table's newest known amount may itself be past its year by the time the reader looks: say so instead of calling it current
+    const now = today.getUTCFullYear() > e.now_year ? `the amount for ${today.getUTCFullYear()} (newest in this table: ${e.now}); see the agency source` : e.now;
+    return { cls: "stale", head: "Out of date", text: `${e.meaning}, in force until ${e.valid_to}. Now: ${now}.` };
+  }
+  function blockText(node) {
+    // in a table, the subject is in the row's first cell or in the heading above the table, and the year is in this
+    // cell's column header: read those, and not the other columns' headers
+    const cell = node.parentElement && node.parentElement.closest("td,th");
+    if (cell) {
+      const tr = cell.closest("tr"), table = cell.closest("table");
+      const head = table && (table.querySelector("thead tr") || table.querySelector("tr"));
+      const col = head && head !== tr ? head.children[[...tr.children].indexOf(cell)] : null;
+      let above = "", n = table, k = 0;
+      while (n && k < 3 && !above) { n = n.previousElementSibling || (n.parentElement && n.parentElement.previousElementSibling); k++; if (n && /^(H[1-6]|P|CAPTION)$/.test(n.tagName)) above = n.textContent || ""; }
+      const cap = (table && table.querySelector("caption") && table.querySelector("caption").textContent) || "";
+      const first = tr && tr.children[0] && tr.children[0] !== cell ? tr.children[0].textContent : "";
+      return [first, cell.textContent, col ? col.textContent : "", cap, above].join(" | ");
+    }
+    let n = node.parentElement;
+    while (n && !BLOCK.test(n.tagName)) n = n.parentElement;
+    return ((n || node.parentElement).textContent || "");
+  }
+// --- end of copied code ---
+  const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+  const ORDER = { stale: 0, soon: 1, future: 2, dated: 3, ok: 4 };
+  function check(doc) {
+    doc.querySelectorAll("script,style,noscript,template,svg,textarea,select,code,pre").forEach((n) => n.remove());
+    const out = [], seen = new Set();
+    const w = doc.createTreeWalker(doc.body || doc.documentElement, 4);
+    let tn;
+    while ((tn = w.nextNode())) {
+      const text = tn.nodeValue;
+      if (!text || text.length < 4 || !/\d{4}/.test(text.replace(/[,_]/g, ""))) continue;
+      const bt = blockText(tn).replace(/\s+/g, " ");
+      for (const e of ents) {
+        e.rx.lastIndex = 0; let m;
+        while ((m = e.rx.exec(text))) {
+          const at = bt.indexOf(m[0]);
+          const ctx = at >= 0 ? bt.slice(Math.max(0, at - 160), at + m[0].length + 160) : bt.slice(0, 400);
+          const j = judge(e, ctx); if (!j) continue;
+          const key = e.meaning + "|" + ctx; if (seen.has(key)) continue; seen.add(key);
+          out.push({ amount: m[0].trim(), j, src: e.source, ctx: (at > 160 ? "\u2026" : "") + ctx.trim() + "\u2026" });
+        }
+      }
+    }
+    return out.sort((a, b) => ORDER[a.j.cls] - ORDER[b.j.cls]);
+  }
+  window.FRC_PAGE_CHECK = check;
+  const form = document.getElementById("pc-form"), st = document.getElementById("pc-status"), box = document.getElementById("pc-out");
+  form.addEventListener("submit", async (ev) => {
+    ev.preventDefault(); box.innerHTML = ""; st.textContent = "Reading the page\u2026";
+    const url = document.getElementById("pc-url").value.trim();
+    let r;
+    try { r = await (await fetch("https://frc-mcp.ziyetis.workers.dev/page-fetch?url=" + encodeURIComponent(url))).json(); }
+    catch { st.textContent = "Our server could not be reached. Try again in a minute."; return; }
+    if (!r.ok) { st.textContent = r.error || "The page could not be read."; return; }
+    const doc = new DOMParser().parseFromString(r.html, "text/html");
+    const words = ((doc.body && doc.body.textContent) || "").trim().split(/\s+/).length;
+    const hits = check(doc);
+    const cnt = (c) => hits.filter((h) => h.j.cls === c).length;
+    if (!hits.length) {
+      st.textContent = words < 150 ? "Very little text came back from this page (it may be drawn by script after loading, or need a sign-in), so it could not be checked properly."
+        : "None of the amounts we track were found on this page. That does not mean the page is correct; only those amounts are looked at.";
+      return;
+    }
+    st.textContent = `${hits.length} amount${hits.length > 1 ? "s" : ""} found: ${cnt("stale")} out of date, ${cnt("soon")} changing within 45 days, ${cnt("ok")} in force, ${cnt("future")} not yet in force, ${cnt("dated")} labelled with an old year.` + (r.truncated ? " Only the first 2 MB of the page was read." : "");
+    box.innerHTML = hits.map((h) => `<div class="hit ${h.j.cls}"><strong>${E(h.amount)} &mdash; ${E(h.j.head)}</strong><br>${E(h.j.text)} <a href="${E(h.src)}" rel="noopener">Agency source</a><q>${E(h.ctx)}</q></div>`).join("");
+  });
+})();
+</script>
+</body></html>

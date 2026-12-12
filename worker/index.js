@@ -1606,7 +1606,7 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
   "Access-Control-Allow-Headers": "Content-Type, Mcp-Session-Id, MCP-Protocol-Version, Authorization",
   "Access-Control-Expose-Headers": "Mcp-Session-Id" };
 const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "Content-Type": "application/json", ...CORS } });
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.71.1" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.72.0" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
@@ -2204,6 +2204,36 @@ async function siteHome(request) {
 const apiCatalog = request => new Response(request.method === "HEAD" ? null : JSON.stringify(API_CATALOG), { status: 200,
   headers: { "Content-Type": 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"', "Link": '</.well-known/api-catalog>; rel="api-catalog"', "Cache-Control": "public, max-age=3600", ...CORS } });
 
+
+// Page check (v1.72.0): fetch one public web page that a reader names, for check-my-page.html to read in the reader's own
+// browser. Only the count of fetches is kept (as "page-check"); the address and the page are not stored. Public http(s)
+// pages only, at most 2 MB, 10 seconds; the page's scripts never run (the browser parses the returned HTML as inert text).
+const PAGE_MAX = 2000000;
+async function pageFetch(raw, env, ctx) {
+  let u;
+  try { u = new URL(String(raw || "").trim()); } catch { return json({ ok: false, error: "Enter a full address that starts with https:// or http://." }, 400); }
+  if (!/^https?:$/.test(u.protocol)) return json({ ok: false, error: "Only http and https pages can be checked." }, 400);
+  if (u.username || u.password || (u.port && u.port !== "80" && u.port !== "443")) return json({ ok: false, error: "Addresses with a user name or an unusual port cannot be checked." }, 400);
+  const h = u.hostname.toLowerCase();
+  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || /^\[|^(0|10|127|169\.254|192\.168)\.|^172\.(1[6-9]|2\d|3[01])\.|^\d+$/.test(h) || !h.includes("."))
+    return json({ ok: false, error: "Only public web pages can be checked." }, 400);
+  const ac = new AbortController(); const timer = setTimeout(() => ac.abort(), 10000);
+  try {
+    const r = await fetch(u.toString(), { redirect: "follow", signal: ac.signal, cf: { cacheTtl: 600, cacheEverything: true },
+      headers: { "User-Agent": "FinanceRateCalc-PageCheck/1.0 (+https://financeratecalc.com/check-my-page.html)", "Accept": "text/html,application/xhtml+xml,text/plain;q=0.8" } });
+    const type = r.headers.get("content-type") || "";
+    if (!r.ok) return json({ ok: false, status: r.status, error: `The site answered with status ${r.status}, so the page could not be read.` }, 502);
+    if (!/html|text\/plain/i.test(type)) return json({ ok: false, error: "That address is not a web page (it returned " + (type.split(";")[0] || "an unknown type") + ")." }, 415);
+    const reader = r.body.getReader(); const chunks = []; let n = 0, truncated = false;
+    while (true) { const { done, value } = await reader.read(); if (done) break; n += value.length; if (n > PAGE_MAX) { chunks.push(value.slice(0, value.length - (n - PAGE_MAX))); truncated = true; try { await reader.cancel(); } catch {} break; } chunks.push(value); }
+    const buf = new Uint8Array(Math.min(n, PAGE_MAX)); let o = 0; for (const c of chunks) { buf.set(c, o); o += c.length; }
+    const job = tally(env, "page-check", "fetch"); if (ctx && ctx.waitUntil) ctx.waitUntil(job);
+    return json({ ok: true, url: u.toString(), final_url: r.url, status: r.status, content_type: type, bytes: o, truncated, html: new TextDecoder("utf-8").decode(buf) });
+  } catch (e) {
+    return json({ ok: false, error: e && e.name === "AbortError" ? "The page took longer than 10 seconds to answer." : "The page could not be reached." }, 502);
+  } finally { clearTimeout(timer); }
+}
+
 const WORKER = {
   async scheduled(event, env, ctx) { ctx.waitUntil(radarTick(env).catch(() => null)); },
   async fetch(request, env, ctx) {
@@ -2221,6 +2251,7 @@ const WORKER = {
       return fetch(request);
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    if (path === "/page-fetch" && request.method === "GET") return pageFetch(new URL(request.url).searchParams.get("url"), env, ctx);
     if (path.startsWith("/radar/")) return radarHTTP(request, env, path);
     if (path.startsWith("/witness/")) return witnessHTTP(request, env, path);
     if ((path.startsWith("/statement/") || path === "/statement-key") && request.method === "GET") return statementHTTP(request, env, path, new URL(request.url));
