@@ -327,7 +327,7 @@ function namedDocuments(t) {
   return out;
 }
 // Source documents each rule rests on (for DOCUMENT_ID_MISMATCH). HUD letters are matched by id; FR cites only by issuer.
-const RULE_DOCS = { "hud-ml-2023-05-annual-mip": { doc: "HUD-ML-2023-05", issuer: "HUD" }, "fha-forward-loan-limits-2026": { doc: "HUD-ML-2025-23", issuer: "HUD" },
+const RULE_DOCS = { "hud-ml-2023-05-annual-mip": { doc: "HUD-ML-2023-05", issuer: "HUD" }, "fha-forward-loan-limits-2026": { doc: "HUD-ML-2025-23", issuer: "HUD" }, "fha-forward-loan-limits-2027": { doc: "HUD news release No. 26-103", issuer: "HUD" },
   "fhfa-conforming-loan-limits-2026": { doc: "FHFA news release 2025-11-25", issuer: "FHFA" }, "irs-retirement-plan-limits-2027": { doc: "IRS News Release IR-2026-136 / Notice 2026-66", issuer: "IRS" }, "fhfa-conforming-loan-limits-2027": { doc: "FHFA news release 2026-11-24", issuer: "FHFA" }, "cfpb-hoepa-qm-thresholds-2026": { doc: "90 FR, docket 2025-22773", issuer: "CFPB" }, "va-funding-fee-2023-04-07": { doc: "38 U.S.C. 3729 as amended by P.L. 116-23", issuer: "VA" },
   "fannie-du-minimum-credit-score-2025-11-16": { doc: "Fannie Mae Selling Guide Announcement SEL-2025-09", issuer: "Fannie Mae" } };
 const ruleSlug = id => String(id).replace(/^frc:rule:/, "");

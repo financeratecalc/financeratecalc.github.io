@@ -55,6 +55,7 @@ jobs:
       - name: Commit
         run: |
           git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
-          git add data/auto-rate-series.json provenance/auto-rate-series/trusts.json
+          python scripts/build_hf_auto_mirror.py
+          git add data/auto-rate-series.json provenance/auto-rate-series/trusts.json data/hf-mirrors/us-car-loan-rates-by-credit-score
           git commit -m "car loan rate series run [skip ci]" || echo "nothing to commit"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done

@@ -1,0 +1,40 @@
+name: Hugging Face mirror on push
+on:
+  schedule:
+    - cron: "47 9 * * *"   # daily: data workflows commit with [skip ci], so a push alone would miss their refreshes
+  push:
+    branches: [main]
+    paths: ["data/hf-mirrors/us-car-loan-rates-by-credit-score/**"]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q huggingface_hub
+      - name: Upload the folder to FinanceRateCalc/us-car-loan-rates-by-credit-score
+        env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
+        run: |
+          python - <<'PY'
+          import os, traceback, json, time
+          res = {"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+          try:
+              from huggingface_hub import HfApi
+              api = HfApi(token=os.environ["HF_TOKEN"]); repo = "FinanceRateCalc/us-car-loan-rates-by-credit-score"
+              api.create_repo(repo, repo_type="dataset", exist_ok=True)
+              api.upload_folder(folder_path="data/hf-mirrors/us-car-loan-rates-by-credit-score", repo_id=repo, repo_type="dataset",
+                                commit_message="refresh from " + os.environ.get("GITHUB_SHA", "")[:10])
+              res["ok"] = repo
+          except BaseException:
+              res["error"] = traceback.format_exc()[-1500:]
+          os.makedirs("provenance/hf", exist_ok=True); json.dump(res, open("provenance/hf/car-loan-mirror-last.json", "w"), indent=1)
+          PY
+      - name: Commit result
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add provenance/hf/car-loan-mirror-last.json
+          git commit -m "hf car loan mirror result [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done

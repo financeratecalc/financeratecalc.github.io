@@ -41,6 +41,9 @@ E.append(ev("2027-01-02", "Pre-registered re-scan: how much public code still ca
 if "frc:rule:fhfa-conforming-loan-limits-2027" in rules:
     E.append(ev("2026-11-28", "Published: 2027 conforming loan limit rule file (FHFA announced on 2026-11-24)", "frc:rule:fhfa-conforming-loan-limits-2027", "published",
                 "FHFA announced the 2027 values on 2026-11-24, the date this calendar expected. The rule file was published four days later, not the same day as planned, because nothing checked the date when it passed; a check now does (scripts/check_rule_calendar_due.py).", "recorded"))
+if "frc:rule:fha-forward-loan-limits-2027" in rules:
+    E.append(ev("2026-12-12", "Published: 2027 FHA forward loan limit rule file (HUD announced on 2026-12-04)", "frc:rule:fha-forward-loan-limits-2027", "published",
+                "HUD announced the 2027 FHA forward and HECM limits on 2026-12-04 by news release, without a numbered Mortgagee Letter. The calendar expected 2026-12-10; the due-date check flagged the missing file on 2026-12-12 and it was published that day.", "recorded"))
 E = sorted(E, key=lambda e: (e["date"] or "9999", e["title"]))
 pred = "Prediction (2026-10-18): on 2027-01-02 at least 20 public GitHub repositories will present a 2026 conforming or FHA limit as the current value."
 out = {"generated": today.isoformat(), "purpose": "Every date on which a US mortgage rule constant stops being valid or its replacement is expected, from FinanceRateCalc's dated rule files. Subscribe: rule-calendar.ics. Not legal advice; expected dates are patterns of recent years, not commitments.",
