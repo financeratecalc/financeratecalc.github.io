@@ -1,0 +1,37 @@
+# Directory listings for the FinanceRateCalc MCP server (Claude and ChatGPT)
+
+Prepared 2026-12-12. Submitted by the site's owner from his own accounts; this file holds the listing text so it is the same on
+both directories and reviewable here.
+
+Server: https://frc-mcp.ziyetis.workers.dev (Streamable HTTP, port 443, no sign-in; public data only)
+Tools: 24, each with a title and readOnlyHint: true (none writes or deletes). Documentation: https://financeratecalc.com/mcp-server.html
+Privacy policy: https://financeratecalc.com/privacy.html   Support contact: press@financeratecalc.com
+
+## Claude Connectors Directory (claude.ai/directory/manage -> Submit new -> MCP connector)
+
+1. Connection: paste the server URL above. One URL for all users.
+2. Tools: sync; all 24 should show as read-only. If any is flagged, fix on the server first.
+3. Listing
+   - Name (<=100): FinanceRateCalc: US loan and figure receipts
+   - One-liner (<=200): Check a US mortgage or car loan offer against what lenders actually wrote, work out a loan's true cost, and get official US figures with their source and date.
+   - Description (<=2,000):
+     FinanceRateCalc answers money questions with numbers that carry their source. Every figure comes from a public federal record and is returned with the record, the date and a checkable receipt.
+     What it does:
+     - Where an offer sits: place a mortgage rate or fee among the loans the same lender closed in 2025 (federal HMDA record, 4.5 million loans), or a car loan rate among loans written to borrowers with the same credit score band (loan-level SEC filings, 14 million loans since 2016).
+     - True cost of a loan: rate with fees, cost net of inflation, and what a payment plan's real rate is.
+     - Official figures: dated US figures (conforming and FHA loan limits, IRS retirement and tax limits, Social Security, Medicare) with the issuing document and the dates the figure applies.
+     - Checking a sentence: whether a written claim matches the figure and its stated limits.
+     What it does not do: predict whether anyone will be approved, recommend or rank lenders, or take personal data. Independent: no money from lenders or from the AI companies whose answers it measures.
+   - Categories: Finance; Data & analytics; Research
+   - Documentation URL, privacy policy URL, support contact: as above. Icon: /favicon (gold FRC mark). Slug: financeratecalc
+4. Use cases: (a) "Is this mortgage offer high for this lender?" (b) "What rate do people with my credit score get on a used car loan?" (c) "What is the 2027 conforming loan limit, and where does that come from?" Needs: nothing (no account). Reads data only.
+5. Company: FinanceRateCalc, https://financeratecalc.com, contact press@financeratecalc.com
+6. Authentication: none required.
+7. Data handling: own API over public federal data (CFPB HMDA, SEC EDGAR, IRS, HUD, FHFA, SSA, CMS). No personal health data. No sponsored content.
+8. Test & launch: no credentials needed. Suggested reviewer calls: where_offer_sits (program "conventional", lender name "Rocket Mortgage", rate 6.875, origination charges 4500); where_car_loan_sits (used, score 700, rate 11.9, term 72); get_official_figure ("2027 conforming loan limit"); true_cost_of_loan (300000, 6.5%, 30 years, fees 6000). Owner confirms each tool was run from a Claude conversation as a custom connector first.
+9. Compliance: one point to read carefully before ticking, "financial transactions": no tool moves money. One tool (screen_counterparties) has a paid tier bought by a person on a web page; the tool never takes payment and its description says an agent cannot complete a purchase.
+10. Review and submit.
+
+## ChatGPT app directory (OpenAI Developer Platform -> Apps)
+
+Same server URL, name, one-liner and description. Submission asks for MCP connectivity details, testing guidelines (use the reviewer calls in step 8), directory metadata and country availability (all countries). No payment flows in the app. The OpenAI account used must be the owner's; nothing is paid by or to OpenAI.
