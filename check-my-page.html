@@ -26,17 +26,21 @@ form.pc button{padding:10px 18px;font-size:16px;border-radius:6px;border:0;backg
 form.pc button:focus-visible,form.pc input:focus-visible{outline:2px solid #8fb4ff;outline-offset:2px}
 .hit{border-left:4px solid #666;padding:8px 12px;margin:10px 0;background:rgba(255,255,255,.03)}
 .hit.stale{border-color:#ff8a80}.hit.soon{border-color:#c8a84b}.hit.ok{border-color:#6fcf97}.hit.future{border-color:#8fb4ff}.hit.dated{border-color:#888}
+.s{border-left:3px solid #444;padding:8px 12px;margin:10px 0;background:rgba(255,255,255,.03)}.s.ok{border-left-color:#5fb4a2}.s.warn{border-left-color:#e8c25a}.s.bad{border-left-color:#e8845a}.s p{margin:0 0 6px}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:5px;margin:2px 6px 2px 0;border:1px solid #444;color:#a5a094}.tag.ok{color:#5fb4a2}.tag.warn{color:#e8c25a}.tag.bad{color:#e8845a}
+.f{font-size:13.5px;color:#cfcbc0;margin:3px 0}.meta{font-size:13px;color:#a5a094}
 .hit q{display:block;font-size:14px;color:#c9c4b6;margin-top:4px}td,th{vertical-align:top;text-align:left;padding:6px 8px}</style></head><body><nav data-frc-nav="1" aria-label="Site" style="font-family:system-ui,sans-serif;font-size:12.5px;padding:8px 16px;background:#0b0d12;border-bottom:1px solid rgba(255,255,255,.08);display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a href="/" style="color:#C8A84B;font-weight:700;text-decoration:none">FinanceRateCalc</a><a href="/fha-denial-rates-top-100.html" style="color:rgba(255,255,255,.7);text-decoration:none">Lenders</a><a href="/fha-denial-rates-by-state.html" style="color:rgba(255,255,255,.7);text-decoration:none">States</a><a href="/metro-gaps.html" style="color:rgba(255,255,255,.7);text-decoration:none">Metros</a><a href="/check-answer.html" style="color:rgba(255,255,255,.7);text-decoration:none">Check an answer</a><a href="/corrections.html" style="color:rgba(255,255,255,.7);text-decoration:none">Corrections</a><a href="/about.html" style="color:rgba(255,255,255,.7);text-decoration:none">About</a></nav>
 <div class="wrap">
 <h1>Check my page</h1>
 <p>Enter the address of a page you publish, or one you rely on. We read it once and mark every official US amount on it that we track &mdash; 97 amounts, such as the 401(k) limit, the standard deduction, the Social Security wage base, FHA and conforming loan limits and state minimum wages &mdash; as in force on today&rsquo;s date or out of date, with the agency document. On 1 January 2027 many of these amounts change on the same day.</p>
+<p>If the page cites FinanceRateCalc or uses one of our figures (such as the 2025 FHA denial rate), each such paragraph is also checked against our published figure: is it our current value, does it keep the year and the &ldquo;FHA&rdquo; it needs, and does the sentence ask the number to say something it cannot, such as one applicant&rsquo;s odds.</p>
 <form class="pc" id="pc-form"><label for="pc-url" class="small" style="flex-basis:100%">Page address</label>
 <input id="pc-url" type="url" required placeholder="https://www.example.com/401k-limits" autocomplete="url">
 <button type="submit">Check this page</button></form>
 <div id="pc-status" role="status" aria-live="polite"></div>
 <div id="pc-out"></div>
 <h2>What is checked, and what is not</h2>
-<p>Only the amounts in our table, and only where a word about the subject (for example &ldquo;401(k)&rdquo; or &ldquo;standard deduction&rdquo;) is in the same paragraph or table row, so 24,500 square feet is left alone. An amount labelled with its own past year (&ldquo;the 2025 limit was&rdquo;) is reported as an old year&rsquo;s amount, not as an error. A page with no finding is not certified correct: other numbers and sentences on it are not looked at. These are the same rules as the <a href="figure-check.html">FRC Figure Check</a> browser extension; the definition is <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/page-check/DEFINITION.md">published</a>.</p>
+<p>Only the amounts in our table, and only where a word about the subject (for example &ldquo;401(k)&rdquo; or &ldquo;standard deduction&rdquo;) is in the same paragraph or table row, so 24,500 square feet is left alone. An amount labelled with its own past year (&ldquo;the 2025 limit was&rdquo;) is reported as an old year&rsquo;s amount, not as an error. A page with no finding is not certified correct: other numbers and sentences on it are not looked at. These are the same rules as the <a href="figure-check.html">FRC Figure Check</a> browser extension, and for our own figures the same rules as <a href="check-answer.html">Check an answer</a>; the definition is <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/page-check/DEFINITION.md">published</a>.</p>
 <h2 id="privacy">Privacy</h2>
 <p>The address you enter is sent to our server, which fetches that one page and sends its text back to your browser; the checking happens in your browser. We do not store the address or the page, and keep only a daily count of how many pages were fetched. Pages behind a sign-in, pages over 2&nbsp;MB and pages that are drawn entirely by script after loading cannot be read; you will be told so. See <a href="privacy.html">privacy</a>.</p>
 <p class="small">Free, no account. No ads, no affiliates, no lead generation.</p>
@@ -103,6 +107,90 @@ form.pc button:focus-visible,form.pc input:focus-visible{outline:2px solid #8fb4
     return ((n || node.parentElement).textContent || "");
   }
 // --- end of copied code ---
+// --- copied from check-answer.html at build time ---
+  var VERIFY = "https://frc-mcp.ziyetis.workers.dev/verify?r=", IX = null;
+  var RX={
+ pred:/\b(you|your|yours)\b[^.]{0,80}\b(denied|approved|rejected|chance|odds|likely|probability|qualify)\b|\b(will|would|going to) (be )?(denied|approved|rejected)\b|\b(chance|odds|probability) of (being |getting )?(denied|approved)/i,
+ reco:/\b(best|worst|top|safest) lenders?\b|\b(avoid|choose|pick|go with|apply (to|with|at)|recommend|stick with|switch to)\b[^.]{0,60}\b(lender|them|it|bank|company)\b|\byou should (apply|avoid|choose|use|go)\b/i,
+ causal:/\b(because of|caused by|causes?|leads? to|results? in|due to|the reason (is|was)|makes? (it|them) (more|less) likely)\b/i,
+ legal:/\b(discriminat\w*|illegal\w*|unlawful\w*|violat\w*|redlin\w*|fair lending violation|broke the law)\b/i,
+ broad:/\b(all|of|every) (us |u\.s\. |american )?(mortgage|home loan|loan) (applications|applicants|loans|borrowers)\b/i,
+ widest:/\b(widest|largest|biggest|highest) [^.]{0,40}\b(in the (us|u\.s\.|united states|country|nation)|nationwide|in america)\b/i,
+ receipt:/⟦?FRC:([a-z0-9-]+):([^:⟧\s]+):([a-f0-9]{8})(?::([a-z][0-9]{4}))?⟧?/ig,
+ num:/\$\s?\d{1,3}(?:,\d{3})+|\$\s?\d+(?:\.\d+)?|\b\d{1,3}(?:\.\d+)?\s?(?:%|percent|pp|percentage points?|points?)|\b\d{1,3}(?:,\d{3})+\b|\b\d+(?:\.\d+)?x\b/ig
+};
+function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function sentences(t){return t.replace(/\r/g,'').split(/(?<=[.!?])\s+(?=[A-Z0-9"⟦(])|\n+/).map(function(s){return s.trim();}).filter(Boolean);}
+function normNum(raw){var s=raw.toLowerCase().replace(/\s/g,'');var m;
+ if((m=/^\$(\d[\d,]*)(?:\.(\d+))?$/.exec(s)))return {kind:'usd',v:parseInt(m[1].replace(/,/g,''),10),raw:raw};
+ if((m=/^(\d+(?:\.\d+)?)(%|percent)$/.exec(s)))return {kind:'pct',v:parseFloat(m[1]),raw:raw};
+ if((m=/^(\d+(?:\.\d+)?)(pp|percentagepoints?|points?)$/.exec(s)))return {kind:'pp',v:parseFloat(m[1]),raw:raw};
+ if((m=/^(\d+(?:\.\d+)?)x$/.exec(s)))return {kind:'x',v:parseFloat(m[1]),raw:raw};
+ if((m=/^(\d[\d,]+)$/.exec(s)))return {kind:'int',v:parseInt(m[1].replace(/,/g,''),10),raw:raw};
+ return null;}
+function sameVal(disp,n){var d=disp.toLowerCase();var m;
+ if(n.kind==='pct'&&(m=/^(\d+(?:\.\d+)?)%$/.exec(d)))return Math.abs(parseFloat(m[1])-n.v)<0.051;
+ if((n.kind==='pp'||n.kind==='pct')&&(m=/^(\d+(?:\.\d+)?)pp$/.exec(d)))return Math.abs(parseFloat(m[1])-n.v)<0.051;
+ if(n.kind==='x'&&(m=/^(\d+(?:\.\d+)?)x$/.exec(d)))return Math.abs(parseFloat(m[1])-n.v)<0.051;
+ return false;}
+function words(s){return s.toLowerCase().replace(/[^a-z0-9.&'\- ]/g,' ').split(/\s+/).filter(Boolean);}
+function matchFigure(n,sent){var w=words(sent),ws=new Set(w),cands=[];
+ for(var i=0;i<IX.figures.length;i++){var f=IX.figures[i]; if(!sameVal(f.value,n))continue;
+  var hit=0; for(var j=0;j<f.names.length;j++){var nm=f.names[j]; if(ws.has(nm)||w.some(function(x){return nm.length>=4&&x.indexOf(nm.slice(0,Math.max(4,nm.length-1)))===0;}))hit++;}
+  if(f.kind==='national'&&!hit&&/\bfha\b/i.test(sent)&&!/\b(lender|metro|state)\b/i.test(sent))hit=0.5;
+  if(hit>0)cands.push({f:f,hit:hit});}
+ if(!cands.length)return null; cands.sort(function(a,b){return b.hit-a.hit}); return cands[0].f;}
+function staleHit(n){for(var i=0;i<IX.stale.length;i++){var s=IX.stale[i],o=s.old.toLowerCase().replace('%','').replace('pp',''); if(!/^\d/.test(o))continue; if((n.kind==='pct'||n.kind==='pp')&&Math.abs(parseFloat(o)-n.v)<0.051&&/[%p]/.test(s.old.toLowerCase())===true)return s; if(n.kind==='pp'&&Math.abs(parseFloat(o)-n.v)<0.051)return s; if(n.kind==='pct'&&s.old.indexOf('%')>=0&&Math.abs(parseFloat(o)-n.v)<0.051)return s;} return null;}
+function ruleHit(n,sent){var low=sent.toLowerCase();for(var i=0;i<IX.rules.length;i++){var r=IX.rules[i];
+ var same=(r.kind==='usd'&&(n.kind==='usd'||n.kind==='int')&&n.v===r.value)||(r.kind==='pct'&&n.kind==='pct'&&Math.abs(n.v-r.value)<0.001);
+ if(!same)continue; if(!r.keywords.some(function(k){return low.indexOf(k)>=0;}))continue; return r;} return null;}
+function tag(cls,txt){return '<span class="tag '+cls+'">'+esc(txt)+'</span>';}
+async function verify(r){try{var j=await (await fetch(VERIFY+encodeURIComponent(r))).json();return j;}catch(e){return {status:'unreachable'};}}
+// --- end of copied code ---
+  async function analyze(text) {
+ var today=new Date().toISOString().slice(0,10), S=sentences(text), html='', c={verified:0,stale:0,unverifiable:0,flags:0,receipts:0};
+ for(var i=0;i<S.length;i++){var s=S[i], finds=[], lvl='';
+  var rc; RX.receipt.lastIndex=0; var rcs=[]; while((rc=RX.receipt.exec(s)))rcs.push(rc[0]);
+  for(var k=0;k<rcs.length;k++){var v=await verify(rcs[k]); c.receipts++;
+   if(v.status==='current'){c.verified++;finds.push({l:'ok',t:'receipt current',d:'Receipt <code>'+esc(rcs[k])+'</code> verifies: this is the publisher\'s figure, unchanged since it was issued'+(v.hash_rule?' (rule '+esc(v.hash_rule)+')':'')+'.'});}
+   else if(v.status==='stale'){c.stale++;lvl='bad';finds.push({l:'bad',t:'receipt stale',d:'Receipt is from before a correction'+(v.correction&&v.correction.date?' ('+esc(v.correction.date)+')':'')+'; current value <b>'+esc(String(v.current_value))+'</b>. <a href="/corrections.html">Corrections log</a>.'});}
+   else if(v.status==='hash-current-value-mismatch'){c.stale++;lvl='bad';finds.push({l:'bad',t:'receipt edited',d:'The receipt is real but the value next to it was changed; the publisher\'s value is <b>'+esc(String(v.current_value))+'</b>.'});}
+   else if(v.status==='unrecognized'){c.flags++;lvl='bad';finds.push({l:'bad',t:'receipt never issued',d:'This publisher never issued a receipt with this hash. A receipt-shaped string that does not verify is the strongest sign of a fabricated citation.'});}
+   else if(v.status==='unreachable'){finds.push({l:'',t:'receipt not checked',d:'The verify service could not be reached from your browser; check it at <a href="'+VERIFY+encodeURIComponent(rcs[k])+'">/verify</a>.'});}
+   else {c.flags++;lvl='bad';finds.push({l:'bad',t:'receipt unknown',d:'The claim id in this receipt does not exist at this publisher ('+esc(String(v.reason||v.status))+').'});}}
+  var sNoR=s.replace(RX.receipt,' ');
+  var nm; RX.num.lastIndex=0; var seen={};
+  while((nm=RX.num.exec(sNoR))){var n=normNum(nm[0]); if(!n||seen[nm[0]])continue; seen[nm[0]]=1;
+   var sh=staleHit(n); if(sh){c.stale++;lvl='bad';finds.push({l:'bad',t:'corrected value',d:'<mark>'+esc(nm[0])+'</mark> is a value this publisher corrected'+(sh.date?' on '+esc(sh.date):'')+'; the current figure is <b>'+esc(sh.now)+'</b>. <a href="'+esc(sh.url||'/corrections.html')+'">Log entry</a>.'});continue;}
+   var rh=ruleHit(n,sNoR); if(rh){ if(rh.valid_to<today&&!rh.current){c.stale++;lvl='bad';finds.push({l:'bad',t:'expired rule value',d:'<mark>'+esc(nm[0])+'</mark> is the '+esc(rh.meaning)+', valid to '+esc(rh.valid_to)+'; now '+esc(rh.replaced_by||'see the rule table')+'. <a href="/rules/">Rule tables</a>.'});}
+     else if(rh.role_check){c.flags++;if(lvl!=='bad')lvl='warn';finds.push({l:'warn',t:'check the role',d:'<mark>'+esc(nm[0])+'</mark> is '+esc(rh.meaning)+'; it is often quoted as a loan limit, which it is not.'});}
+     else {c.verified++;finds.push({l:'ok',t:'current rule value',d:'<mark>'+esc(nm[0])+'</mark> is the '+esc(rh.meaning)+' (valid to '+esc(rh.valid_to)+'; source: <a href="'+esc(rh.source)+'">issuer</a>).'});} continue;}
+   var f=matchFigure(n,sNoR); if(f){c.verified++;var q=[]; if(f.fha&&!/\bfha\b/i.test(sNoR))q.push('FHA'); if(f.period&&sNoR.indexOf(f.period)<0)q.push(f.period); if(/\b(applications|applicants|loans)\b/i.test(sNoR)&&!/decision/i.test(sNoR))q.push('"decisioned"');
+    finds.push({l:'ok',t:'matches a receipted figure',d:'<mark>'+esc(nm[0])+'</mark> is <b>'+esc(f.label)+'</b> (<a href="'+esc(f.url)+'">claim document</a>'+(f.n?', n='+f.n.toLocaleString('en-US'):'')+').'});
+    if(q.length){c.flags++;if(lvl!=='bad')lvl='warn';finds.push({l:'warn',t:'qualifier dropped',d:'The sentence omits '+esc(q.join(', '))+'. Without it the number is made to say more than it measures (QUALIFIER_DELETED).'});} continue;}
+   if(n.kind==='int'&&n.v<2000)continue; c.unverifiable++; finds.push({l:'',t:'not ours',d:'<mark>'+esc(nm[0])+'</mark> is not a figure this publisher issues, or not with this subject; it cannot be verified here.'});}
+  var pats=[['pred','individual prediction','A historical aggregate cannot say what will happen to one application (INDIVIDUAL_PREDICTION_PROHIBITED). Nobody can read your odds off this record.'],['reco','lender recommendation','Observed denial rates are not advice on where to apply; they are unadjusted for who applies where (INDIVIDUAL_PREDICTION_PROHIBITED).'],['causal','causal wording','The record supports association only; "because" and "causes" are the writer\'s addition (CAUSALITY_NOT_ESTABLISHED).'],['legal','legal conclusion','Denial rates establish no legal conclusion (LEGAL_CONCLUSION_NOT_SUPPORTED).'],['broad','scope wider than the record','The figures cover FHA decisioned applications, not all mortgage applicants (SCOPE_TOO_BROAD).'],['widest','superlative beyond coverage','"Widest/largest in the US" is a claim this publisher withdrew on 28 July 2026; the metro spread is the largest among the 184 metros covered, not nationwide.']];
+  for(var p=0;p<pats.length;p++){if(RX[pats[p][0]].test(s)){c.flags++;if(lvl!=='bad')lvl=(pats[p][0]==='causal'?'warn':'bad');finds.push({l:pats[p][0]==='causal'?'warn':'bad',t:pats[p][1],d:pats[p][2]});}}
+  if(!lvl)lvl=finds.some(function(x){return x.l==='ok';})?'ok':'';
+  html+='<div class="s '+lvl+'"><p>'+esc(s)+'</p>'+finds.map(function(x){return '<div class="f">'+tag(x.l,x.t)+' '+x.d+'</div>';}).join('')+(finds.length?'':'<div class="f meta">No figure of ours and no flagged pattern in this sentence.</div>')+'</div>';}
+    return { html: html, c: c, n: S.length };
+  }
+  // paragraphs that cite FinanceRateCalc, carry a receipt, or hold one of our figures (with its subject) or a value we corrected
+  function ourBlocks(doc) {
+    const out = [], seen = new Set();
+    doc.querySelectorAll("p,li,td,th,h1,h2,h3,h4,blockquote,figcaption,dd").forEach((el) => {
+      if (el.querySelector("p,li,td")) return;
+      const t = (el.textContent || "").replace(/\s+/g, " ").trim(); if (t.length < 15 || seen.has(t)) return;
+      const linked = [...el.querySelectorAll("a[href]")].some((a) => /financeratecalc\.com/i.test(a.getAttribute("href")));
+      let ours = linked || /financeratecalc|⟦?FRC:/i.test(t);
+      if (!ours) for (const sn of sentences(t)) { RX.num.lastIndex = 0; let m; const sr = sn.replace(RX.receipt, " ");
+        while ((m = RX.num.exec(sr))) { const n = normNum(m[0]); if (n && (matchFigure(n, sr) || staleHit(n))) { ours = true; break; } } if (ours) break; }
+      if (ours) { seen.add(t); out.push(t); }
+    });
+    return out;
+  }
+  window.FRC_OUR_BLOCKS = async (doc) => { if (!IX) IX = await (await fetch("/assets/check-index.json")).json(); return ourBlocks(doc); };
+  window.FRC_ANALYZE = analyze;
   const E = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
   const ORDER = { stale: 0, soon: 1, future: 2, dated: 3, ok: 4 };
   function check(doc) {
@@ -137,16 +225,23 @@ form.pc button:focus-visible,form.pc input:focus-visible{outline:2px solid #8fb4
     catch { st.textContent = "Our server could not be reached. Try again in a minute."; return; }
     if (!r.ok) { st.textContent = r.error || "The page could not be read."; return; }
     const doc = new DOMParser().parseFromString(r.html, "text/html");
+    const links = [...doc.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")).filter((h) => /financeratecalc\.com/i.test(h));
+    let ours = [], an = null;
+    try { ours = await window.FRC_OUR_BLOCKS(doc.cloneNode(true)); if (ours.length) an = await analyze(ours.join("\n")); } catch { ours = []; }
+    const ourHtml = (links.length || an) ? `<h2>FinanceRateCalc on this page</h2><p class="small">${links.length ? `The page links to FinanceRateCalc ${links.length} time${links.length > 1 ? "s" : ""}: ${[...new Set(links)].map((h) => E(h)).join(", ")}.` : "The page does not link to FinanceRateCalc."}</p>` +
+      (an ? `<p>${an.c.stale || an.c.flags ? `Our figures are made to carry more than they can in ${an.c.stale + an.c.flags} place${an.c.stale + an.c.flags === 1 ? "" : "s"}.` : an.c.verified ? "Every figure of ours found here is current and stays inside what it measures." : "No figure of ours could be matched in these paragraphs."}</p>` + an.html
+          : `<p class="small">No sentence on the page quotes one of our figures; the link is a citation only.</p>`) : "";
     const words = ((doc.body && doc.body.textContent) || "").trim().split(/\s+/).length;
     const hits = check(doc);
     const cnt = (c) => hits.filter((h) => h.j.cls === c).length;
+    box.innerHTML = ourHtml;
     if (!hits.length) {
-      st.textContent = words < 150 ? "Very little text came back from this page (it may be drawn by script after loading, or need a sign-in), so it could not be checked properly."
+      st.textContent = (ourHtml ? "Official amounts: " : "") + words < 150 ? "Very little text came back from this page (it may be drawn by script after loading, or need a sign-in), so it could not be checked properly."
         : "None of the amounts we track were found on this page. That does not mean the page is correct; only those amounts are looked at.";
       return;
     }
     st.textContent = `${hits.length} amount${hits.length > 1 ? "s" : ""} found: ${cnt("stale")} out of date, ${cnt("soon")} changing within 45 days, ${cnt("ok")} in force, ${cnt("future")} not yet in force, ${cnt("dated")} labelled with an old year.` + (r.truncated ? " Only the first 2 MB of the page was read." : "");
-    box.innerHTML = hits.map((h) => `<div class="hit ${h.j.cls}"><strong>${E(h.amount)} &mdash; ${E(h.j.head)}</strong><br>${E(h.j.text)} <a href="${E(h.src)}" rel="noopener">Agency source</a><q>${E(h.ctx)}</q></div>`).join("");
+    box.innerHTML = (ourHtml ? "<h2>Official amounts</h2>" : "") + hits.map((h) => `<div class="hit ${h.j.cls}"><strong>${E(h.amount)} &mdash; ${E(h.j.head)}</strong><br>${E(h.j.text)} <a href="${E(h.src)}" rel="noopener">Agency source</a><q>${E(h.ctx)}</q></div>`).join("") + ourHtml;
   });
 })();
 </script>
