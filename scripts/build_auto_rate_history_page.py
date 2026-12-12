@@ -46,8 +46,10 @@ def page(d):
     S = d["series"]; src = open(os.path.join(ROOT, "claim-audit.html"), encoding="utf-8").read()
     style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}table{border-collapse:collapse;width:100%;margin:12px 0}td,th{border-bottom:1px solid rgba(255,255,255,.12);padding:7px 8px;text-align:right;font-size:14px}td:first-child,th:first-child{text-align:left}</style>")
     nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
-    years = sorted({m[:4] for k in S for m in firm(S[k])})
-    y0, y1 = (years[0], years[-1]) if years else (None, None)
+    # comparison years: the first year from 2017 and the latest year whose 720-and-over used series has six firm months.
+    # 2016 months are drawn only from loans still unpaid when the first 2017 trusts were sold, so they start no comparison.
+    ref = S.get("used|720 and over", {}); full = [y for y in range(2017, 2100) if year_median(ref, y) is not None]
+    y0, y1 = (str(full[0]), str(full[-1])) if full else (None, None)
     rows = ""
     for nu in ("used", "new"):
         for b in BANDS:
@@ -77,10 +79,11 @@ def page(d):
 <h2>Used vehicles</h2>{chart(S, "used")}
 <h2>New vehicles</h2>{chart(S, "new")}
 <h2>First full year against the latest full year</h2>
-<table><thead><tr><th>Vehicle, credit score</th><th>{y0} middle rate</th><th>{y1} middle rate</th><th>Change, points</th><th>Latest firm month</th><th>Its middle rate</th><th>Its loans</th><th>Its median score</th></tr></thead><tbody>{rows}</tbody></table>
+<div style="overflow-x:auto"><table><thead><tr><th>Vehicle, credit score</th><th>{y0} middle rate</th><th>{y1} middle rate</th><th>Change, points</th><th>Latest firm month</th><th>Its middle rate</th><th>Its loans</th><th>Its median score</th></tr></thead><tbody>{rows}</tbody></table></div>
 <p class="small">A year's middle rate is the median of its monthly middle rates, firm months only, and is shown only when the year has at least six firm months. The median score column shows when the mix of borrowers in a band moved.</p>
 <h2>What this is and is not</h2>
 <p>Every auto loan securitization files a loan-level list of its pool with the SEC (form ABS-EE). Each trust is read once, from its first filing, before any loan was paid off, so early payoffs do not bias the rates. Manufacturer-subsidised (subvented) loans are left out. Score bands are used only where the issuer describes its score as a credit bureau score.</p>
+<p>The 2016 months are drawn only from loans that were still unpaid when the first trusts filing these lists were sold in 2017, so they lean towards loans that were not paid off early; they are charted but start no comparison.</p>
 <p>These are loans that were sold into securities, not every car loan, and the mix of issuers changes from year to year: the loan count, trust count and median score of each month are in the data file. The rate is the contract rate reported to investors, not an APR quote, and says nothing about what any one buyer will be offered.</p>
 <p class="small">Data: <a href="/data/auto-rate-series.json">auto-rate-series.json</a> (sealed, sha256 {d['sha256'][:16]}…; every trust read is listed with its filing and the sha256 of the file). Definition registered before the first run: <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/scripts/auto_rate_series.py">scripts/auto_rate_series.py</a>. Months from {d['provisional_from']} on are provisional. Refreshed monthly. Today's rates by band: <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a>; where one rate sits: <a href="/where-does-my-car-loan-sit.html">where does my car loan sit</a>. FinanceRateCalc takes no money from lenders or dealers.</p>
 </main></body></html>

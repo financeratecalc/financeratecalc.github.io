@@ -11,6 +11,8 @@ Contract interest rates on US car loans that were sold into asset-backed securit
 
 - `rates_by_score_now.csv`: loans originated in the 18 months before the run, by new/used and credit score band; percentiles
   5 to 95 of the original interest rate. 997,468 loans; record generated 2026-12-11.
+- `rates_by_score_monthly.csv`: the same figure by month of origination since 2016, from every auto loan trust's first
+  filing (the pool as sold, before early payoffs). Months marked provisional are still filling as later trusts are sold.
 
 Rules (fixed before each first run, in the source repository): subvented (manufacturer-paid) loans are left out; score bands
 are used only where the issuer describes its score as a credit bureau score; a cell needs at least 100 (snapshot) or 300

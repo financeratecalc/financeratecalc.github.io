@@ -65,7 +65,7 @@ def page():
 <ul><li>The score sets the level, not the rate. Among used-car borrowers with scores of 660 to 719, a quarter were written at {lo:.2f}% or less and a quarter at {hi:.2f}% or more. On ${P:,} over {n} months that is ${gap:,.0f} a month, ${gap * n:,.0f} over the loan.</li>
 <li>A good score does not guarantee a good rate. Half of used-car borrowers with scores of 720 and over were written at {t["50"]:.2f}% or less; one in ten was written at {t["90"]:.2f}% or more.</li></ul>
 {extra_sections()}
-<p>To place a rate you were offered among one lender's own loans: <a href="/where-does-my-car-loan-sit.html">where does my car loan rate sit?</a></p>
+<p>To place a rate you were offered among one lender's own loans: <a href="/where-does-my-car-loan-sit.html">where does my car loan rate sit?</a> The same figures month by month since 2016: <a href="/car-loan-rates-history.html">car loan rates by credit score since 2016</a>.</p>
 <h2>What these figures are not</h2>
 <ul>{"".join(f"<li>{x[0].upper() + x[1:]}.</li>" for x in d["does_not_establish"])}
 <li>A market average. These are loans sold into securities by {nshelf} issuers; score bands use the {bureau} that report a credit bureau score. Banks and credit unions that keep their loans are not here.</li>
