@@ -1,6 +1,8 @@
 name: Auto offer distribution (SEC EDGAR loan-level auto loan files)
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "41 2 22 * *"  # monthly, after the month's ABS-EE filings
   push:
     branches: [main]
     paths: ["provenance/auto-offer-distribution/RUN-*"]
@@ -20,6 +22,8 @@ jobs:
         if: always()
         run: |
           git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          python scripts/build_auto_rates_page.py
+          git add auto-loan-rates-by-credit-score.html
           git add data/auto-offer-distribution.json provenance/auto-offer-distribution 2>/dev/null || git add provenance/auto-offer-distribution
           git commit -m "auto offer distribution run [skip ci]" || echo "nothing to commit"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done

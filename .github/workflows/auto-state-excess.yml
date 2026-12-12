@@ -1,6 +1,8 @@
 name: Auto loans by state and like-loan spread (SEC EDGAR loan-level files)
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "13 5 22 * *"  # monthly, after the month's ABS-EE filings
   push:
     branches: [main]
     paths: ["provenance/auto-state-excess/RUN-*"]
@@ -20,6 +22,8 @@ jobs:
         if: always()
         run: |
           git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          python scripts/build_auto_rates_page.py
+          git add auto-loan-rates-by-credit-score.html
           git add data/auto-state-excess.json provenance/auto-state-excess 2>/dev/null || git add provenance/auto-state-excess
           git commit -m "auto state excess run [skip ci]" || echo "nothing to commit"
           for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
