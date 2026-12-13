@@ -401,6 +401,7 @@ def main():
 <div class="field" aria-hidden="false">{field_html}</div>
 <div class="hero-in">
 <h1>Numbers in the dark. Receipts bring the light.</h1>
+<p class="lede" style="margin-bottom:6px"><b>Independent evidence infrastructure for official facts.</b> Every official fact has a source. Every valid fact has a time. Every trusted claim needs evidence. <a href="/mcp-server.html">Listed in the Claude connectors directory.</a></p>
 <p class="lede">AI systems quote statistics with the wrong month, the wrong denominator, or a value the publisher has since revised. Every figure here carries a <b>receipt</b>: a short code that fixes the number to its source file, its definition and its period. Move the light over a number to read its receipt, or <a href="#try">change one digit in the sentence below</a> and watch the receipt catch it.</p>
 {blind_html}
 </div>

@@ -6,6 +6,8 @@ note: The home page of financeratecalc.com as Markdown, generated from the same 
 
 # Numbers in the dark. Receipts bring the light.
 
+**Independent evidence infrastructure for official facts.** Every official fact has a source. Every valid fact has a time. Every trusted claim needs evidence. [Listed in the Claude connectors directory.](https://financeratecalc.com/mcp-server.html)
+
 AI systems quote statistics with the wrong month, the wrong denominator, or a value the publisher has since revised. Every figure here carries a **receipt**: a short code that fixes the number to its source file, its definition and its period. Move the light over a number to read its receipt, or [change one digit in the sentence below](#try) and watch the receipt catch it.
 
 How wrong is our own checker? On sentences written, and answers kept, by someone else it matched **16 of 19** on the first run. [Every blind test, every miss, and how to send your own](https://financeratecalc.com/blind-tests.html).
