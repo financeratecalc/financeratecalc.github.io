@@ -218,4 +218,4 @@ The suite is deterministic and needs only `fetch`. Run it against your own host;
 
 ## Reference verifier
 
-`packages/receipt-verify` (npm: `receipt-verify`, MIT, zero dependencies, Node 18+ or browser): `verify(receipt, { manifest })` returns the four statuses above by reading the publisher's manifest, claim document and hash history — never the publisher's verify endpoint — and works fully offline when the documents are passed in. Its tests run against this repository's own documents in CI.
+`packages/receipt-verify` (JavaScript, MIT, zero dependencies, Node 18+ or browser; not yet published to npm, used from the repository) and `packages/receipt-verify-py` (Python port, standard library only; on every claim document published here both compute the same hashes): `verify(receipt, { manifest })` returns the four statuses above by reading the publisher's manifest, claim document and hash history — never the publisher's verify endpoint — and works fully offline when the documents are passed in. Its tests run against this repository's own documents in CI.
