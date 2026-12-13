@@ -35,3 +35,14 @@ Privacy policy: https://financeratecalc.com/privacy.html   Support contact: pres
 ## ChatGPT app directory (OpenAI Developer Platform -> Apps)
 
 Same server URL, name, one-liner and description. Submission asks for MCP connectivity details, testing guidelines (use the reviewer calls in step 8), directory metadata and country availability (all countries). No payment flows in the app. The OpenAI account used must be the owner's; nothing is paid by or to OpenAI.
+
+## 2026-12-13 resubmission (Claude directory)
+
+Review of 2026-12-12 (automatic): "a safety or privacy claim that the tools contradict". Cause found: the listing said
+the tools refuse income and credit score and do not accept borrower details, while where_car_loan_sits takes an
+optional credit_score and true_cost_of_loan an optional hourly_wage; the permission summary did not mention that a
+licence key given to screen_counterparties is checked with Lemon Squeezy. Tools unchanged (arguments are used only for
+the calculation; the worker stores only a daily count per client and tool). Listing text corrected in four fields
+(description, prerequisites, permission summary, sensitive data types: "Financial information typed by the user") and
+the additional notes; tool list refreshed to the live 24 tools. Resubmitted by the owner 2026-12-13 ~03:18 TRT.
+Earlier round (2026-12-11): missing logo, fixed with https://financeratecalc.com/logo-512.png as Icon URL.
