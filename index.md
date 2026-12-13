@@ -30,18 +30,20 @@ Want the whole chain? [One figure, followed from a HUD report to an AI decision,
 - Computed 262,250 denials of 1,187,606 FHA applications that reached a decision, 2025 federal HMDA record.[Check this receipt](https://financeratecalc.com/verify.html?r=⟦FRC:national-fha-denial-rate-2025:22.1%:ebf6b00b⟧)
 - `⟦FRC:va-national-denial-rate-2025:16.1%:32bdf09e⟧`
 - Computed 115,026 denials of 712,121 VA applications that reached a decision, 2025.[Check this receipt](https://financeratecalc.com/verify.html?r=⟦FRC:va-national-denial-rate-2025:16.1%:32bdf09e⟧)
-- `⟦FRC:official-hud-fhaprod-2026-08-refinance-count:20,681:430660e0⟧`
-- Revised by the publisher HUD printed 20,681 refinance loans endorsed in the month for Aug 2026, then restated it as 20,682 one edition later. The report does not mark the change.[Check this receipt](https://financeratecalc.com/verify.html?r=⟦FRC:official-hud-fhaprod-2026-08-refinance-count:20,681:430660e0⟧)
+- `⟦FRC:official-hud-fhaprod-2026-09-purchase-count:57,186:c6372932⟧`
+- Revised by the publisher HUD printed 57,186 purchase loans endorsed in the month for Sep 2026, then restated it as 57,187 one edition later. The report does not mark the change.[Check this receipt](https://financeratecalc.com/verify.html?r=⟦FRC:official-hud-fhaprod-2026-09-purchase-count:57,186:c6372932⟧)
 
 ## Revision watch: what the publisher changed without saying so
 
-Official reports restate last month’s figures beside this month’s. When the restated number differs from the one first printed, that is a revision — and the report does not flag it. We compare every edition with the one before it and record each change on the original receipt. **3 silent revisions** found so far.
+Official reports restate last month’s figures beside this month’s. When the restated number differs from the one first printed, that is a revision — and the report does not flag it. We compare every edition with the one before it and record each change on the original receipt. **5 silent revisions** found so far.
 
 | Figure (HUD FHA production report) | Period | First printed | Restated as | Where |
 | --- | --- | --- | --- | --- |
 | Purchase loans endorsed in the month | Jul 2026 | 65,328 | 65,327 | Aug 2026 report |
 | Refinance loans endorsed in the month | Jul 2026 | 22,210 | 22,212 | Aug 2026 report |
 | Refinance loans endorsed in the month | Aug 2026 | 20,681 | 20,682 | Sep 2026 report |
+| FHA single-family endorsements in the month, as totalled in Table 4 (this row also restates the prior month, so revisions of the headline count are tracked here) | Sep 2026 | 74,943 | 74,944 | Oct 2026 report |
+| Purchase loans endorsed in the month | Sep 2026 | 57,186 | 57,187 | Oct 2026 report |
 
 [Every official figure and its revision status](https://financeratecalc.com/official-figures.html) · [revision ledger](https://financeratecalc.com/revision-ledger.html) · [revisions feed for machines](https://financeratecalc.com/data/revisions.json)
 
@@ -59,8 +61,8 @@ We count the figure ourselves from the complete public file, with published code
 
 An agency published the figure; we compute nothing. The receipt binds the number to the official document’s hash, its table and row, its period — and records when a later edition changes it.
 
-- HUD’s monthly FHA production report, 3 editions
-- 3 figures already revised by the publisher, unmarked in the report
+- HUD’s monthly FHA production report, 4 editions
+- 5 figures already revised by the publisher, unmarked in the report
 - An endorsement is not an application: the contract says so
 
 ## What carries a receipt today
@@ -70,8 +72,8 @@ An agency published the figure; we compute nothing. The receipt binds the number
 | [FHA denial rates and application outcomes](https://financeratecalc.com/fha-denial-rates-top-100.html) | Computed from the 2025 federal HMDA file | 490 | National, 52 states and territories, 98 lenders, metro gaps, [five outcomes](https://financeratecalc.com/where-fha-applications-end.html) |
 | [VA](https://financeratecalc.com/va-loan-denial-rates-2025.html), [USDA](https://financeratecalc.com/usda-loan-denial-rates-2025.html), [conventional](https://financeratecalc.com/conventional-loan-denial-rates-2025.html) denial rates and outcomes | Computed from the same file | 163 | National, states, five outcomes, one page per program. |
 | [Purchase and refinance denial rates](https://financeratecalc.com/denominator-map.html) | Computed from the same file | 4 | The [denominator map](https://financeratecalc.com/denominator-map.html): every loan purpose, denominator and scope, so a rate quoted without one can be placed |
-| [Official monthly figures](https://financeratecalc.com/official-figures.html) (HUD FHA production and loan performance; Ginnie Mae issuance; SBA 7(a) and 504 approvals) | Restated as printed from the official report | 62 | 12 editions, each bound to the PDF’s SHA-256. [Revision ledger](https://financeratecalc.com/revision-ledger.html): 384 figures compared across editions, 5 changed |
-| **All receipts** |  | **719** | One file for machines: [llms-full.txt](https://financeratecalc.com/llms-full.txt) · signed snapshot in a [public log](https://financeratecalc.com/transparency/log.json) |
+| [Official monthly figures](https://financeratecalc.com/official-figures.html) (HUD FHA production and loan performance; Ginnie Mae issuance; SBA 7(a) and 504 approvals) | Restated as printed from the official report | 77 | 14 editions, each bound to the PDF’s SHA-256. [Revision ledger](https://financeratecalc.com/revision-ledger.html): 439 figures compared across editions, 7 changed |
+| **All receipts** |  | **734** | One file for machines: [llms-full.txt](https://financeratecalc.com/llms-full.txt) · signed snapshot in a [public log](https://financeratecalc.com/transparency/log.json) |
 
 ## We publish our own errors
 
