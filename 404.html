@@ -48,8 +48,12 @@ a{color:#C8A84B;text-decoration:none}.k{font-family:'DM Mono',monospace;font-siz
     var sts={}; ties.forEach(function(x){ var c=tok(x); sts[c.length>1&&c[c.length-1].length===2?c[c.length-1]:'']=1; });
     if(!st && Object.keys(sts).length>1) return null;
     ties.sort(function(a,b){return a.length-b.length;}); return ties[0]; };
-  fetch('/assets/404-manifest.json').then(function(r){return r.json();}).then(function(M){
+  // lender alias (2026-12-13): a lender page asked for under its data slug (rocket-mortgage) goes to the published page (rocket).
+  Promise.all([fetch('/assets/404-manifest.json').then(function(r){return r.json();}),
+               fetch('/data/lender-page-map.json').then(function(r){return r.json();}).catch(function(){return {map:{}};})]).then(function(X){
+    var M=X[0], LP=(X[1]&&X[1].map)||{};
     var m;
+    if((m=path.match(/^\/([a-z0-9-]+)-fha-denial-rate/)) && LP[m[1]]) return go('/'+LP[m[1]],'lender_alias');
     if((m=path.match(/^\/how-much-house-can-a-(\d+)-year-old-afford/))){ var n=nearest(M.age,+m[1]); if(n!==null) return go('/how-much-house-can-a-'+n+'-year-old-afford.html','age'); }
     if((m=path.match(/^\/can-i-afford-a-house-on-(\d+)k?-salary/))){ var v=+m[1]; if(v>1000) v=Math.round(v/1000); var n=nearest(M.salary,v); if(n!==null) return go('/can-i-afford-a-house-on-'+n+'k-salary.html','salary'); }
     if((m=path.match(/^\/down-payment-for-(\d+)k?-house/))){ var v=+m[1]; if(v>10000) v=Math.round(v/1000); var n=nearest(M.down_house,v); if(n!==null) return go('/down-payment-for-'+n+'k-house.html','down_house'); }

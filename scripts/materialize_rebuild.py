@@ -18,6 +18,8 @@ import os
 import re
 import statistics
 
+_PAGE_MAP = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "lender-page-map.json")))["map"]
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://financeratecalc.com"
 REASONS = {"1": "dti", "2": "employment", "3": "credit_history", "4": "collateral", "5": "insufficient_cash", "6": "unverifiable_info",
@@ -99,7 +101,7 @@ def main():
         else:
             L["denial_reason_shares_pct"] = None   # fewer than 50 stated reasons: no fingerprint published
             L["deviation_from_peer_median_pts"] = None
-        L["page"] = r.get("page") or f"{BASE}/{slug}-fha-denial-rate.html"
+        L["page"] = r.get("page") or f"{BASE}/{_PAGE_MAP.get(slug) or slug + '-fha-denial-rate.html'}"
         L["meta"] = M
         json.dump(L, open(os.path.join(out, "api", "lender", slug + ".json"), "w", encoding="utf-8"), indent=1, ensure_ascii=False)
         index_lenders.append({"lender": name, "slug": slug, "denial_rate_pct": x["rate"], "decisioned_applications": x["apps"], "url": f"{BASE}/api/lender/{slug}.json"})

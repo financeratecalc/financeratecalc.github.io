@@ -96,7 +96,7 @@ def main():
         '<h2>What this page does not establish</h2>\n'
         '<ul class="small"><li>Which denominator any other publisher used.</li><li>That purchase loans are easier to obtain than refinances, or one program easier than another: the applicant populations differ by eligibility and composition.</li>'
         '<li>Any individual&rsquo;s chance of denial, or any lender-level figure.</li></ul>\n'
-        '<p class="small">Method: <code>scripts/denominator_grid.py</code>; data: <a href="/data/purpose/">data/purpose/</a>; universes declared before the figures in <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/universe-purpose-split-2025.md">provenance/universe-purpose-split-2025.md</a>. Verify any receipt at <a href="/verify.html">verify.html</a>. Source: FinanceRateCalc analysis of the public CFPB HMDA 2025 record; historical aggregate only. CC BY 4.0. Not advice about any loan.</p>\n'
+        '<p class="small">Method: <code>scripts/denominator_grid.py</code>; data: <a href="https://github.com/financeratecalc/financeratecalc.github.io/tree/main/data/purpose">data/purpose/</a>; universes declared before the figures in <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/universe-purpose-split-2025.md">provenance/universe-purpose-split-2025.md</a>. Verify any receipt at <a href="/verify.html">verify.html</a>. Source: FinanceRateCalc analysis of the public CFPB HMDA 2025 record; historical aggregate only. CC BY 4.0. Not advice about any loan.</p>\n'
         '</div>\n</body></html>\n')
     if "--check" in sys.argv:
         cur = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else None

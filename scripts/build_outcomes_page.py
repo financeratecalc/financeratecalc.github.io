@@ -27,9 +27,20 @@ ana = claim("outcome-ana-share-2025")
 fmt = lambda x: f"{x:,}"
 
 rows = []
+_PAGE_MAP = json.load(open(os.path.join(ROOT, "data", "lender-page-map.json")))["map"]
+
+
+def lender_page(slug):
+    """Existing page file for a lender slug; fails loudly rather than print a link to a missing page."""
+    f = _PAGE_MAP.get(slug) or f"{slug}-fha-denial-rate.html"
+    if not os.path.exists(os.path.join(ROOT, f)):
+        raise SystemExit(f"no lender page for slug {slug}: {f}")
+    return f
+
+
 for L in sorted([l for l in d["lenders"] if l.get("slug")], key=lambda l: (l.get("name") or "").lower()):
     o = L["outcomes"]; c = claim(f"outcome-{L['slug']}-2025")
-    rows.append(f'<tr><td><a href="/{L["slug"]}-fha-denial-rate.html">{html.escape(L["name"] or L["lei"])}</a></td><td class=n>{fmt(L["applications_acted_on"])}</td>'
+    rows.append(f'<tr><td><a href="/{lender_page(L["slug"])}">{html.escape(L["name"] or L["lei"])}</a></td><td class=n>{fmt(L["applications_acted_on"])}</td>'
                 f'<td class=n>{o["originated"]["share_of_acted_pct"]}%</td><td class=n>{o["approved_not_accepted"]["share_of_acted_pct"]}%</td><td class=n>{o["denied"]["share_of_acted_pct"]}%</td>'
                 f'<td class=n>{o["withdrawn"]["share_of_acted_pct"]}%</td><td class=n>{o["closed_incomplete"]["share_of_acted_pct"]}%</td>'
                 f'<td class=n><b>{c["display_value"]}</b></td><td class=n>{L["ana_share_pct"]}%</td><td class=n>{L["denial_rate_pct"]}%</td><td class="r">{c["receipt"]}</td></tr>')

@@ -53,7 +53,14 @@ def main():
     low_names = ", ".join(name(l).split(" ")[0] for l in low[:3])
     low_dti_med = sorted(sh(l, "dti") for l in low)[len(low) // 2]
     low_ch_med = sorted(sh(l, "credit_history") for l in low)[len(low) // 2]
-    link = lambda l: f'<a href="{html.escape(l["page"])}" style="color:#C8A84B;text-decoration:none">{html.escape(name(l))}</a>'
+    _pm = json.load(open(os.path.join(ROOT, "data", "lender-page-map.json")))["map"]
+
+    def page_url(u):
+        """Lender page address with the data slug replaced by the published page name (data/lender-page-map.json)."""
+        m = re.search(r"/([a-z0-9-]+)-fha-denial-rate\.html$", u)
+        return u[: m.start() + 1] + _pm[m.group(1)] if m and m.group(1) in _pm else u
+
+    link = lambda l: f'<a href="{html.escape(page_url(l["page"]))}" style="color:#C8A84B;text-decoration:none">{html.escape(name(l))}</a>'
 
     rows = ""
     for l in top20:
