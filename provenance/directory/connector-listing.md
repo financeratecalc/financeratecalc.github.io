@@ -46,3 +46,7 @@ the calculation; the worker stores only a daily count per client and tool). List
 (description, prerequisites, permission summary, sensitive data types: "Financial information typed by the user") and
 the additional notes; tool list refreshed to the live 24 tools. Resubmitted by the owner 2026-12-13 ~03:18 TRT.
 Earlier round (2026-12-11): missing logo, fixed with https://financeratecalc.com/logo-512.png as Icon URL.
+- 2026-12-13 ~03:20 TRT: approved (automatic review) after the corrected resubmission; published by the owner at ~03:21 TRT.
+  Portal: "Yayımlanmış / Dizinde yayında". Catalog visibility can take up to an hour; health, rank and usage metrics
+  appear about a day after the first calls (portal note). Listing text as approved: 24 tools, 3 prompts, auth none,
+  categories Financial Services and Data & Analytics.
