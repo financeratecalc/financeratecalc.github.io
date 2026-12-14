@@ -754,92 +754,36 @@ footer {
 </header>
 
 <div class="hero">
-  <div class="hero-tag">💑 Dual Income Calculator</div>
+  <div class="hero-tag">Car loan payment</div>
   <h1>Car Loan Calculator — Monthly Payment & Total Cost</h1>
 <h2 style="font-size:clamp(18px,2.5vw,26px);font-weight:600;margin-top:12px;margin-bottom:8px;">Calculate Your Car Loan Payment</h2>
-  <p>Two incomes. One dream. Enter your salaries and a home price — get an honest banker's answer in 30 seconds.</p>
-  <div class="hero-stat-row">
-    <div class="hero-stat">
-      <span class="hero-stat-num">28%</span>
-      <span class="hero-stat-label">Safe housing ratio</span>
-    </div>
-    <div class="hero-stat">
-      <span class="hero-stat-num">43%</span>
-      <span class="hero-stat-label">Max DTI limit</span>
-    </div>
-    <div class="hero-stat">
-      <span class="hero-stat-num">Free</span>
-      <span class="hero-stat-label">No signup</span>
-    </div>
-  </div>
+  <p>Type the numbers on your quote. The page works out the monthly payment and the total interest from them. Nothing you type leaves your browser.</p>
 </div>
 
 <div class="calc-wrap">
 
-  <div class="couple-grid">
-    <!-- Person A -->
-    <div class="person-card person-a">
-      <span class="person-emoji">👤</span>
-      <div class="person-label">Person A</div>
-      <div class="field-label">Annual Gross Income</div>
-      <div class="input-wrap">
-        <span class="prefix">$</span>
-        <input type="number" class="inp" id="salaryA" placeholder="75000" min="0">
-      </div>
-      <div class="field-label">Monthly Debts (car, student loans, etc.)</div>
-      <div class="input-wrap">
-        <span class="prefix">$</span>
-        <input type="number" class="inp" id="debtsA" placeholder="0" min="0">
-      </div>
-    </div>
-
-    <!-- Person B -->
-    <div class="person-card person-b">
-      <span class="person-emoji">👤</span>
-      <div class="person-label">Person B</div>
-      <div class="field-label">Annual Gross Income</div>
-      <div class="input-wrap">
-        <span class="prefix">$</span>
-        <input type="number" class="inp" id="salaryB" placeholder="65000" min="0">
-      </div>
-      <div class="field-label">Monthly Debts (car, student loans, etc.)</div>
-      <div class="input-wrap">
-        <span class="prefix">$</span>
-        <input type="number" class="inp" id="debtsB" placeholder="0" min="0">
-      </div>
-    </div>
+  <div class="field-label">Amount financed (price, less down payment and trade-in)</div>
+  <div class="input-wrap">
+    <span class="prefix">$</span>
+    <input type="number" class="inp" id="amount" min="0" inputmode="decimal">
+  </div>
+  <div class="field-label">Rate on the quote, percent a year (APR)</div>
+  <div class="input-wrap">
+    <input type="number" class="inp inp-no-prefix" id="rate" step="0.01" min="0" inputmode="decimal">
+  </div>
+  <div class="field-label">Term, months</div>
+  <div class="input-wrap">
+    <input type="number" class="inp inp-no-prefix" id="months" step="1" min="1" inputmode="numeric">
   </div>
 
-  <!-- House details -->
-  <div class="house-card">
-    <div class="house-label">🏠 The Home</div>
-    <div class="house-grid">
-      <div>
-        <div class="field-label">Home Price</div>
-        <div class="input-wrap">
-          <span class="prefix">$</span>
-          <input type="number" class="inp" id="homePrice" placeholder="450000" min="0">
-        </div>
-      </div>
-      <div>
-        <div class="field-label">Down Payment %</div>
-        <div class="input-wrap">
-          <input type="number" class="inp inp-no-prefix" id="downPct" value="20" min="0" max="99">
-        </div>
-      </div>
-      <div>
-        <div class="field-label">Interest Rate %</div>
-        <div class="input-wrap">
-          <input type="number" class="inp inp-no-prefix" id="rate" value="7.0" step="0.1" min="0.1">
-        </div>
-      </div>
-    </div>
-  </div>
+  <button class="calc-btn" id="calcBtn">Work out the payment</button>
 
-  <button class="calc-btn" id="calcBtn">CAN WE AFFORD IT? →</button>
+  <div id="results"></div>
 
-  <div id="results">
-    <!-- Verdict injected here -->
+  <div style="margin-top:22px;padding:16px 18px;border:1px solid rgba(200,168,75,.35);border-radius:12px;">
+    <p style="margin:0 0 8px;font-weight:600;">Is the rate itself a fair one?</p>
+    <p style="margin:0 0 10px;font-size:14px;line-height:1.7;">This page only does the arithmetic on your own numbers. To see where your rate sits among the loans a lender actually wrote to people with your credit score, use <a href="/where-does-my-car-loan-sit.html">Where does my car loan rate sit</a>. That page states its source for every figure it shows.</p>
+    <p style="margin:0;font-size:14px;line-height:1.7;">If you take quotes to an AI assistant, the same check is available to it: see <a href="/mcp-server.html">the FinanceRateCalc connector</a>.</p>
   </div>
 
 </div>
@@ -857,244 +801,35 @@ footer {
 </footer>
 
 <script>
-document.getElementById('calcBtn').addEventListener('click', calculate);
-
-function fmt(n) {
-  return '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
-}
-
-function calculate() {
-  const salaryA = parseFloat(document.getElementById('salaryA').value) || 0;
-  const salaryB = parseFloat(document.getElementById('salaryB').value) || 0;
-  const debtsA = parseFloat(document.getElementById('debtsA').value) || 0;
-  const debtsB = parseFloat(document.getElementById('debtsB').value) || 0;
-  const homePrice = parseFloat(document.getElementById('homePrice').value) || 0;
-  const downPct = parseFloat(document.getElementById('downPct').value) || 20;
-  const rate = parseFloat(document.getElementById('rate').value) || 7.0;
-
-  if (!homePrice || !salaryA) {
-    document.getElementById('homePrice').style.borderColor = '#ff4455';
-    document.getElementById('salaryA').style.borderColor = '#ff4455';
+document.getElementById('calcBtn').addEventListener('click', function () {
+  var P = parseFloat(document.getElementById('amount').value);
+  var apr = parseFloat(document.getElementById('rate').value);
+  var n = parseInt(document.getElementById('months').value, 10);
+  var out = document.getElementById('results');
+  out.classList.add('show');
+  if (!(P > 0) || !(apr >= 0) || !(n > 0)) {
+    out.textContent = 'Enter the amount financed, the rate and the term in months.';
     return;
   }
-
-  document.getElementById('homePrice').style.borderColor = '';
-  document.getElementById('salaryA').style.borderColor = '';
-
-  const combinedSalary = salaryA + salaryB;
-  const combinedMonthly = combinedSalary / 12;
-  const totalDebts = debtsA + debtsB;
-
-  const downPayment = homePrice * (downPct / 100);
-  const loanAmount = homePrice - downPayment;
-  const monthlyRate = rate / 100 / 12;
-  const n = 30 * 12;
-  const mortgage = loanAmount * (monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
-
-  const totalMonthlyDebt = mortgage + totalDebts;
-  const dti = (totalMonthlyDebt / combinedMonthly) * 100;
-  const housingRatio = (mortgage / combinedMonthly) * 100;
-  const totalInterest = (mortgage * n) - loanAmount;
-  const totalCost = homePrice + totalInterest;
-
-  // Person contributions
-  const pctA = combinedSalary > 0 ? (salaryA / combinedSalary * 100) : 50;
-  const pctB = 100 - pctA;
-  const shareA = mortgage * (pctA / 100);
-  const shareB = mortgage * (pctB / 100);
-
-  // Verdict
-  let verdictClass, verdictIcon, verdictBadge, verdictTitle, verdictLine, bankerNote;
-
-  if (dti <= 36 && housingRatio <= 28) {
-    verdictClass = 'v-yes';
-    verdictIcon = '✅';
-    verdictBadge = 'You Can Afford It';
-    verdictTitle = 'YES, YOU CAN';
-    verdictLine = `Your combined income of ${fmt(combinedSalary)}/year comfortably supports this home. Both your DTI and housing ratio are within safe limits.`;
-    bankerNote = `This is a healthy purchase for your combined profile. Your DTI of ${dti.toFixed(1)}% is well within the conventional limit of 43%, and your housing ratio of ${housingRatio.toFixed(1)}% is under the 28% guideline. Make sure you have 3-6 months of emergency reserves after the down payment — that's what separates comfortable homeowners from stressed ones.`;
-  } else if (dti <= 43 && housingRatio <= 36) {
-    verdictClass = 'v-maybe';
-    verdictIcon = '⚠️';
-    verdictBadge = 'Possible But Tight';
-    verdictTitle = 'POSSIBLE — BUT TIGHT';
-    verdictLine = `You'll likely qualify, but this home will stretch your budget. A few financial surprises and things get uncomfortable fast.`;
-    bankerNote = `Your DTI of ${dti.toFixed(1)}% is within the conventional limit but pushing it. Lenders may be a better fit for your profile, but at this ratio you have little cushion for unexpected expenses — a job change, medical bill, or car repair could create real stress. Consider whether you can increase your down payment to lower the monthly payment, or wait until one salary increases before buying.`;
-  } else {
-    verdictClass = 'v-no';
-    verdictIcon = '🚨';
-    verdictBadge = 'Not Recommended';
-    verdictTitle = 'NOT YET';
-    verdictLine = `At your combined income, this home price creates a DTI of ${dti.toFixed(1)}% — above the 43% conventional limit. Most lenders will decline or require significant conditions.`;
-    bankerNote = `I've had this conversation many times, and I'll be direct: a ${dti.toFixed(1)}% DTI is in dangerous territory. Even if you find a lender who approves it, you'd be one income disruption away from serious trouble. The path forward: increase income, reduce existing debts, save a larger down payment to reduce the loan amount, or consider a less expensive home. Come back to this in 12-18 months.`;
-  }
-
-  // DTI color
-  const dtiColor = dti <= 36 ? '#44dd88' : dti <= 43 ? '#ffcc00' : '#ff4455';
-
-  // Scenarios
-  const scenarios = [];
-  const affordable = Math.round(combinedMonthly * 0.28 / (monthlyRate * Math.pow(1+monthlyRate,n) / (Math.pow(1+monthlyRate,n)-1)) / (1 - downPct/100));
-  if (affordable < homePrice) {
-    scenarios.push({
-      icon: '🏠',
-      label: `You can comfortably afford up to ${fmt(affordable)}`,
-      desc: `At 28% housing ratio with your combined income, this is your safe maximum home price.`
-    });
-  }
-  const downNeeded = Math.round(loanAmount - (combinedMonthly * 0.28 - totalDebts) * n);
-  if (dti > 36) {
-    scenarios.push({
-      icon: '💰',
-      label: `A larger down payment would help`,
-      desc: `Increasing your down payment reduces the loan and monthly payment, improving your DTI.`
-    });
-    scenarios.push({
-      icon: '📉',
-      label: `Pay down existing debts first`,
-      desc: `Your ${fmt(totalDebts)}/month in existing debts is adding ${(totalDebts/combinedMonthly*100).toFixed(1)}% to your DTI. Eliminating even one debt could change the picture.`
-    });
-  }
-  scenarios.push({
-    icon: '⏰',
-    label: `Wait for one more salary increase`,
-    desc: `A 10% raise for either person would meaningfully change your DTI ratio.`
+  var r = apr / 100 / 12;
+  var pay = r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n));
+  var total = pay * n;
+  var fmt = function (x) { return '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  out.innerHTML = '';
+  [['Monthly payment', fmt(pay)], ['Total of payments', fmt(total)], ['Total interest', fmt(total - P)]].forEach(function (row) {
+    var p = document.createElement('p');
+    p.style.margin = '6px 0';
+    var b = document.createElement('strong');
+    b.textContent = row[1];
+    p.appendChild(document.createTextNode(row[0] + ': '));
+    p.appendChild(b);
+    out.appendChild(p);
   });
-
-  const resultsEl = document.getElementById('results');
-  resultsEl.innerHTML = `
-    <div class="verdict ${verdictClass}">
-      <div class="v-badge">${verdictBadge}</div>
-      <span class="v-icon">${verdictIcon}</span>
-      <div class="v-title">${verdictTitle}</div>
-      <div class="v-line">${verdictLine}</div>
-    </div>
-
-    <div class="numbers-grid">
-      <div class="num-card">
-        <div class="num-label">Monthly Mortgage</div>
-        <div class="num-value num-neutral">${fmt(mortgage)}</div>
-        <div class="num-sub">principal & interest · 30yr fixed</div>
-      </div>
-      <div class="num-card">
-        <div class="num-label">Combined Monthly Income</div>
-        <div class="num-value num-neutral">${fmt(combinedMonthly)}</div>
-        <div class="num-sub">${fmt(combinedSalary)}/year combined</div>
-      </div>
-      <div class="num-card">
-        <div class="num-label">Total Interest Paid</div>
-        <div class="num-value num-bad">${fmt(totalInterest)}</div>
-        <div class="num-sub">over 30 years</div>
-      </div>
-      <div class="num-card">
-        <div class="num-label">True Total Cost</div>
-        <div class="num-value num-bad">${fmt(totalCost)}</div>
-        <div class="num-sub">price + all interest</div>
-      </div>
-    </div>
-
-    <div class="dti-section">
-      <div class="dti-top">
-        <div class="dti-label">📊 Your Combined DTI Ratio</div>
-        <div class="dti-value" style="color:${dtiColor}">${dti.toFixed(1)}%</div>
-      </div>
-      <div class="dti-bar-wrap">
-        <div class="dti-bar" style="background:${dtiColor}" data-w="${Math.min(dti, 100)}"></div>
-      </div>
-      <div class="dti-zones">
-        <span style="color:#44dd88">✓ Safe (under 36%)</span>
-        <span style="color:#ffcc00">⚠ Caution (36-43%)</span>
-        <span style="color:#ff4455">✗ Risky (over 43%)</span>
-      </div>
-    </div>
-
-    ${salaryB > 0 ? `
-    <div class="split-section">
-      <div class="split-title">💑 How You'd Split the Mortgage</div>
-      <div class="split-row">
-        <div class="split-name" style="color:var(--pink)">Person A</div>
-        <div class="split-bar-wrap"><div class="split-bar split-bar-a" data-w="${pctA}"></div></div>
-        <div class="split-pct" style="color:var(--pink)">${fmt(shareA)}<span style="font-size:11px;font-family:'Barlow',sans-serif;font-weight:400">/mo</span></div>
-      </div>
-      <div class="split-row">
-        <div class="split-name" style="color:var(--blue)">Person B</div>
-        <div class="split-bar-wrap"><div class="split-bar split-bar-b" data-w="${pctB}"></div></div>
-        <div class="split-pct" style="color:var(--blue)">${fmt(shareB)}<span style="font-size:11px;font-family:'Barlow',sans-serif;font-weight:400">/mo</span></div>
-      </div>
-    </div>` : ''}
-
-    <div class="banker-note">
-      <div class="bn-icon">🏦</div>
-      <div>
-        <div class="bn-label">23-Year Banker's Take</div>
-        <div class="bn-text">${bankerNote}</div>
-      </div>
-    </div>
-
-    ${scenarios.length > 0 ? `
-    <div class="scenarios">
-      <div class="scenarios-title">🎯 Your Options</div>
-      ${scenarios.map(s => `
-        <div class="scenario-item">
-          <div class="scenario-icon">${s.icon}</div>
-          <div>
-            <div class="scenario-label">${s.label}</div>
-            <div class="scenario-desc">${s.desc}</div>
-          </div>
-        </div>
-      `).join('')}
-    </div>` : ''}
-
-    
-
-    <div class="share-block">
-      <div class="share-title">Share with your partner — see what they think 👀</div>
-      <div class="share-btns">
-        <button class="share-btn share-x" onclick="shareX(${Math.round(homePrice)}, '${verdictTitle}')">𝕏 Share Result</button>
-        <button class="share-btn share-copy" onclick="copyLink()">📋 Copy Link</button>
-      </div>
-    </div>
-
-    
-
-    <button class="restart-btn" onclick="restart()">↺ Try Different Numbers</button>
-  `;
-
-  resultsEl.classList.add('show');
-  resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
-  setTimeout(() => {
-    const dtiBar = document.querySelector('.dti-bar');
-    if (dtiBar) dtiBar.style.width = Math.min(dti, 100) + '%';
-    document.querySelectorAll('.split-bar').forEach(b => b.style.width = b.dataset.w + '%');
-  }, 150);
-
-  gtag('event', 'two_salaries_calculated', {
-    home_price: homePrice,
-    combined_salary: salaryA + salaryB,
-    verdict: verdictBadge,
-    dti: Math.round(dti)
-  });
-}
-
-function shareX(price, verdict) {
-  const text = `We just checked if we can afford a $${price.toLocaleString()} home on two salaries — verdict: "${verdict}" 🏠\n\nFind out if YOU can afford your dream home:\nhttps://financeratecalc.com/can-two-salaries-buy-this-house.html\n\n#HomeOwnership #PersonalFinance #Mortgage`;
-  window.open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text), '_blank');
-}
-
-function copyLink() {
-  navigator.clipboard.writeText('https://financeratecalc.com/can-two-salaries-buy-this-house.html').then(() => {
-    const btn = document.querySelector('.share-copy');
-    btn.textContent = '✓ Copied!';
-    setTimeout(() => btn.textContent = '📋 Copy Link', 2000);
-  });
-}
-
-function restart() {
-  document.getElementById('results').classList.remove('show');
-  document.getElementById('results').innerHTML = '';
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
+  var note = document.createElement('p');
+  note.style.cssText = 'margin:10px 0 0;font-size:13px;opacity:.75';
+  note.textContent = 'Calculated from the three numbers you typed, with equal monthly payments and interest charged monthly. Fees, taxes and add-ons are not included unless they are in the amount financed.';
+  out.appendChild(note);
+});
 </script>
 
 
