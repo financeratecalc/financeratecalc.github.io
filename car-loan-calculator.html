@@ -757,7 +757,7 @@ footer {
   <div class="hero-tag">Car loan payment</div>
   <h1>Car Loan Calculator — Monthly Payment & Total Cost</h1>
 <h2 style="font-size:clamp(18px,2.5vw,26px);font-weight:600;margin-top:12px;margin-bottom:8px;">Calculate Your Car Loan Payment</h2>
-  <p>Type the numbers on your quote. The page works out the monthly payment and the total interest from them. Nothing you type leaves your browser.</p>
+  <p>Type the numbers on your quote, or the price of a car you are looking at. The page works out the monthly payment and the total interest from them. Add your credit score and it shows the rates lenders actually wrote to borrowers in your range. Nothing you type leaves your browser.</p>
 </div>
 
 <div class="calc-wrap">
@@ -774,6 +774,15 @@ footer {
   <div class="field-label">Term, months</div>
   <div class="input-wrap">
     <input type="number" class="inp inp-no-prefix" id="months" step="1" min="1" inputmode="numeric">
+  </div>
+
+  <div class="field-label">Your credit score (optional: shows what lenders wrote to borrowers in your range)</div>
+  <div class="input-wrap">
+    <input type="number" class="inp inp-no-prefix" id="score" step="1" min="300" max="850" inputmode="numeric">
+  </div>
+  <div class="field-label">Vehicle</div>
+  <div class="input-wrap">
+    <select class="inp inp-no-prefix" id="nu"><option value="used">Used</option><option value="new">New</option></select>
   </div>
 
   <button class="calc-btn" id="calcBtn">Work out the payment</button>
@@ -829,7 +838,35 @@ document.getElementById('calcBtn').addEventListener('click', function () {
   note.style.cssText = 'margin:10px 0 0;font-size:13px;opacity:.75';
   note.textContent = 'Calculated from the three numbers you typed, with equal monthly payments and interest charged monthly. Fees, taxes and add-ons are not included unless they are in the amount financed.';
   out.appendChild(note);
+  reference(P, n, apr);
 });
+var FRC_AUTO = null;
+fetch('/data/auto-offer-distribution.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { FRC_AUTO = d; }).catch(function () {});
+function bandOf(s) { s = Number(s); if (!(s >= 300 && s <= 850)) return null; return s < 580 ? 'under 580' : s < 620 ? '580-619' : s < 660 ? '620-659' : s < 720 ? '660-719' : '720 and over'; }
+function payOf(P, apr, n) { var r = apr / 1200; return r === 0 ? P / n : P * r / (1 - Math.pow(1 + r, -n)); }
+function reference(P, n, apr) {
+  // Prints only figures read from the published data file, and payments worked out from them with the reader's amount and term.
+  var b = bandOf(document.getElementById('score').value), nu = document.getElementById('nu').value, out = document.getElementById('results');
+  if (!b || !FRC_AUTO) return;
+  var c = FRC_AUTO.all_bureau_score_shelves[nu + '|' + b]; if (!c) return;
+  var usd = function (x) { return '$' + x.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
+  var box = document.createElement('div'); box.style.cssText = 'margin-top:16px;padding:14px 16px;border:1px solid rgba(200,168,75,.35);border-radius:12px';
+  var h = document.createElement('p'); h.style.cssText = 'margin:0 0 8px;font-weight:600';
+  h.textContent = 'What lenders wrote: ' + nu + ' vehicle loans, credit scores ' + b + ' (' + c.n.toLocaleString('en-US') + ' loans, ' + FRC_AUTO.shelves.length + ' issuers, ' + FRC_AUTO.window + ')';
+  box.appendChild(h);
+  [['A quarter were written at or below', '25'], ['Half at or below', '50'], ['Three quarters at or below', '75']].forEach(function (row) {
+    var rate = c.percentiles[row[1]], p = document.createElement('p'); p.style.margin = '5px 0';
+    p.textContent = row[0] + ' ' + rate.toFixed(2) + '%. On your amount and term that rate is ' + usd(payOf(P, rate, n)) + ' a month.';
+    box.appendChild(p);
+  });
+  var gap = (payOf(P, c.percentiles['75'], n) - payOf(P, c.percentiles['25'], n)) * n, g = document.createElement('p'); g.style.margin = '8px 0 0';
+  g.textContent = 'Between the quarter mark and the three-quarter mark, the same loan costs ' + usd(gap) + ' more over its term.';
+  box.appendChild(g);
+  var lim = document.createElement('p'); lim.style.cssText = 'margin:8px 0 0;font-size:13px;opacity:.75';
+  lim.textContent = 'These are rates on loans sold into securities, read from SEC files. They are not what you will be offered and not a recommendation; banks and credit unions that keep their loans are not in the files. Where you draw your own line is yours to decide.';
+  box.appendChild(lim);
+  out.appendChild(box);
+}
 </script>
 
 
