@@ -1,0 +1,25 @@
+name: Auto loans by vehicle model (SEC EDGAR loan-level files)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/auto-vehicle-load/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python scripts/auto_vehicle_load.py --selftest
+      - run: python scripts/auto_vehicle_load.py data/auto-vehicle-load.json 2>&1 | tee provenance/auto-vehicle-load/last-run.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/auto-vehicle-load.json provenance/auto-vehicle-load 2>/dev/null || git add provenance/auto-vehicle-load
+          git commit -m "auto vehicle load run [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
