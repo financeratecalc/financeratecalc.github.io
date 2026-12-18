@@ -145,7 +145,7 @@ def shard(k, n, out):
     mine = [t for i, t in enumerate(picks()) if i % n == k]; log = []; recs = []; idx = {}; tmp = os.path.join(tempfile.mkdtemp(), "a.xml")
     for t in mine:
         d0 = dt.date.fromisoformat(t["date"]); fl = []
-        for j in range(6):
+        for j in range(DAYS // 90 + 3):
             y, q = d0.year + ((d0.month - 1) // 3 + j) // 4, ((d0.month - 1) // 3 + j) % 4 + 1
             if (y, q) not in idx:
                 try: idx[(y, q)] = A.parse_form_idx(A.fetch(f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"))
@@ -191,6 +191,8 @@ def combine(d, out):
 
 if __name__ == "__main__":
     a = sys.argv[1:]
+    if "--days" in a:                                                      # addendum readings only; the registered reading uses the default
+        i = a.index("--days"); DAYS = int(a[i + 1]); del a[i:i + 2]
     if "--selftest" in a: selftest()
     elif a[:1] == ["--shard"]: shard(int(a[1]), int(a[2]), a[3])
     elif a[:1] == ["--combine"]: combine(a[1], a[2])

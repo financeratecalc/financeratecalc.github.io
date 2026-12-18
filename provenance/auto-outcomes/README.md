@@ -21,3 +21,19 @@ What it cannot establish is in the docstring and must go on any page: a higher f
 pricing for risk predicts, so the reading is the size of the loss gap against the size of the rate gap, over twelve months only.
 
 The first output stands. Later changes are dated addenda here, with the earlier file kept.
+
+## Addendum 2026-12-18: a second reading over about two years
+
+The first reading stands unchanged: `data/auto-outcomes.json`, window 395 days, built 2026-12-15. Its pooled figures were
+known when this addendum was written: failed 3.01% in the lowest-rate quarter and 7.69% in the highest; net loss per $100
+lent $1.17 and $3.85; mean contract rates 10.33% and 17.56%.
+
+Second reading: the same trusts, the same loans, the same groups and quarters, with every monthly file from the first
+filing to 760 days after it (`--days 760`). Output `data/auto-outcomes-24m.json`. Nothing else changes; the script takes
+the window as an argument and the loop over quarterly indexes is lengthened to cover it.
+
+Expectation, written before this run and reported either way: the gap in net loss per $100 between the two end quarters
+is larger than the first reading's $2.68 and smaller than twice the first reading's rate gap (2 x 7.23 = 14.46).
+
+A trust first filed late in 2024 may not yet have 760 days of files; the number of files read per trust is in the log and
+the page must say so if any trust is short.
