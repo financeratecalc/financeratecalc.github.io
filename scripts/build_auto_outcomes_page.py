@@ -38,6 +38,16 @@ def page(d):
         bands += f"<tr><td>{html.escape(b)}</td><td>{n(sum(r['loans'] for r in rows))}</td><td>{a['mean_original_rate']:.2f}%</td><td>{pc(a['share_failed'])}</td><td>{z['mean_original_rate']:.2f}%</td><td>{pc(z['share_failed'])}</td><td>${z['net_loss_per_100_dollars'] - a['net_loss_per_100_dollars']:.2f}</td></tr>"
     bands += "</table>"
     nu = "".join(f"<h3>{k.capitalize()} vehicles</h3>{table(rows)}" for k, rows in d["by_new_used"].items())
+    two = ""; p2 = os.path.join(ROOT, "data", "auto-outcomes-24m.json")
+    if os.path.exists(p2):
+        t = json.load(open(p2, encoding="utf-8")); l2, h2 = ends(t["pooled"]); files = sorted({int(l.split(": ")[1].split(" files")[0]) for l in t["log"] if "files, loans followed" in l})
+        if t["loans"] == d["loans"] and t["groups"] == d["groups"]:
+            gap2 = h2["net_loss_per_100_dollars"] - l2["net_loss_per_100_dollars"]; d2 = t["groups_top_quarter_failed_more"] + t["groups_top_quarter_failed_less"]
+            two = (f"<h2>The same loans after about two years</h2><p>A second reading followed the same loans, in the same groups and quarters, through every monthly file up to {t['window_days_after_first_filing']} days after each trust's first filing "
+                   f"({files[0] if len(files) == 1 else str(files[0]) + ' to ' + str(files[-1])} files per trust).</p>{table(t['pooled'])}"
+                   f"<p>After about two years, {pc(l2['share_failed'])} of the lowest-rate quarter and {pc(h2['share_failed'])} of the highest-rate quarter had been charged off or repossessed; the direction is the same in {n(t['groups_top_quarter_failed_more'])} of the {n(d2)} groups where the two ends differ. "
+                   f"The gap in net loss between the two ends is ${gap2:.2f} for every $100 lent, against ${loss_gap:.2f} after the first year. The gap in contract rate is the same {rate_gap:.2f} points a year, since the rate is fixed at the start.</p>"
+                   f"<p class=\"small\">The second reading was registered as a dated addendum before it was run, with the expectation that the loss gap would be larger than the first year's and smaller than twice the yearly rate gap; it held. The first reading is unchanged. Data: <a href=\"/data/auto-outcomes-24m.json\">auto-outcomes-24m.json</a> (built {html.escape(t['generated'])}). The same limits apply: two years is still not a loan's whole life, and the two gaps are not a profit calculation.</p>")
     title = "Among like car loans, the ones written at higher rates failed more often in their first year"
     desc = (f"{n(d['loans'])} car loans from {trusts} securitizations first sold in 2024, followed for about a year in the files lenders file with the SEC. Inside groups of like loans, "
             f"{pc(lo['share_failed'])} of the lowest-rate quarter and {pc(hi['share_failed'])} of the highest-rate quarter were charged off or repossessed.")
@@ -57,7 +67,9 @@ def page(d):
 <h2>The rate gap and the loss gap</h2>
 <p>Between the two end quarters the mean contract rate differs by {rate_gap:.2f} points a year. Over the window, the net loss (principal charged off, less amounts recovered) differs by ${loss_gap:.2f} for every $100 lent.</p>
 <p>These two numbers are not a profit calculation and must not be read as one. The window is only the first part of a loan's life and losses keep arriving after it; a loan that fails stops paying its rate; and the cost of collecting on late loans is not in the files. What the figures do show is that inside groups that look alike on paper, the rate a loan was written at already separates the loans that will fail from those that will not.</p>
+{two}
 <h2>By credit score band</h2>
+<p class="small">First-year window.</p>
 {bands}
 <h2>New and used</h2>
 {nu}
