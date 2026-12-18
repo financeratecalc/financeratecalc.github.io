@@ -48,6 +48,30 @@ def page(d):
                    f"<p>After about two years, {pc(l2['share_failed'])} of the lowest-rate quarter and {pc(h2['share_failed'])} of the highest-rate quarter had been charged off or repossessed; the direction is the same in {n(t['groups_top_quarter_failed_more'])} of the {n(d2)} groups where the two ends differ. "
                    f"The gap in net loss between the two ends is ${gap2:.2f} for every $100 lent, against ${loss_gap:.2f} after the first year. The gap in contract rate is the same {rate_gap:.2f} points a year, since the rate is fixed at the start.</p>"
                    f"<p class=\"small\">The second reading was registered as a dated addendum before it was run, with the expectation that the loss gap would be larger than the first year's and smaller than twice the yearly rate gap; it held. The first reading is unchanged. Data: <a href=\"/data/auto-outcomes-24m.json\">auto-outcomes-24m.json</a> (built {html.escape(t['generated'])}). The same limits apply: two years is still not a loan's whole life, and the two gaps are not a profit calculation.</p>")
+    paid = ""; p3 = os.path.join(ROOT, "data", "auto-realized-return-rerun.json")
+    if os.path.exists(p3):
+        r = json.load(open(p3, encoding="utf-8"))
+        if not any("error" in l or "left out" in l for l in r["log"]):
+            def money(rows):
+                h = "<table><tr><th>Rate quarter inside the group</th><th>Loans</th><th>Mean contract rate</th><th>Interest collected</th><th>Net loss</th><th>Interest less net loss</th></tr>"
+                for x in rows:
+                    if x.get("loans"): h += f"<tr><td>{html.escape(x['rate_quarter'].capitalize())}</td><td>{n(x['loans'])}</td><td>{x['mean_original_rate']:.2f}%</td><td>${x['interest_collected_per_100']:.2f}</td><td>${x['net_loss_per_100']:.2f}</td><td>${x['interest_less_net_loss_per_100']:.2f}</td></tr>"
+                return h + "</table>"
+            a3, z3 = ends(r["pooled"])
+            bt = "<table><tr><th>Credit score band</th><th>Lowest-rate quarter: interest less net loss</th><th>Second</th><th>Third</th><th>Highest-rate quarter</th><th>Highest less lowest</th></tr>"
+            for b, rows in r["by_score_band"].items():
+                v = [x["interest_less_net_loss_per_100"] for x in rows]
+                bt += f"<tr><td>{html.escape(b)}</td>" + "".join(f"<td>${x:.2f}</td>" for x in v) + f"<td>${v[-1] - v[0]:.2f}</td></tr>"
+            bt += "</table>"
+            paid = (f"<h2>What the same loans paid and lost</h2><p>The monthly files also carry the interest actually collected on each loan. A third reading added it up for the same loans over the same {r['window_days_after_first_filing']} days, "
+                    f"for every $100 of the loan's balance at the start of its trust's first file. This sets what was paid beside what was lost, instead of a promised rate beside a loss.</p>{money(r['pooled'])}"
+                    f"<p>For every $100 of starting balance, the lowest-rate quarter paid ${a3['interest_collected_per_100']:.2f} of interest and cost ${a3['net_loss_per_100']:.2f} in net loss, leaving ${a3['interest_less_net_loss_per_100']:.2f}. "
+                    f"The highest-rate quarter paid ${z3['interest_collected_per_100']:.2f} and cost ${z3['net_loss_per_100']:.2f}, leaving ${z3['interest_less_net_loss_per_100']:.2f}. "
+                    f"The highest-rate quarter left more than the lowest in {r['bands_where_highest_quarter_nets_more']} of the {r['bands']} credit score bands, by amounts that differ widely between bands:</p>{bt}"
+                    f"<p>This is not a profit figure. The cost of the money lent, of servicing and of collecting on late loans is not in the files, and that cost is not the same for every loan. Interest paid before a loan entered its trust is not counted, and about two years is not a loan's whole life. The figures say what was collected and what was lost; they do not say what a fair rate would have been.</p>"
+                    f"<p class=\"small\">Registered before the run with the expectation that the highest-rate quarter would leave more than the lowest, pooled and in at least four of the five bands; it held. {n(r['loans_without_a_base_left_out'])} loans without a starting balance in the first file are left out of this reading. "
+                    f"A first run lost two files to gateway errors and is kept as <a href=\"/data/auto-realized-return.json\">auto-realized-return.json</a>; the figures here are from the rerun, whose log has no error: <a href=\"/data/auto-realized-return-rerun.json\">auto-realized-return-rerun.json</a> (built {html.escape(r['generated'])}). "
+                    f"Definition and addendum: <a href=\"https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-realized-return/README.md\">registered definition</a>. Script: <a href=\"https://github.com/financeratecalc/financeratecalc.github.io/blob/main/scripts/auto_realized_return.py\">auto_realized_return.py</a>.</p>")
     title = "Among like car loans, the ones written at higher rates failed more often in their first year"
     desc = (f"{n(d['loans'])} car loans from {trusts} securitizations first sold in 2024, followed for about a year in the files lenders file with the SEC. Inside groups of like loans, "
             f"{pc(lo['share_failed'])} of the lowest-rate quarter and {pc(hi['share_failed'])} of the highest-rate quarter were charged off or repossessed.")
@@ -68,6 +92,7 @@ def page(d):
 <p>Between the two end quarters the mean contract rate differs by {rate_gap:.2f} points a year. Over the window, the net loss (principal charged off, less amounts recovered) differs by ${loss_gap:.2f} for every $100 lent.</p>
 <p>These two numbers are not a profit calculation and must not be read as one. The window is only the first part of a loan's life and losses keep arriving after it; a loan that fails stops paying its rate; and the cost of collecting on late loans is not in the files. What the figures do show is that inside groups that look alike on paper, the rate a loan was written at already separates the loans that will fail from those that will not.</p>
 {two}
+{paid}
 <h2>By credit score band</h2>
 <p class="small">First-year window.</p>
 {bands}
