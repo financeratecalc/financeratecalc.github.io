@@ -37,6 +37,16 @@ import auto_outcomes as O
 DAYS = 760
 
 
+def fetch_retry(url, to_file=None, tries=5):
+    """A.fetch with waits between tries; added 2026-12-18 after two files of the first run were lost to gateway errors."""
+    import time
+    for i in range(tries):
+        try: return A.fetch(url, to_file=to_file) if to_file else A.fetch(url)
+        except Exception:
+            if i == tries - 1: raise
+            time.sleep(20 * (i + 1))
+
+
 def read_amounts(stream, acc):
     """acc: asset number -> [base or None, interest, charged off, recovered]; only loans already in acc are updated."""
     for ev, el in ET.iterparse(stream, events=("end",)):
@@ -103,7 +113,7 @@ def shard(k, n, out):
         for j in range(DAYS // 90 + 3):
             y, q = d0.year + ((d0.month - 1) // 3 + j) // 4, ((d0.month - 1) // 3 + j) % 4 + 1
             if (y, q) not in idx:
-                try: idx[(y, q)] = A.parse_form_idx(A.fetch(f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"))
+                try: idx[(y, q)] = A.parse_form_idx(fetch_retry(f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"))
                 except Exception as e: idx[(y, q)] = []; log.append(f"{y} QTR{q}: {str(e)[:120]}")
             fl += [f for f in idx[(y, q)] if f["cik"] == t["cik"]]
         byday = {}
@@ -113,9 +123,9 @@ def shard(k, n, out):
         for f in fl:
             a = f["file"].split("/")[-1].replace(".txt", ""); base = f"https://www.sec.gov/Archives/edgar/data/{f['cik']}/{a.replace('-', '')}"
             try:
-                items = json.loads(A.fetch(base + "/index.json"))["directory"]["item"]
+                items = json.loads(fetch_retry(base + "/index.json"))["directory"]["item"]
                 xs = sorted([i for i in items if i["name"].lower().endswith(".xml")], key=lambda i: -int(i.get("size") or 0))
-                sha = A.fetch(base + "/" + xs[0]["name"], to_file=tmp)
+                sha = fetch_retry(base + "/" + xs[0]["name"], to_file=tmp)
                 if rows is None:
                     rows, c, types = O.first_file(open(tmp, "rb")); top = types.most_common(1)[0][0] if types else ""
                     bureau = bool(A.BUREAU.search(top) and not A.NOT_BUREAU.search(top)); acc = {x: [None, 0.0, 0.0, 0.0] for x in rows}
@@ -123,6 +133,7 @@ def shard(k, n, out):
                 read_amounts(open(tmp, "rb"), acc); log.append(f"{t['name']} {f['date']} sha256 {sha}")
             except Exception as e:
                 log.append(f"{t['name']} {f['date']}: error {str(e)[:150]}")
+                if rows is None: log.append(f"{t['name']}: first file unreadable, trust left out of this run"); bureau = False; break
             print(log[-1], flush=True)
         if rows and bureau:
             r, nb = quarter_recs(t["shelf"], rows, acc); recs += r; no_base += nb; log.append(f"{t['name']}: {len(fl)} files, loans followed {len(rows)}, without a base {nb}")

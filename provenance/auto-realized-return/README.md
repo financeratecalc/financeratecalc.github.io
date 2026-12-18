@@ -14,3 +14,14 @@ quarter than in the lowest-rate quarter, and the same holds in at least four of 
 
 It is not a profit figure: funding, servicing and collection costs are not in the files. The first output stands; later
 changes are dated addenda here.
+
+## Addendum 2026-12-18 (evening): two files of the first run were not read
+
+The first output stands as `data/auto-realized-return.json` and its log shows two gateway errors: the first file of one
+trust (so that trust's loans, base and amounts start from its second file) and one later monthly file of another trust (so
+one month of that trust's interest and charge-offs is missing). The expectation held in that output, pooled and in five of
+five score bands, but the output is incomplete by the definition.
+
+Rerun: the same definition, with each download tried up to five times, and a trust whose first file cannot be read left out
+and named instead of started from a later file. Output `data/auto-realized-return-rerun.json`. Both files are kept; a page
+uses the rerun only if its log has no error, and says that a first run exists.
