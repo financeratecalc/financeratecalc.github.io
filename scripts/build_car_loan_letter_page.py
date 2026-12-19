@@ -5,7 +5,11 @@ Free on the page: where the quoted rate sits and what the difference costs, from
 reader's browser. Paid: the full letter filled in with the reader's own figures ($27 once, Lemon Squeezy checkout; $20 through a link passed on by someone who bought it). The price is
 stated above the form, before anything is typed. No figure is hidden: every rate on the page is also on the free rate pages.
 
-The letter is offered only when the quote is above the rate half of the cell's loans were written at or below. It states the
+Like loans: when the reader gives the car's price or book value, the comparison is made in the cell of data/auto-offer-twins.json that
+matches new or used, score band, term band and amount financed against value (at least 300 loans; used only while that file names
+the same base file checksum as the offer distribution). Without a value the page shows the score band alone, says that this is
+not like with like, and offers no letter. With a value but no cell of 300 loans, the score band is used and the letter says so.
+The letter is offered only when the quote is above the rate half of the loans in the cell used were written at or below. It states the
 record and asks three questions. It predicts nothing and says nothing about whether the offer is fair. A lender is named only when the reader chooses the one
 on their quote, and then the page and the letter state what that lender itself filed (its cell of the same data file), no more.
 Below the result the page states what became of 2024 loans in the same score band by rate quarter (data/auto-outcomes-24m.json):
@@ -60,7 +64,7 @@ button.plain{background:#fff;color:var(--ink);border:1px solid var(--ink);justif
 @media print{body{background:#fff}header,.card,.trust,.rest,.locked,button,.paper .fine{display:none!important}.paper{box-shadow:none;margin:0;padding:0;font-size:12.5pt}.paper:before{display:none}main{max-width:none}}
 </style>'''
 PAGEJS = r'''
-var D = null, O = null, LABELS = {}, UNLOCK_KEY = "frc-letter-opened", DAYS = 30, SRC = "", OFFERED = false, FRIEND_CODE = "__FRIENDCODE__", FRIEND = false;
+var D = null, O = null, T = null, LABELS = {}, UNLOCK_KEY = "frc-letter-opened", DAYS = 30, SRC = "", OFFERED = false, FRIEND_CODE = "__FRIENDCODE__", FRIEND = false;
 function ev(name) { try { gtag("event", name, { src: SRC || "none" }); } catch (e) {} }
 function $(i) { return document.getElementById(i); }
 function scoreBand(s) { s = Number(s); if (!(s >= 300 && s <= 850)) return null; return s < 580 ? "under 580" : s < 620 ? "580-619" : s < 660 ? "620-659" : s < 720 ? "660-719" : "720 and over"; }
@@ -69,11 +73,17 @@ function usd(v) { return "$" + Math.round(v).toLocaleString("en-US"); }
 function pct(v) { return (Math.round(v * 100) / 100).toFixed(2) + "%"; }
 function opened() { try { var t = Number(localStorage.getItem(UNLOCK_KEY)); return t && Date.now() - t < DAYS * 864e5; } catch (e) { return false; } }
 function markOpened() { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} ev("letter_opened"); show(); }
+function termBand(n) { return n <= 60 ? "up to 60" : n <= 72 ? "61-72" : "73 and over"; }
+function ltvBand(x) { return x <= 90 ? "up to 90" : x <= 110 ? "90-110" : x <= 130 ? "110-130" : "over 130"; }
+function likeText(k) { var a = k.split("|"); return "a term of " + (a[2] === "up to 60" ? "up to 60" : a[2] === "61-72" ? "61 to 72" : "73 or more") + " months and an amount financed of " + (a[3] === "up to 90" ? "up to 90" : a[3] === "over 130" ? "over 130" : a[3].replace("-", " to ")) + " percent of the car's value"; }
 function letterInputs() {
   var rate = parseFloat($("rate").value), P = parseFloat($("amount").value), n = parseInt($("term").value, 10), nu = $("nu").value, band = scoreBand($("score").value);
   if (!D || !isFinite(rate) || !(rate > 0 && rate < 40) || !(P >= 1000) || !(n >= 12 && n <= 96) || !band) return null;
   var cell = D.all_bureau_score_shelves[nu + "|" + band]; if (!cell) return null;
-  var x = { rate: rate, P: P, n: n, nu: nu, band: band, cell: cell, pos: offerPosition(cell, rate), lender: null };
+  var x = { rate: rate, P: P, n: n, nu: nu, band: band, cell: cell, pos: offerPosition(cell, rate), lender: null, bandCell: cell, like: null, value: parseFloat($("value").value), state: null };
+  if (!(x.value >= 500)) x.value = null;
+  if (x.value && T && T.base_file_sha256 === D.sha256) { var k = nu + "|" + band + "|" + termBand(n) + "|" + ltvBand(P / x.value * 100), tc = T.term_ltv[k]; if (tc) { x.cell = tc; x.pos = offerPosition(tc, rate); x.like = k; } }
+  var stv = $("state").value; if (stv && T && T.base_file_sha256 === D.sha256 && T.state[nu + "|" + band + "|" + stv]) x.state = { code: stv, cell: T.state[nu + "|" + band + "|" + stv] };
   var S = D.shelves.filter(function (s) { return s.shelf === $("lender").value; })[0];
   if (S) { var lc = S.score_reads_as_bureau ? S.cells[nu + "|" + band] : null;
     x.lender = { shelf: S.shelf, label: LABELS[S.shelf] || S.shelf, cell: lc || null, pos: lc ? offerPosition(lc, rate) : null }; }
@@ -91,7 +101,12 @@ function scaleOf(x) {
     "<div class=me style='left:" + at(x.rate) + "%'><b>You " + x.rate.toFixed(1) + "%</b><i></i></div></div>";
 }
 function since() { var m = /(\d{4})-(\d{2})/.exec(D.window || ""); return m ? "written since " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Number(m[2]) - 1] + " " + m[1] : D.window; }
-function who(x) { return x.cell.n.toLocaleString("en-US") + " " + x.nu + "-car loans " + since() + " to borrowers with a credit score of " + x.band.replace("-", " to "); }
+function who(x) { return x.cell.n.toLocaleString("en-US") + " " + x.nu + "-car loans " + since() + " to borrowers with a credit score of " + x.band.replace("-", " to ") + (x.like ? ", " + likeText(x.like) : ""); }
+function stateLine(x) {
+  if (!x.state) return ""; var c = x.state.cell.percentiles;
+  return "<p class=price style='margin-top:14px'><b>In " + x.state.code + ":</b> among " + x.state.cell.n.toLocaleString("en-US") + " " + x.nu + "-car loans in this score band filed for borrowers there, a quarter were at or below " + pct(c["25"]) + ", half " + pct(c["50"]) + ", three quarters " + pct(c["75"]) + ". Matched on state and score only.</p>";
+}
+function needValue() { return "<p class=price style='margin-top:14px'><b>Add the car's price or book value.</b> A loan for more than the car is worth carries a much higher rate than one for less, at the same credit score. With the value, the page compares your quote with loans like yours, and the letter is written from that comparison.</p>"; }
 function lenderLine(x) {
   var L = x.lender; if (!L) return "";
   if (!L.cell) return "<p class=price style='margin-top:14px'>" + L.label + " filed too few " + x.nu + "-car loans in this score band, or does not report a bureau score, so nothing is said about its own loans.</p>";
@@ -110,21 +125,25 @@ function outcomeLine(x) {
 function show() {
   var x = letterInputs(), v = $("verdict"), g = $("graph"), p = $("paper");
   if (!x) { v.textContent = D ? "Enter the rate, amount, term and your credit score." : ""; g.innerHTML = ""; p.style.display = "none"; return; }
-  var med = x.cell.percentiles["50"], above = x.pos.below_at_least >= 50, mine = payment(x.P, x.rate, x.n) * x.n, mid = payment(x.P, med, x.n) * x.n;
+  var noValue = !x.value, med = x.cell.percentiles["50"], above = x.pos.below_at_least >= 50, mine = payment(x.P, x.rate, x.n) * x.n, mid = payment(x.P, med, x.n) * x.n;
   if (!above) {
     v.textContent = x.rate <= med ? "Your quote is at or below the rate half of these borrowers were given." : "Your quote is close to the middle of what these borrowers were given.";
-    g.innerHTML = scaleOf(x) + "<p class=price style='margin-top:14px'>Among " + who(x) + ". There is nothing here for a letter to ask, so none is offered.</p>" + lenderLine(x); p.style.display = "none"; return;
+    g.innerHTML = scaleOf(x) + "<p class=price style='margin-top:14px'>Among " + who(x) + ". There is nothing here for a letter to ask, so none is offered.</p>" + (noValue ? needValue() : "") + stateLine(x) + lenderLine(x); p.style.display = "none"; return;
   }
-  v.textContent = "At least " + x.pos.below_at_least + "% of borrowers in your score band were given a lower rate.";
-  g.innerHTML = scaleOf(x) + "<div class=stake><strong>" + usd(mine - mid) + "</strong><span>more interest than at the rate half of them were at or below (" + pct(med) + "), over " + x.n + " months</span></div>" + lenderLine(x) + outcomeLine(x);
-  var head = "<div class=meta><span>To: Finance office</span><span>Data " + D.generated + " \u00b7 sha256 " + D.sha256.slice(0, 8) + "\u2026" + D.sha256.slice(-4) + "</span></div>" +
+  if (noValue) {
+    v.textContent = "Among borrowers in your score band, at least " + x.pos.below_at_least + "% were given a lower rate. Score is not the whole comparison.";
+    g.innerHTML = scaleOf(x) + needValue() + stateLine(x) + lenderLine(x); p.style.display = "none"; return;
+  }
+  v.textContent = x.like ? "At least " + x.pos.below_at_least + "% of loans like yours were written at a lower rate." : "At least " + x.pos.below_at_least + "% of borrowers in your score band were given a lower rate.";
+  g.innerHTML = scaleOf(x) + "<div class=stake><strong>" + usd(mine - mid) + "</strong><span>more interest than at the rate half of them were at or below (" + pct(med) + "), over " + x.n + " months</span></div>" + "<p class=price style='margin-top:14px'>" + (x.like ? "Like yours means: " + x.nu + " car, credit score " + x.band + ", " + likeText(x.like) + ". " + x.cell.n.toLocaleString("en-US") + " such loans." : "Fewer than 300 filed loans match your term and amount against value, so this compares on score band and new or used only.") + "</p>" + stateLine(x) + lenderLine(x) + outcomeLine(x);
+  var head = "<div class=meta><span>To: Finance office</span><span>Data " + D.generated + " \u00b7 sha256 " + (x.like ? T.sha256 : D.sha256).slice(0, 8) + "\u2026" + (x.like ? T.sha256 : D.sha256).slice(-4) + "</span></div>" +
     "<p><b>Re: " + pct(x.rate) + " APR, " + x.n + " months, " + usd(x.P) + ", " + x.nu + " vehicle</b></p>" +
     "<p>Before I sign, I would like us to look at the public record together. Lenders that sell their car loans to investors file each loan with the U.S. Securities and Exchange Commission. Among " + who(x) + ":</p>" + rowsOf(x);
   var body = opened() ?
     (x.lender && x.lender.cell && x.lender.pos.below_at_least >= 50 ? "<p style='margin-top:12px'>The lender named on my quote is " + x.lender.label + ", which files its loans as " + x.lender.shelf + ". Among the " + x.lender.cell.n.toLocaleString("en-US") + " " + x.nu + "-car loans it filed, " + since() + ", to borrowers in the same score band, a quarter were at or below " + pct(x.lender.cell.percentiles["25"]) + ", half at or below " + pct(x.lender.cell.percentiles["50"]) + " and three quarters at or below " + pct(x.lender.cell.percentiles["75"]) + ". The rate I have been offered is above the rate at least " + x.lender.pos.below_at_least + "% of them received.</p>" : "") +
-    "<p style='margin-top:12px'>Among all lenders' loans in the table, the rate I have been offered is above the rate at least " + x.pos.below_at_least + "% of these borrowers received. I am not saying the offer is wrong. These files do not show income, the down payment or the car, and they cover only loans that were sold to investors. I am asking three things before I decide:</p>" +
+    "<p style='margin-top:12px'>Among the loans in the table, the rate I have been offered is above the rate at least " + x.pos.below_at_least + "% of these borrowers received." + (x.like ? "" : " The table matches on credit score and new or used only; too few filed loans match my term and amount against value to say more.") + " I am not saying the offer is wrong. These files do not show income, where the down payment came from or the car itself, and they cover only loans that were sold to investors. I am asking three things before I decide:</p>" +
     "<ol><li>What rate did the lender approve for me, before anything the dealership adds?</li><li>Which lender is this offer from, and is another approval available today?</li><li>If I come back with my own financing at a lower rate, does the price of the car stay the same?</li></ol>" +
-    "<p>Every figure above can be checked against the file it came from: financeratecalc.com/data/auto-offer-distribution.json, sha256 " + D.sha256 + ". The file lists each SEC filing that was read.</p>" +
+    "<p>Every figure above can be checked against the file it came from: financeratecalc.com/data/" + (x.like ? "auto-offer-twins.json, sha256 " + T.sha256 : "auto-offer-distribution.json, sha256 " + D.sha256) + ". The file lists each SEC filing that was read.</p>" +
     "<p class=sign>Signed: ______________________ &nbsp; Date: ____________</p><button class=plain onclick='window.print()'>Print the letter</button>" + (FRIEND_CODE ? "<p class=fine style='margin:0 0 20px'>Know someone buying a car? This link gives them the letter for __FRIENDPRICE__: <a href='/car-loan-letter.html?friend=1&src=friend'>financeratecalc.com/car-loan-letter.html?friend=1&amp;src=friend</a></p>" : "") :
     "<div class=locked><h2>In the full letter</h2><ul><li>These figures and the rest of the letter on one printable page</li><li>Three questions to ask before you sign, starting with the rate the lender approved before anything the dealership adds</li><li>If you chose your lender above and your quote is high among its own loans, what that lender itself filed</li><li>The full checksum of the data file, so the finance office can check every figure itself</li></ul>" +
     "<button id=buy><span>Open my letter</span><span>" + (FRIEND ? "__FRIENDPRICE__" : "__PRICE__") + "</span></button>" + (FRIEND ? "<p class=fine>A friend passed this on: __FRIENDPRICE__ instead of __PRICE__.</p>" : "") + "<p class=fine>One payment. No account, no subscription. Your loan figures stay on this device; the checkout never receives them. <a href='/refund.html'>Refunds</a>.</p></div>";
@@ -143,15 +162,17 @@ fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw
   D = d; var all = 0; Object.keys(d.all_bureau_score_shelves).forEach(function (k) { if (k.indexOf("|all scores") > 0) all += d.all_bureau_score_shelves[k].n; });
   var sel = $("lender"), fill = function () { var keep = sel.value; sel.innerHTML = "<option value=''>Not sure / not listed</option>" + d.shelves.map(function (s) { return [LABELS[s.shelf] || s.shelf, s.shelf]; }).sort(function (a, b) { return a[0] < b[0] ? -1 : 1; }).map(function (a) { return "<option value=\"" + a[1] + "\">" + a[0] + "</option>"; }).join(""); sel.value = keep; };
   fill(); fetch("/data/auto-shelf-labels.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j && j.labels) { LABELS = j.labels; fill(); show(); } }).catch(function () {});
+  fetch("/data/auto-offer-twins.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) { T = j; var ss = {}, sl = $("state"), keep = sl.value; Object.keys(j.state).forEach(function (k) { ss[k.split("|")[2]] = 1; });
+    sl.innerHTML = "<option value=''>Any</option>" + Object.keys(ss).sort().map(function (c) { return "<option>" + c + "</option>"; }).join(""); sl.value = keep || q.get("state") || ""; show(); } }).catch(function () {});
   fetch("/data/auto-outcomes-24m.json").then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) { O = j; show(); } }).catch(function () {});
   $("total").textContent = all.toLocaleString("en-US") + " loans on record"; $("totalnote").textContent = "from " + d.shelves.length + " issuers, " + since();
   var q = new URLSearchParams(location.search);
   try { var sv = (q.get("src") || "").toLowerCase(); if (/^[a-z0-9-]{1,24}$/.test(sv)) sessionStorage.setItem("frc-src", sv); SRC = sessionStorage.getItem("frc-src") || "";
     if (FRIEND_CODE && q.get("friend") === "1") sessionStorage.setItem("frc-friend", "1"); FRIEND = !!FRIEND_CODE && sessionStorage.getItem("frc-friend") === "1"; } catch (e) {}
   if (q.get("paid") === "1") { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} ev("letter_opened"); history.replaceState(null, "", location.pathname); }
-  ["rate", "amount", "term", "nu", "score"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); }); show();
+  ["rate", "amount", "term", "nu", "score", "value"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); }); show();
 }).catch(function () { $("verdict").textContent = "The record of securitized car loans could not be loaded. Try again in a moment."; });
-["rate", "amount", "term", "nu", "score", "lender"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
+["rate", "amount", "term", "nu", "score", "lender", "value", "state"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
 '''.replace("__CHECKOUT__", CHECKOUT).replace("__PRICE__", PRICE).replace("__FRIENDPRICE__", FRIEND_PRICE).replace("__FRIENDCODE__", FRIEND_CODE)
 
 
@@ -174,7 +195,9 @@ def page():
 <div><label for="rate">Quoted rate, APR %</label><input id="rate" inputmode="decimal" autocomplete="off"></div>
 <div><label for="score">Your credit score</label><input id="score" inputmode="numeric" autocomplete="off"></div>
 <div><label for="amount">Amount financed, $</label><input id="amount" inputmode="decimal" autocomplete="off"></div>
+<div><label for="value">Car's price or book value, $</label><input id="value" inputmode="decimal" autocomplete="off"></div>
 <div><label for="term">Term, months</label><input id="term" inputmode="numeric" autocomplete="off" value="72"></div>
+<div><label for="state">Your state (optional)</label><select id="state"><option value="">Any</option></select></div>
 <div><label for="nu">Vehicle</label><select id="nu"><option value="used">Used</option><option value="new">New</option></select></div>
 <div><label for="lender">Lender on the quote (optional)</label><select id="lender"><option value="">Not sure / not listed</option></select></div>
 </div>
@@ -182,13 +205,14 @@ def page():
 <div class="paper" id="paper" style="display:none"></div>
 <div class="trust"><div><b id="total">Loans on record</b><span id="totalnote"></span></div><div><b>SEC filings</b>every figure traces to a filed loan file</div><div><b>No lender pays us</b>no ads, no referrals to lenders, no lead forms</div><div><b>Not a verdict</b>the letter states the record and asks; it accuses no one</div></div>
 <div class="rest"><h2>What this does not tell you</h2>
-<ul><li>Whether your offer is fair. Income, the down payment, the car and the dealer all move a rate, and none of them is in these files.</li>
+<ul><li>Whether your offer is fair. Income, where the down payment came from, the car itself and the dealer all move a rate, and none of them is in these files. Loans are matched on new or used, credit score band, term band and the amount financed against the car's value, no further.</li>
+<li>That the value you type is the one a lender would use. The files carry the value the lender recorded; a price and a book value can differ.</li>
 <li>That a lower rate is available to you. A position among past loans is not an offer and not a prediction.</li>
 <li>That your quote comes from the lender you chose. The page takes your word for it; a dealer can place a loan with several lenders.</li>
 <li>Anything about lenders that keep their loans. Banks and credit unions that do not sell loans to investors are not in the files.</li>
 <li>Loans with a manufacturer-paid low rate are left out, so 0% promotions do not pull the figures down.</li></ul>
 <p><a href="mailto:press@financeratecalc.com?subject=Tell%20me%20about%20new%20tools&amp;body=Please%20email%20me%20when%20FinanceRateCalc%20adds%20a%20new%20tool.">Email me when a new tool comes out</a>. It opens your own mail program; your address is used for that and nothing else, and a reply saying stop ends it.</p>
-<p class="small">Positions are brackets between published percentiles, not interpolated. Data: <a href="/data/auto-offer-distribution.json">auto-offer-distribution.json</a>, which names every filing read. The same figures are free in the monthly <a href="/car-loan-rate-record.html">car loan rate record</a>, on <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a> and <a href="/where-does-my-car-loan-sit.html">where does my car loan sit</a>. This page is not financial advice and FinanceRateCalc is not a lender or a broker. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a>.</p></div>
+<p class="small">Positions are brackets between published percentiles, not interpolated. Data: <a href="/data/auto-offer-distribution.json">auto-offer-distribution.json</a>, which names every filing read, and its finer cut <a href="/data/auto-offer-twins.json">auto-offer-twins.json</a> (<a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-offer-twins/README.md">definition registered before it was read</a>). The same figures are free in the monthly <a href="/car-loan-rate-record.html">car loan rate record</a>, on <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a> and <a href="/where-does-my-car-loan-sit.html">where does my car loan sit</a>. This page is not financial advice and FinanceRateCalc is not a lender or a broker. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a>.</p></div>
 </main><script>{SHARED}
 {PAGEJS}</script></body></html>
 '''

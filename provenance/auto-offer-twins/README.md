@@ -14,3 +14,12 @@ Expectation, reported either way: in at least 60 percent of the term and loan-to
 
 A file that cannot be read, or whose checksum differs, is left out and named. The first output stands; later changes are
 dated addenda here.
+
+## Result of the first run, 2026-12-19
+
+All 47 files were read and every checksum matched. 799,490 loans; 103 term and loan-to-value cells and 278 state cells with at
+least 300 loans. The expectation held: in 70 of the 103 term and loan-to-value cells the middle half of rates is narrower than
+in the score band cell they belong to. Output: `data/auto-offer-twins.json`.
+
+From 2026-12-19 the file is read again on the day the offer distribution is refreshed (see the workflow). A page uses a twin
+cell only while this file names the same base file checksum as the offer distribution it is shown beside.
