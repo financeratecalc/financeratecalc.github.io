@@ -30,3 +30,15 @@ the value grouping here is the price of the car, not the down payment.
 
     python3 scripts/auto_rate_vehicle.py --shard K N out.json   --combine DIR data/auto-rate-vehicle.json   --selftest
 ```
+
+## Result of the first run (2026-12-19), written after it
+
+`data/auto-rate-vehicle.json`: 47 of 47 files handled, none left out. Used cars: 2,895 cells, 510,619 loans. New cars: 685 cells, 58,161 loans.
+
+**The expectation held in one part and not in the other.** Used cars: the value grouping carries 3.51% of the variance of the deviation, the age grouping 3.12%, the make grouping 0.84%. Age is above make but not above value, so the first part did not hold. The median deviation does rise from each age group to the next: -0.67, -0.56, -0.15, +0.70, +0.80 points.
+
+By the car's value, used: under 15,000 the median deviation is +1.43 points and 66.1% of loans are above their cell's median (90,608 loans); 15,000-25,000: 0.00 and 48.3%; 25,000-40,000: -0.24 and 39.8%; 40,000 and over: -0.40 and 31.2%.
+
+No grouping carries more than a few percent of the variance: most of the spread among very like loans goes with none of the three.
+
+The make figures need care. Issuers spell makes differently (CHEVROLE and CHEVROLET, MERCEDESB and MERCEDESBENZ are separate rows), so a row can stand for one issuer's spelling more than for a make. They are not read further here.
