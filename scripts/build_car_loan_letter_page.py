@@ -2,7 +2,7 @@
 """car-loan-letter.html: a quote placed among filed car loans, and a one-page letter for the dealer's finance office.
 
 Free on the page: where the quoted rate sits and what the difference costs, from data/auto-offer-distribution.json, read in the
-reader's browser. Paid: the full letter filled in with the reader's own figures ($19 once, Lemon Squeezy checkout). The price is
+reader's browser. Paid: the full letter filled in with the reader's own figures ($27 once, Lemon Squeezy checkout; $20 through a link passed on by someone who bought it, once FRIEND_CODE is set). The price is
 stated above the form, before anything is typed. No figure is hidden: every rate on the page is also on the free rate pages.
 
 The letter is offered only when the quote is above the rate half of the cell's loans were written at or below. It states the
@@ -10,6 +10,7 @@ record and asks three questions. It names no lender, predicts nothing and says n
 The reader's loan figures never leave the browser; the checkout receives none of them.
 Measurement: the site's Google Analytics tag (the one of the hand pages, disclosed on privacy.html) and three event names
 (letter_offered, letter_buy_click, letter_opened) with a source label taken from ?src= in the link. No loan figure is sent.
+New-tool notices: a mailto link, no form; the reader writes from their own mail program (privacy.html says what is kept).
 The bracket function is the one of the offer pages (build_offer_position_page.JS, offerPosition); no interpolation.
 --check compares the page with what this script would write.
 """
@@ -18,7 +19,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_offer_position_page import JS as SHARED
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, "car-loan-letter.html")
 CHECKOUT = "https://financeratecalc.lemonsqueezy.com/checkout/buy/a6bf37fe-22b4-49ae-9e1a-21971ac3197f"
-PRICE = "$19"
+PRICE = "$27"
+FRIEND_PRICE = "$20"
+FRIEND_CODE = ""          # the Lemon Squeezy discount code; empty until the store has it, and then the friend link is not shown
 CSS = r'''<style>
 :root{--ink:#0e1b2c;--mute:#5b6675;--line:#dfe4ea;--bg:#eef1f5;--hot:#c2341c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Inter,system-ui,sans-serif}
@@ -49,10 +52,10 @@ button.plain{background:#fff;color:var(--ink);border:1px solid var(--ink);justif
 .fine{font-size:12px;color:var(--mute);text-align:center;margin:9px 0 0}.sign{margin:22px 0 22px}
 .trust{margin:20px 18px 0;font-size:12.5px;color:var(--mute);display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.trust b{display:block;color:var(--ink);font-size:14px}
 .rest{margin:26px 18px 0;font-size:14px}.rest h2{font-size:17px;margin:0 0 6px}.rest li{margin:6px 0}.rest .small{font-size:12.5px;color:var(--mute)}
-@media print{body{background:#fff}header,.card,.trust,.rest,.locked,button{display:none!important}.paper{box-shadow:none;margin:0;padding:0;font-size:12.5pt}.paper:before{display:none}main{max-width:none}}
+@media print{body{background:#fff}header,.card,.trust,.rest,.locked,button,.paper .fine{display:none!important}.paper{box-shadow:none;margin:0;padding:0;font-size:12.5pt}.paper:before{display:none}main{max-width:none}}
 </style>'''
 PAGEJS = r'''
-var D = null, UNLOCK_KEY = "frc-letter-opened", DAYS = 30, SRC = "", OFFERED = false;
+var D = null, UNLOCK_KEY = "frc-letter-opened", DAYS = 30, SRC = "", OFFERED = false, FRIEND_CODE = "__FRIENDCODE__", FRIEND = false;
 function ev(name) { try { gtag("event", name, { src: SRC || "none" }); } catch (e) {} }
 function $(i) { return document.getElementById(i); }
 function scoreBand(s) { s = Number(s); if (!(s >= 300 && s <= 850)) return null; return s < 580 ? "under 580" : s < 620 ? "580-619" : s < 660 ? "620-659" : s < 720 ? "660-719" : "720 and over"; }
@@ -97,14 +100,15 @@ function show() {
     "<p style='margin-top:12px'>The rate I have been offered is above the rate at least " + x.pos.below_at_least + "% of these borrowers received. I am not saying the offer is wrong. These files do not show income, the down payment or the car, and they cover only loans that were sold to investors. I am asking three things before I decide:</p>" +
     "<ol><li>What rate did the lender approve for me, before anything the dealership adds?</li><li>Which lender is this offer from, and is another approval available today?</li><li>If I come back with my own financing at a lower rate, does the price of the car stay the same?</li></ol>" +
     "<p>Every figure above can be checked against the file it came from: financeratecalc.com/data/auto-offer-distribution.json, sha256 " + D.sha256 + ". The file lists each SEC filing that was read.</p>" +
-    "<p class=sign>Signed: ______________________ &nbsp; Date: ____________</p><button class=plain onclick='window.print()'>Print the letter</button>" :
+    "<p class=sign>Signed: ______________________ &nbsp; Date: ____________</p><button class=plain onclick='window.print()'>Print the letter</button>" + (FRIEND_CODE ? "<p class=fine style='margin:0 0 20px'>Know someone buying a car? This link gives them the letter for __FRIENDPRICE__: <a href='/car-loan-letter.html?friend=1&src=friend'>financeratecalc.com/car-loan-letter.html?friend=1&amp;src=friend</a></p>" : "") :
     "<div class=locked><h2>In the full letter</h2><ul><li>These figures and the rest of the letter on one printable page</li><li>Three questions to ask before you sign, starting with the rate the lender approved before anything the dealership adds</li><li>The full checksum of the data file, so the finance office can check every figure itself</li></ul>" +
-    "<button id=buy><span>Open my letter</span><span>__PRICE__</span></button><p class=fine>One payment. No account, no subscription. Your loan figures stay on this device; the checkout never receives them. <a href='/refund.html'>Refunds</a>.</p></div>";
+    "<button id=buy><span>Open my letter</span><span>" + (FRIEND ? "__FRIENDPRICE__" : "__PRICE__") + "</span></button>" + (FRIEND ? "<p class=fine>A friend passed this on: __FRIENDPRICE__ instead of __PRICE__.</p>" : "") + "<p class=fine>One payment. No account, no subscription. Your loan figures stay on this device; the checkout never receives them. <a href='/refund.html'>Refunds</a>.</p></div>";
   p.innerHTML = head + body; p.style.display = "block"; if (!OFFERED && !opened()) { OFFERED = true; ev("letter_offered"); }
   var b = $("buy"); if (b) b.addEventListener("click", buy);
 }
 function buy() {
-  ev("letter_buy_click"); var url = "__CHECKOUT__" + (SRC ? "?checkout[custom][src]=" + SRC : ""), done = false, fallback = function () { if (!done) { done = true; window.open(url, "_blank", "noopener"); } };
+  ev("letter_buy_click"); var ps = []; if (SRC) ps.push("checkout[custom][src]=" + SRC); if (FRIEND) ps.push("checkout[discount_code]=" + FRIEND_CODE);
+  var url = "__CHECKOUT__" + (ps.length ? "?" + ps.join("&") : ""), done = false, fallback = function () { if (!done) { done = true; window.open(url, "_blank", "noopener"); } };
   var go = function () { try { if (window.createLemonSqueezy) window.createLemonSqueezy();
       window.LemonSqueezy.Setup({ eventHandler: function (e) { if (e && e.event === "Checkout.Success") markOpened(); } }); done = true; window.LemonSqueezy.Url.Open(url); } catch (e) { done = false; fallback(); } };
   if (window.LemonSqueezy) return go();
@@ -114,12 +118,13 @@ fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw
   D = d; var all = 0; Object.keys(d.all_bureau_score_shelves).forEach(function (k) { if (k.indexOf("|all scores") > 0) all += d.all_bureau_score_shelves[k].n; });
   $("total").textContent = all.toLocaleString("en-US") + " loans on record"; $("totalnote").textContent = "from " + d.shelves.length + " issuers, " + since();
   var q = new URLSearchParams(location.search);
-  try { var sv = (q.get("src") || "").toLowerCase(); if (/^[a-z0-9-]{1,24}$/.test(sv)) sessionStorage.setItem("frc-src", sv); SRC = sessionStorage.getItem("frc-src") || ""; } catch (e) {}
+  try { var sv = (q.get("src") || "").toLowerCase(); if (/^[a-z0-9-]{1,24}$/.test(sv)) sessionStorage.setItem("frc-src", sv); SRC = sessionStorage.getItem("frc-src") || "";
+    if (FRIEND_CODE && q.get("friend") === "1") sessionStorage.setItem("frc-friend", "1"); FRIEND = !!FRIEND_CODE && sessionStorage.getItem("frc-friend") === "1"; } catch (e) {}
   if (q.get("paid") === "1") { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} ev("letter_opened"); history.replaceState(null, "", location.pathname); }
   ["rate", "amount", "term", "nu", "score"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); }); show();
 }).catch(function () { $("verdict").textContent = "The record of securitized car loans could not be loaded. Try again in a moment."; });
 ["rate", "amount", "term", "nu", "score"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
-'''.replace("__CHECKOUT__", CHECKOUT).replace("__PRICE__", PRICE)
+'''.replace("__CHECKOUT__", CHECKOUT).replace("__PRICE__", PRICE).replace("__FRIENDPRICE__", FRIEND_PRICE).replace("__FRIENDCODE__", FRIEND_CODE)
 
 
 def page():
@@ -146,12 +151,13 @@ def page():
 </div>
 <p id="verdict" aria-live="polite"></p><div id="graph"></div></div>
 <div class="paper" id="paper" style="display:none"></div>
-<div class="trust"><div><b id="total">Loans on record</b><span id="totalnote"></span></div><div><b>SEC filings</b>every figure traces to a filed loan file</div><div><b>No lender pays us</b>no ads, no referrals, no lead forms</div><div><b>Not a verdict</b>the letter states the record and asks; it accuses no one</div></div>
+<div class="trust"><div><b id="total">Loans on record</b><span id="totalnote"></span></div><div><b>SEC filings</b>every figure traces to a filed loan file</div><div><b>No lender pays us</b>no ads, no referrals to lenders, no lead forms</div><div><b>Not a verdict</b>the letter states the record and asks; it accuses no one</div></div>
 <div class="rest"><h2>What this does not tell you</h2>
 <ul><li>Whether your offer is fair. Income, the down payment, the car and the dealer all move a rate, and none of them is in these files.</li>
 <li>That a lower rate is available to you. A position among past loans is not an offer and not a prediction.</li>
 <li>Anything about lenders that keep their loans. Banks and credit unions that do not sell loans to investors are not in the files.</li>
 <li>Loans with a manufacturer-paid low rate are left out, so 0% promotions do not pull the figures down.</li></ul>
+<p><a href="mailto:press@financeratecalc.com?subject=Tell%20me%20about%20new%20tools&amp;body=Please%20email%20me%20when%20FinanceRateCalc%20adds%20a%20new%20tool.">Email me when a new tool comes out</a>. It opens your own mail program; your address is used for that and nothing else, and a reply saying stop ends it.</p>
 <p class="small">Positions are brackets between published percentiles, not interpolated. Data: <a href="/data/auto-offer-distribution.json">auto-offer-distribution.json</a>, which names every filing read. The same figures are free on <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a> and <a href="/where-does-my-car-loan-sit.html">where does my car loan sit</a>. This page is not financial advice and FinanceRateCalc is not a lender or a broker. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a>.</p></div>
 </main><script>{SHARED}
 {PAGEJS}</script></body></html>
