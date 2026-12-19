@@ -188,7 +188,7 @@ def page():
 <li>Anything about lenders that keep their loans. Banks and credit unions that do not sell loans to investors are not in the files.</li>
 <li>Loans with a manufacturer-paid low rate are left out, so 0% promotions do not pull the figures down.</li></ul>
 <p><a href="mailto:press@financeratecalc.com?subject=Tell%20me%20about%20new%20tools&amp;body=Please%20email%20me%20when%20FinanceRateCalc%20adds%20a%20new%20tool.">Email me when a new tool comes out</a>. It opens your own mail program; your address is used for that and nothing else, and a reply saying stop ends it.</p>
-<p class="small">Positions are brackets between published percentiles, not interpolated. Data: <a href="/data/auto-offer-distribution.json">auto-offer-distribution.json</a>, which names every filing read. The same figures are free on <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a> and <a href="/where-does-my-car-loan-sit.html">where does my car loan sit</a>. This page is not financial advice and FinanceRateCalc is not a lender or a broker. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a>.</p></div>
+<p class="small">Positions are brackets between published percentiles, not interpolated. Data: <a href="/data/auto-offer-distribution.json">auto-offer-distribution.json</a>, which names every filing read. The same figures are free in the monthly <a href="/car-loan-rate-record.html">car loan rate record</a>, on <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a> and <a href="/where-does-my-car-loan-sit.html">where does my car loan sit</a>. This page is not financial advice and FinanceRateCalc is not a lender or a broker. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a>.</p></div>
 </main><script>{SHARED}
 {PAGEJS}</script></body></html>
 '''
@@ -198,7 +198,7 @@ def opened_page():
     return '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Your letter is open | FinanceRateCalc</title><meta name="robots" content="noindex">
 <script>try { localStorage.setItem("frc-letter-opened", String(Date.now())); } catch (e) {} location.replace("/car-loan-letter.html");</script></head>
-<body><p style="font:16px system-ui;margin:40px 20px">Your letter is open. <a href="/car-loan-letter.html">Go to the letter page</a> and enter your figures.</p></body></html>
+<body><p style="font:14px system-ui;margin:20px"><a href="/">FinanceRateCalc</a></p><p style="font:16px system-ui;margin:20px">Your letter is open. <a href="/car-loan-letter.html">Go to the letter page</a> and enter your figures.</p></body></html>
 '''
 
 
