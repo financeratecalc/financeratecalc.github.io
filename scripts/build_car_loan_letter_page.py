@@ -10,7 +10,6 @@ record and asks three questions. It names no lender, predicts nothing and says n
 The reader's loan figures never leave the browser; the checkout receives none of them.
 The bracket function is the one of the offer pages (build_offer_position_page.JS, offerPosition); no interpolation.
 --check compares the page with what this script would write.
-Until the owner approves it and a test purchase has gone through, the page carries noindex and nothing links to it.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -126,7 +125,6 @@ def page():
 <title>{title} | FinanceRateCalc</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="https://financeratecalc.com/car-loan-letter.html">
-<meta name="robots" content="noindex">
 {CSS}</head><body><main>
 <header><div class="brand"><a href="/">FinanceRateCalc</a><a href="/auto-loan-rates-by-credit-score.html">Car loan record</a></div>
 <h1>Is the rate on your car loan quote high?</h1>
