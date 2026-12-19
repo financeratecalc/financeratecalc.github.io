@@ -72,6 +72,29 @@ def page(d):
                     f"<p class=\"small\">Registered before the run with the expectation that the highest-rate quarter would leave more than the lowest, pooled and in at least four of the five bands; it held. {n(r['loans_without_a_base_left_out'])} loans without a starting balance in the first file are left out of this reading. "
                     f"A first run lost two files to gateway errors and is kept as <a href=\"/data/auto-realized-return.json\">auto-realized-return.json</a>; the figures here are from the rerun, whose log has no error: <a href=\"/data/auto-realized-return-rerun.json\">auto-realized-return-rerun.json</a> (built {html.escape(r['generated'])}). "
                     f"Definition and addendum: <a href=\"https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-realized-return/README.md\">registered definition</a>. Script: <a href=\"https://github.com/financeratecalc/financeratecalc.github.io/blob/main/scripts/auto_realized_return.py\">auto_realized_return.py</a>.</p>")
+    info = ""
+    ip = os.path.join(ROOT, "data", "auto-rate-information-rerun2.json")
+    if os.path.exists(ip):
+        q = json.load(open(ip, encoding="utf-8")); m = q["models"]; au = lambda k: f"{m[k]['test_auc']:.3f}"; tt = lambda k: pc(m[k]["share_failed_in_riskiest_tenth"])
+        rows = [("The credit score and the issuer, nothing else", "S"), ("All the fields the files show, without the rate", "A"), ("The rate and the issuer, nothing else", "R"), ("All the fields and the rate", "B")]
+        it = "<table><tr><th>What the comparison was given</th><th>Chance it ranks a failed loan above one that did not fail</th><th>Failed, among the tenth it ranked riskiest</th></tr>" + "".join(f"<tr><td>{a}</td><td>{au(k)}</td><td>{tt(k)}</td></tr>" for a, k in rows) + "</table>"
+        ib = "<table><tr><th>Credit score band</th><th>Score and issuer</th><th>All fields, no rate</th><th>Rate and issuer</th><th>All fields and rate</th></tr>" + "".join(
+            f"<tr><td>{html.escape(b)}</td><td>{v['auc_S']:.3f}</td><td>{v['auc_A']:.3f}</td><td>{v['auc_R']:.3f}</td><td>{v['auc_B']:.3f}</td></tr>" for b, v in q["by_score_band"].items()) + "</table>"
+        r_over_a = [b for b, v in q["by_score_band"].items() if v["auc_R"] > v["auc_A"]]; a_over_r = [b for b, v in q["by_score_band"].items() if v["auc_R"] <= v["auc_A"]]
+        info = (f"<h2>How much the rate tells that the file does not</h2><p>A fourth reading asked a narrower question of the same loans over the same {q['window_days_after_first_filing']} days: how well can failure be told apart from non-failure "
+                f"using only what the files show about a loan when it is made, and how much better once the rate the lender wrote is added? Four plain statistical comparisons were fitted on {n(q['train_loans'])} loans and tried on the other {n(q['test_loans'])}, "
+                f"of which {pc(q['test_share_failed'])} failed. The figure is the chance that a failed loan is ranked above one that did not fail: 0.5 is a coin toss, 1 is perfect.</p>{it}"
+                f"<p>The fields are the credit score, the loan amount against the car's value, the term, the amount, the payment against income, the car's age, new or used, a co-borrower, how income was checked, and the issuer. "
+                f"Adding the rate to all of them raised the figure by {q['auc_B_less_A']:.3f}, and raised it in {q['bands_where_B_exceeds_A']} of the {q['bands']} credit score bands. "
+                + ("Taken over all loans, the rate with only the issuer beside it told failed loans apart better than all the other fields together." if m["R"]["test_auc"] > m["A"]["test_auc"] else "Taken over all loans, the rate with only the issuer beside it did not do better than all the other fields together.") + f"</p>{ib}"
+                f"<p>Inside a single band the picture is not uniform. The rate with the issuer did better than all the other fields together in {len(r_over_a)} of the {q['bands']} bands ({html.escape(', '.join(r_over_a))}) and not in the other {len(a_over_r)} ({html.escape(', '.join(a_over_r))}).</p>"
+                f"<p>This measures information and nothing else. No model, formula or score is published or offered here, and nothing on this page says what will happen to any one loan. The files cannot say why the rate carries this information: "
+                f"the lender may have known something the files do not show, or the higher rate may itself have made the loan harder to pay.</p>"
+                f"<p class=\"small\">Registered before the run with the expectation that adding the rate would raise the pooled figure by at least 0.010 and raise it in every band; it held. The first two runs read 8 of the 20 trusts because of a fault in the reader, "
+                f"named in the addenda, and are kept: <a href=\"/data/auto-rate-information.json\">first</a>, <a href=\"/data/auto-rate-information-rerun.json\">second</a>. The figures here are from the run that read all {q['trusts_read']}: "
+                f"<a href=\"/data/auto-rate-information-rerun2.json\">auto-rate-information-rerun2.json</a>. "
+                f"<a href=\"https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-rate-information/README.md\">Registered definition and addenda</a>. "
+                f"<a href=\"https://github.com/financeratecalc/financeratecalc.github.io/blob/main/scripts/auto_rate_information.py\">Script</a>.</p>")
     title = "Among like car loans, the ones written at higher rates failed more often in their first year"
     desc = (f"{n(d['loans'])} car loans from {trusts} securitizations first sold in 2024, followed for about a year in the files lenders file with the SEC. Inside groups of like loans, "
             f"{pc(lo['share_failed'])} of the lowest-rate quarter and {pc(hi['share_failed'])} of the highest-rate quarter were charged off or repossessed.")
@@ -93,6 +116,7 @@ def page(d):
 <p>These two numbers are not a profit calculation and must not be read as one. The window is only the first part of a loan's life and losses keep arriving after it; a loan that fails stops paying its rate; and the cost of collecting on late loans is not in the files. What the figures do show is that inside groups that look alike on paper, the rate a loan was written at already separates the loans that will fail from those that will not.</p>
 {two}
 {paid}
+{info}
 <h2>By credit score band</h2>
 <p class="small">First-year window.</p>
 {bands}
