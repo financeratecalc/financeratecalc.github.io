@@ -242,4 +242,21 @@ fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw
   ["rate", "amount", "term", "nu", "score", "value"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); }); show();
 }).catch(function () { $("verdict").textContent = "The record of securitized car loans could not be loaded. Try again in a moment."; });
 ["rate", "amount", "term", "nu", "score", "lender", "value", "state"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
+
+(function () {
+  var ex = [{rate: "18.9", score: "690", amount: "25,000", value: "21,000"}, {rate: "9.4", score: "735", amount: "32,000", value: "36,000"}, {rate: "22.5", score: "610", amount: "18,500", value: "15,000"}];
+  var ids = ["rate", "score", "amount", "value"], el = {}, k = 0, timer = null, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+  function used() { return ids.some(function (id) { return el[id].value !== "" || document.activeElement === el[id]; }); }
+  function show(q, n) { var left = n; ids.forEach(function (id) { var t = q[id]; el[id].placeholder = "e.g. " + t.slice(0, Math.max(0, Math.min(t.length, left))); left -= t.length; }); }
+  function total(q) { return ids.reduce(function (a, id) { return a + q[id].length; }, 0); }
+  function clear() { ids.forEach(function (id) { el[id].placeholder = ""; }); }
+  if (still) { show(ex[0], 99); return; }
+  var n = 0, hold = 0;
+  timer = setInterval(function () {
+    if (used()) { ids.forEach(function (id) { el[id].placeholder = "e.g. " + ex[0][id]; }); return; }
+    var q = ex[k % ex.length], T = total(q);
+    if (n <= T) { show(q, n); n++; } else if (hold < 22) { hold++; } else { n = 0; hold = 0; k++; }
+  }, 90);
+})();
 </script></body></html>

@@ -190,6 +190,28 @@ fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw
 '''.replace("__CHECKOUT__", CHECKOUT).replace("__PRICE__", PRICE).replace("__FRIENDPRICE__", FRIEND_PRICE).replace("__FRIENDCODE__", FRIEND_CODE)
 
 
+
+# Example figures typed into the empty boxes as placeholders, one quote after another. They are placeholders only: nothing is
+# submitted or computed from them, they stop when a box is used, and they stand still when the visitor asks for reduced motion.
+HINTJS = r"""
+(function () {
+  var ex = [{rate: "18.9", score: "690", amount: "25,000", value: "21,000"}, {rate: "9.4", score: "735", amount: "32,000", value: "36,000"}, {rate: "22.5", score: "610", amount: "18,500", value: "15,000"}];
+  var ids = ["rate", "score", "amount", "value"], el = {}, k = 0, timer = null, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  ids.forEach(function (id) { el[id] = document.getElementById(id); });
+  function used() { return ids.some(function (id) { return el[id].value !== "" || document.activeElement === el[id]; }); }
+  function show(q, n) { var left = n; ids.forEach(function (id) { var t = q[id]; el[id].placeholder = "e.g. " + t.slice(0, Math.max(0, Math.min(t.length, left))); left -= t.length; }); }
+  function total(q) { return ids.reduce(function (a, id) { return a + q[id].length; }, 0); }
+  function clear() { ids.forEach(function (id) { el[id].placeholder = ""; }); }
+  if (still) { show(ex[0], 99); return; }
+  var n = 0, hold = 0;
+  timer = setInterval(function () {
+    if (used()) { ids.forEach(function (id) { el[id].placeholder = "e.g. " + ex[0][id]; }); return; }
+    var q = ex[k % ex.length], T = total(q);
+    if (n <= T) { show(q, n); n++; } else if (hold < 22) { hold++; } else { n = 0; hold = 0; k++; }
+  }, 90);
+})();
+"""
+
 def page():
     src = open(os.path.join(ROOT, "claim-audit.html"), encoding="utf-8").read(); i = src.index("<!-- Google tag"); tag = src[i:src.index("</script>", src.index("gtag('config'", i)) + 9]
     title = "Is my car loan rate high? See where it sits, and take a letter to the dealer"
@@ -228,7 +250,7 @@ def page():
 <p><a href="mailto:press@financeratecalc.com?subject=Tell%20me%20about%20new%20tools&amp;body=Please%20email%20me%20when%20FinanceRateCalc%20adds%20a%20new%20tool.">Email me when a new tool comes out</a>. It opens your own mail program; your address is used for that and nothing else, and a reply saying stop ends it.</p>
 <p class="small">Positions are brackets between published percentiles, not interpolated. Data: <a href="/data/auto-offer-distribution.json">auto-offer-distribution.json</a>, which names every filing read, and its finer cut <a href="/data/auto-offer-twins.json">auto-offer-twins.json</a> (<a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-offer-twins/README.md">definition registered before it was read</a>). The same figures are free in the monthly <a href="/car-loan-rate-record.html">car loan rate record</a>, on <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a> and <a href="/where-does-my-car-loan-sit.html">where does my car loan sit</a>. This page is not financial advice and FinanceRateCalc is not a lender or a broker. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a>.</p></div>
 </main><script>{SHARED}
-{PAGEJS}</script></body></html>
+{PAGEJS}{HINTJS}</script></body></html>
 '''
 
 
