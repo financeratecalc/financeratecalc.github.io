@@ -1,0 +1,166 @@
+#!/usr/bin/env python3
+"""car-loan-letter.html: a quote placed among filed car loans, and a one-page letter for the dealer's finance office.
+
+Free on the page: where the quoted rate sits and what the difference costs, from data/auto-offer-distribution.json, read in the
+reader's browser. Paid: the full letter filled in with the reader's own figures ($19 once, Lemon Squeezy checkout). The price is
+stated above the form, before anything is typed. No figure is hidden: every rate on the page is also on the free rate pages.
+
+The letter is offered only when the quote is above the rate half of the cell's loans were written at or below. It states the
+record and asks three questions. It names no lender, predicts nothing and says nothing about whether the offer is fair.
+The reader's loan figures never leave the browser; the checkout receives none of them.
+The bracket function is the one of the offer pages (build_offer_position_page.JS, offerPosition); no interpolation.
+--check compares the page with what this script would write.
+Until the owner approves it and a test purchase has gone through, the page carries noindex and nothing links to it.
+"""
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_offer_position_page import JS as SHARED
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, "car-loan-letter.html")
+CHECKOUT = "https://financeratecalc.lemonsqueezy.com/checkout/buy/a6bf37fe-22b4-49ae-9e1a-21971ac3197f"
+PRICE = "$19"
+CSS = r'''<style>
+:root{--ink:#0e1b2c;--mute:#5b6675;--line:#dfe4ea;--bg:#eef1f5;--hot:#c2341c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Inter,system-ui,sans-serif}
+a{color:inherit}main{max-width:520px;margin:0 auto;padding:0 0 40px}
+header{background:var(--ink);color:#fff;padding:16px 18px 30px}
+.brand{font-size:13px;display:flex;justify-content:space-between;opacity:.8}.brand a{text-decoration:none}
+h1{font-size:27px;line-height:1.14;letter-spacing:-.6px;margin:16px 0 8px}header p{margin:0;font-size:14.5px;opacity:.85}
+.card{background:#fff;margin:-16px 14px 0;border-radius:14px;padding:16px;box-shadow:0 1px 0 var(--line),0 10px 28px rgba(14,27,44,.09)}
+.price{font-size:13.5px;color:var(--mute);margin:0 0 12px}.price b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}label{display:block;font-size:12.5px;color:var(--mute);margin-bottom:3px}
+input,select{width:100%;padding:10px;border:1px solid #c5ccd6;border-radius:8px;font:16px inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus,button:focus,a:focus{outline:3px solid #7aa7e0;outline-offset:1px}
+#verdict{font-size:20px;line-height:1.2;font-weight:700;letter-spacing:-.3px;margin:18px 0 0}
+.scale{position:relative;height:66px;margin:30px 4px 4px}.bar{position:absolute;left:0;right:0;top:30px;height:10px;border-radius:5px}
+.tick{position:absolute;top:24px;width:2px;height:22px;background:var(--ink);opacity:.35}.tl{position:absolute;top:50px;font-size:11px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.me{position:absolute;top:-4px;transform:translateX(-50%);text-align:center}.me b{display:inline-block;background:var(--hot);color:#fff;font-size:12.5px;padding:3px 8px;border-radius:999px;white-space:nowrap}.me i{display:block;width:2px;height:30px;background:var(--hot);margin:0 auto}
+.stake{display:flex;align-items:baseline;gap:10px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}.stake strong{font-size:38px;letter-spacing:-1.3px;line-height:1;color:var(--hot)}.stake span{font-size:13.5px;color:var(--mute);line-height:1.3}
+.paper{position:relative;margin:18px 14px 0;background:#fff;border-radius:3px;padding:22px 20px 0;box-shadow:0 1px 0 var(--line),0 14px 34px rgba(14,27,44,.14);font:14px/1.55 Georgia,"Times New Roman",serif;overflow:hidden}
+.paper:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ink)}
+.meta{display:flex;justify-content:space-between;gap:10px;font:11.5px "Helvetica Neue",system-ui,sans-serif;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:9px;margin-bottom:12px}
+.paper p{margin:0 0 10px;overflow-wrap:anywhere}.paper ol{margin:0 0 10px;padding-left:20px}.paper li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font:12.5px "Helvetica Neue",system-ui,sans-serif}td,th{padding:7px 3px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--mute);font-size:11.5px}td:first-child,th:first-child{text-align:left}tr.mine td{font-weight:700;color:var(--hot)}
+.locked{margin:14px -20px 0;padding:16px 20px 20px;background:#f6f8fa;border-top:1px dashed #b9c2cd;font:14px/1.4 "Helvetica Neue",system-ui,sans-serif}
+.locked h2{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600}.locked ul{margin:0 0 14px;padding-left:18px}.locked li{margin:6px 0}
+button{width:100%;border:0;border-radius:10px;background:var(--ink);color:#fff;font:700 17px "Helvetica Neue",system-ui,sans-serif;padding:15px;display:flex;justify-content:space-between;cursor:pointer}
+button.plain{background:#fff;color:var(--ink);border:1px solid var(--ink);justify-content:center;margin:0 0 20px}
+.fine{font-size:12px;color:var(--mute);text-align:center;margin:9px 0 0}.sign{margin:22px 0 22px}
+.trust{margin:20px 18px 0;font-size:12.5px;color:var(--mute);display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}.trust b{display:block;color:var(--ink);font-size:14px}
+.rest{margin:26px 18px 0;font-size:14px}.rest h2{font-size:17px;margin:0 0 6px}.rest li{margin:6px 0}.rest .small{font-size:12.5px;color:var(--mute)}
+@media print{body{background:#fff}header,.card,.trust,.rest,.locked,button{display:none!important}.paper{box-shadow:none;margin:0;padding:0;font-size:12.5pt}.paper:before{display:none}main{max-width:none}}
+</style>'''
+PAGEJS = r'''
+var D = null, UNLOCK_KEY = "frc-letter-opened", DAYS = 30;
+function $(i) { return document.getElementById(i); }
+function scoreBand(s) { s = Number(s); if (!(s >= 300 && s <= 850)) return null; return s < 580 ? "under 580" : s < 620 ? "580-619" : s < 660 ? "620-659" : s < 720 ? "660-719" : "720 and over"; }
+function payment(P, r, n) { var i = r / 1200; return i === 0 ? P / n : P * i / (1 - Math.pow(1 + i, -n)); }
+function usd(v) { return "$" + Math.round(v).toLocaleString("en-US"); }
+function pct(v) { return (Math.round(v * 100) / 100).toFixed(2) + "%"; }
+function opened() { try { var t = Number(localStorage.getItem(UNLOCK_KEY)); return t && Date.now() - t < DAYS * 864e5; } catch (e) { return false; } }
+function markOpened() { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} show(); }
+function letterInputs() {
+  var rate = parseFloat($("rate").value), P = parseFloat($("amount").value), n = parseInt($("term").value, 10), nu = $("nu").value, band = scoreBand($("score").value);
+  if (!D || !isFinite(rate) || !(rate > 0 && rate < 40) || !(P >= 1000) || !(n >= 12 && n <= 96) || !band) return null;
+  var cell = D.all_bureau_score_shelves[nu + "|" + band]; if (!cell) return null;
+  return { rate: rate, P: P, n: n, nu: nu, band: band, cell: cell, pos: offerPosition(cell, rate) };
+}
+function rowsOf(x) {
+  var c = x.cell.percentiles, rows = [[x.rate, "Rate offered to me", "mine"], [c["75"], "Three quarters were at or below", ""], [c["50"], "Half were at or below", ""], [c["25"], "A quarter were at or below", ""]];
+  return "<table><tr><th></th><th>Rate</th><th>Monthly</th><th>Interest</th></tr>" + rows.map(function (r) { var m = payment(x.P, r[0], x.n);
+    return "<tr class='" + r[2] + "'><td>" + r[1] + "</td><td>" + pct(r[0]) + "</td><td>" + usd(m) + "</td><td>" + usd(m * x.n - x.P) + "</td></tr>"; }).join("") + "</table>";
+}
+function scaleOf(x) {
+  var c = x.cell.percentiles, lo = c["5"], hi = c["95"], at = function (r) { return Math.max(0, Math.min(100, (r - lo) / (hi - lo) * 100)).toFixed(1); };
+  var t = function (k, name) { return "<div class=tick style='left:" + at(c[k]) + "%'></div><div class=tl style='left:" + at(c[k]) + "%'>" + name + " " + c[k].toFixed(1) + "%</div>"; };
+  return "<div class=scale aria-hidden=true><div class=bar style='background:linear-gradient(90deg,#1f6f4a 0%,#8fb39f " + at(c["50"]) + "%,#e6c7a1 " + at(c["75"]) + "%,#c2341c 100%)'></div>" + t("25", "quarter") + t("50", "half") + t("75", "\u00be") +
+    "<div class=me style='left:" + at(x.rate) + "%'><b>You " + x.rate.toFixed(1) + "%</b><i></i></div></div>";
+}
+function since() { var m = /(\d{4})-(\d{2})/.exec(D.window || ""); return m ? "written since " + ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][Number(m[2]) - 1] + " " + m[1] : D.window; }
+function who(x) { return x.cell.n.toLocaleString("en-US") + " " + x.nu + "-car loans " + since() + " to borrowers with a credit score of " + x.band.replace("-", " to "); }
+function show() {
+  var x = letterInputs(), v = $("verdict"), g = $("graph"), p = $("paper");
+  if (!x) { v.textContent = D ? "Enter the rate, amount, term and your credit score." : ""; g.innerHTML = ""; p.style.display = "none"; return; }
+  var med = x.cell.percentiles["50"], above = x.pos.below_at_least >= 50, mine = payment(x.P, x.rate, x.n) * x.n, mid = payment(x.P, med, x.n) * x.n;
+  if (!above) {
+    v.textContent = x.rate <= med ? "Your quote is at or below the rate half of these borrowers were given." : "Your quote is close to the middle of what these borrowers were given.";
+    g.innerHTML = scaleOf(x) + "<p class=price style='margin-top:14px'>Among " + who(x) + ". There is nothing here for a letter to ask, so none is offered.</p>"; p.style.display = "none"; return;
+  }
+  v.textContent = "At least " + x.pos.below_at_least + "% of borrowers in your score band were given a lower rate.";
+  g.innerHTML = scaleOf(x) + "<div class=stake><strong>" + usd(mine - mid) + "</strong><span>more interest than at the rate half of them were at or below (" + pct(med) + "), over " + x.n + " months</span></div>";
+  var head = "<div class=meta><span>To: Finance office</span><span>Data " + D.generated + " \u00b7 sha256 " + D.sha256.slice(0, 8) + "\u2026" + D.sha256.slice(-4) + "</span></div>" +
+    "<p><b>Re: " + pct(x.rate) + " APR, " + x.n + " months, " + usd(x.P) + ", " + x.nu + " vehicle</b></p>" +
+    "<p>Before I sign, I would like us to look at the public record together. Lenders that sell their car loans to investors file each loan with the U.S. Securities and Exchange Commission. Among " + who(x) + ":</p>" + rowsOf(x);
+  var body = opened() ?
+    "<p style='margin-top:12px'>The rate I have been offered is above the rate at least " + x.pos.below_at_least + "% of these borrowers received. I am not saying the offer is wrong. These files do not show income, the down payment or the car, and they cover only loans that were sold to investors. I am asking three things before I decide:</p>" +
+    "<ol><li>What rate did the lender approve for me, before anything the dealership adds?</li><li>Which lender is this offer from, and is another approval available today?</li><li>If I come back with my own financing at a lower rate, does the price of the car stay the same?</li></ol>" +
+    "<p>Every figure above can be checked against the file it came from: financeratecalc.com/data/auto-offer-distribution.json, sha256 " + D.sha256 + ". The file lists each SEC filing that was read.</p>" +
+    "<p class=sign>Signed: ______________________ &nbsp; Date: ____________</p><button class=plain onclick='window.print()'>Print the letter</button>" :
+    "<div class=locked><h2>In the full letter</h2><ul><li>These figures and the rest of the letter on one printable page</li><li>Three questions to ask before you sign, starting with the rate the lender approved before anything the dealership adds</li><li>The full checksum of the data file, so the finance office can check every figure itself</li></ul>" +
+    "<button id=buy><span>Open my letter</span><span>__PRICE__</span></button><p class=fine>One payment. No account, no subscription. Your loan figures stay on this device; the checkout never receives them. <a href='/refund.html'>Refunds</a>.</p></div>";
+  p.innerHTML = head + body; p.style.display = "block";
+  var b = $("buy"); if (b) b.addEventListener("click", buy);
+}
+function buy() {
+  var url = "__CHECKOUT__", done = false, fallback = function () { if (!done) { done = true; window.open(url, "_blank", "noopener"); } };
+  var go = function () { try { if (window.createLemonSqueezy) window.createLemonSqueezy();
+      window.LemonSqueezy.Setup({ eventHandler: function (e) { if (e && e.event === "Checkout.Success") markOpened(); } }); done = true; window.LemonSqueezy.Url.Open(url); } catch (e) { done = false; fallback(); } };
+  if (window.LemonSqueezy) return go();
+  var s = document.createElement("script"); s.src = "https://app.lemonsqueezy.com/js/lemon.js"; s.onload = go; s.onerror = fallback; document.head.appendChild(s); setTimeout(function () { if (!window.LemonSqueezy) fallback(); }, 5000);
+}
+fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
+  D = d; var all = 0; Object.keys(d.all_bureau_score_shelves).forEach(function (k) { if (k.indexOf("|all scores") > 0) all += d.all_bureau_score_shelves[k].n; });
+  $("total").textContent = all.toLocaleString("en-US") + " loans on record"; $("totalnote").textContent = "from " + d.shelves.length + " issuers, " + since();
+  var q = new URLSearchParams(location.search); if (q.get("paid") === "1") { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} history.replaceState(null, "", location.pathname); }
+  ["rate", "amount", "term", "nu", "score"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); }); show();
+}).catch(function () { $("verdict").textContent = "The record of securitized car loans could not be loaded. Try again in a moment."; });
+["rate", "amount", "term", "nu", "score"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
+'''.replace("__CHECKOUT__", CHECKOUT).replace("__PRICE__", PRICE)
+
+
+def page():
+    title = "Is my car loan rate high? See where it sits, and take a letter to the dealer"
+    desc = ("Enter a car loan quote and your credit score. The page shows, free, where the rate sits among loans lenders filed with the SEC and what the difference costs. "
+            "A one-page letter for the dealer's finance office, filled in with your figures, is " + PRICE + ". Your loan figures stay on your device.")
+    return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} | FinanceRateCalc</title>
+<meta name="description" content="{desc}">
+<link rel="canonical" href="https://financeratecalc.com/car-loan-letter.html">
+<meta name="robots" content="noindex">
+{CSS}</head><body><main>
+<header><div class="brand"><a href="/">FinanceRateCalc</a><a href="/auto-loan-rates-by-credit-score.html">Car loan record</a></div>
+<h1>Is the rate on your car loan quote high?</h1>
+<p>See where it sits among loans that lenders actually wrote and filed with the SEC, before you sign.</p></header>
+<div class="card">
+<p class="price"><b>Seeing where you stand is free.</b> The letter for the dealer's finance office is {PRICE}, one payment.</p>
+<div class="grid">
+<div><label for="rate">Quoted rate, APR %</label><input id="rate" inputmode="decimal" autocomplete="off"></div>
+<div><label for="score">Your credit score</label><input id="score" inputmode="numeric" autocomplete="off"></div>
+<div><label for="amount">Amount financed, $</label><input id="amount" inputmode="decimal" autocomplete="off"></div>
+<div><label for="term">Term, months</label><input id="term" inputmode="numeric" autocomplete="off" value="72"></div>
+<div style="grid-column:1/3"><label for="nu">Vehicle</label><select id="nu"><option value="used">Used</option><option value="new">New</option></select></div>
+</div>
+<p id="verdict" aria-live="polite"></p><div id="graph"></div></div>
+<div class="paper" id="paper" style="display:none"></div>
+<div class="trust"><div><b id="total">Loans on record</b><span id="totalnote"></span></div><div><b>SEC filings</b>every figure traces to a filed loan file</div><div><b>No lender pays us</b>no ads, no referrals, no lead forms</div><div><b>Not a verdict</b>the letter states the record and asks; it accuses no one</div></div>
+<div class="rest"><h2>What this does not tell you</h2>
+<ul><li>Whether your offer is fair. Income, the down payment, the car and the dealer all move a rate, and none of them is in these files.</li>
+<li>That a lower rate is available to you. A position among past loans is not an offer and not a prediction.</li>
+<li>Anything about lenders that keep their loans. Banks and credit unions that do not sell loans to investors are not in the files.</li>
+<li>Loans with a manufacturer-paid low rate are left out, so 0% promotions do not pull the figures down.</li></ul>
+<p class="small">Positions are brackets between published percentiles, not interpolated. Data: <a href="/data/auto-offer-distribution.json">auto-offer-distribution.json</a>, which names every filing read. The same figures are free on <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a> and <a href="/where-does-my-car-loan-sit.html">where does my car loan sit</a>. This page is not financial advice and FinanceRateCalc is not a lender or a broker. <a href="/terms.html">Terms</a> · <a href="/privacy.html">Privacy</a> · <a href="/refund.html">Refunds</a>.</p></div>
+</main><script>{SHARED}
+{PAGEJS}</script></body></html>
+'''
+
+
+def main():
+    h = page()
+    if "--check" in sys.argv:
+        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h
+        print("car loan letter page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)
+    open(OUT, "w", encoding="utf-8").write(h); print("wrote", os.path.basename(OUT), len(h))
+
+
+if __name__ == "__main__":
+    main()
