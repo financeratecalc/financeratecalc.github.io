@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A rate check for car-buying agents: is the quoted loan rate high among filed loans? | FinanceRateCalc</title>
+<meta name="description" content="For builders of agents that shop or negotiate for a car buyer: one free call places a quoted loan rate among 997,468 loans filed with the SEC, in the buyer&#x27;s credit score band and among the named lender&#x27;s own loans. No key, no login, receipts with every answer, and plain rules for what an agent may say with the figures.">
+<link rel="canonical" href="https://financeratecalc.com/car-loan-rate-check-for-agents.html">
+<style>
+body{background:#08090c;color:#e8e4da;font-family:'DM Sans',sans-serif;margin:0;line-height:1.65}
+.wrap{max-width:760px;margin:0 auto;padding:40px 20px 70px}
+h1{font-family:'Fraunces',Georgia,serif;font-size:30px;color:#f5f2ea;line-height:1.18;margin:8px 0 12px}
+h2{font-family:'Fraunces',Georgia,serif;font-size:20px;color:#f5f2ea;margin:34px 0 10px}
+.kicker{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:2px;color:#C8A84B;text-transform:uppercase}
+.sub{color:#cbc7bb;font-size:15.5px} a{color:#C8A84B}
+.card{border:1px solid #23262e;border-radius:12px;padding:16px 18px;background:#0d0f14;margin:12px 0;font-size:15px}
+.mono{font-family:'DM Mono',monospace;font-size:12.5px}
+.pill{display:inline-block;font-family:'DM Mono',monospace;font-size:11px;padding:2px 8px;border-radius:20px;margin-right:6px}
+.p-pass{background:rgba(95,180,162,.14);color:#5fb4a2}.p-q{background:rgba(200,168,75,.14);color:#C8A84B}.p-o{background:rgba(201,111,111,.14);color:#c96f6f}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+th,td{border:1px solid #23262e;padding:9px 10px;text-align:left}th{background:#0d0f14;font-family:'DM Mono',monospace;font-size:11px;color:#C8A84B}
+.limit{border:1px solid #c96f6f;border-radius:12px;padding:15px 18px;color:#cbc7bb;font-size:14px;margin:18px 0}
+input,textarea,select{width:100%;box-sizing:border-box;background:#0d0f14;border:1px solid #23262e;border-radius:8px;color:#e8e4da;padding:10px;font-family:'DM Sans',sans-serif;font-size:14px;margin:6px 0 12px}
+button{background:#C8A84B;color:#000;border:0;border-radius:9px;padding:12px 18px;font-weight:800;font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif}
+label{font-size:13px;color:#a5a094}
+.small{font-size:13px;color:#a5a094}pre{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:12px;overflow-x:auto;font-size:13px;line-height:1.45}code{font-size:.95em}</style></head><body><nav data-frc-nav="1" aria-label="Site" style="font-family:system-ui,sans-serif;font-size:12.5px;padding:8px 16px;background:#0b0d12;border-bottom:1px solid rgba(255,255,255,.08);display:flex;gap:14px;flex-wrap:wrap;align-items:center"><a href="/" style="color:#C8A84B;font-weight:700;text-decoration:none">FinanceRateCalc</a><a href="/fha-denial-rates-top-100.html" style="color:rgba(255,255,255,.7);text-decoration:none">Lenders</a><a href="/fha-denial-rates-by-state.html" style="color:rgba(255,255,255,.7);text-decoration:none">States</a><a href="/metro-gaps.html" style="color:rgba(255,255,255,.7);text-decoration:none">Metros</a><a href="/check-answer.html" style="color:rgba(255,255,255,.7);text-decoration:none">Check an answer</a><a href="/corrections.html" style="color:rgba(255,255,255,.7);text-decoration:none">Corrections</a><a href="/about.html" style="color:rgba(255,255,255,.7);text-decoration:none">About</a></nav>
+<main style="max-width:920px;margin:0 auto;padding:24px 18px">
+<h1>A rate check for car-buying agents</h1>
+<p>An agent that shops or negotiates for a car buyer can find a price. It has a harder time with the loan: the dealer says a rate, and there is nothing to hold it against except averages and advertised ranges. This is the missing reference. One call places the quoted rate among 997,468 loans, written since June 2025, that 19 issuers of auto loan securities filed with the SEC, inside the buyer's credit score band, and among the loans the named lender itself filed.</p>
+<p>It is free, needs no key and no login, and every answer names the SEC filings it was read from with their checksums.</p>
+<h2>The call</h2>
+<p>Remote MCP server (streamable HTTP, no auth): <code>https://frc-mcp.ziyetis.workers.dev</code>, tool <code>where_car_loan_sits</code>. Arguments:</p>
+<pre>{&quot;lender&quot;: &quot;Ally&quot;, &quot;new_or_used&quot;: &quot;used&quot;, &quot;rate_pct&quot;: 18.9, &quot;credit_score&quot;: 690}</pre>
+<p><code>lender</code> is the finance company's name or part of it; leave it out to get the list of issuers. <code>credit_score</code> and <code>rate_pct</code> are optional but an answer about a quote needs both. Nothing about the buyer is stored.</p>
+<h2>What comes back</h2>
+<p>For the example above, the position fields of the answer (computed here from the same data file the tool reads):</p>
+<pre>{
+ &quot;subject&quot;: &quot;Ally Auto Receivables&quot;,
+ &quot;score_band_used&quot;: &quot;660-719&quot;,
+ &quot;position&quot;: {
+  &quot;among_issuer&quot;: {
+   &quot;n&quot;: 6450,
+   &quot;below_at_least&quot;: 95,
+   &quot;p25&quot;: 9.29,
+   &quot;median&quot;: 10.44,
+   &quot;p75&quot;: 11.89
+  },
+  &quot;among_all&quot;: {
+   &quot;n&quot;: 97178,
+   &quot;below_at_least&quot;: 80,
+   &quot;p25&quot;: 9.89,
+   &quot;median&quot;: 13.89,
+   &quot;p75&quot;: 17.61
+  }
+ }
+}</pre>
+<p>Read it this way: among the 6,450 used-car loans Ally Financial filed for borrowers scoring 660-719, at least 95% carried a rate below 18.90%; half were at or below 10.44%. Among all 97,178 such loans from every issuer that reports a bureau score, at least 80% were below it; half were at or below 13.89%. The full answer also carries a ready sentence for each position, the filings read, the data file's sha256 and a list of what the figures do not establish.</p>
+<h2>Without MCP</h2>
+<ul><li><a href="/data/auto-offer-distribution.json">/data/auto-offer-distribution.json</a>: every cell (new or used, score band, percentiles 5 to 95) for all issuers together and for each issuer, with each filing read.</li>
+<li><a href="/car-loan-rate-record.html">The monthly record</a>: one dated edition a month under <code>/data/auto-offer-record/YYYY-MM.json</code>, never rewritten, for an agent that needs a figure it can cite by date.</li>
+<li><a href="/data/auto-outcomes-24m.json">/data/auto-outcomes-24m.json</a>: what became of 2024 loans over about two years, by rate quarter within groups of like loans.</li></ul>
+<p>A position is a bracket between published percentiles: the largest published percentile whose rate is strictly below the quote. Do not interpolate.</p>
+<h2>What an agent may say with this, and what it may not</h2>
+<ul><li><b>May:</b> "Among the loans this lender filed for borrowers in this score band, at least N% carried a lower rate than the one quoted." State the count, the window and that the loans are the ones sold to investors.</li>
+<li><b>May:</b> ask the dealer what rate the lender approved before anything the dealership added, and whether another approval is available.</li>
+<li><b>May not:</b> say the quote is unfair, illegal or a markup. The files do not show the rate the lender approved, the buyer's income, the down payment or the car.</li>
+<li><b>May not:</b> tell the buyer what rate they will get or whether they will be approved. A position among past loans is not an offer and not a forecast.</li>
+<li><b>May not:</b> rank lenders or call one cheaper than another. Issuers lend to different borrowers; the answer has no ranking field for that reason.</li>
+<li><b>Should:</b> pass on the <code>does_not_establish</code> list when the figures are shown to a person, and name the source.</li></ul>
+<h2>Limits</h2>
+<ul><li>Only loans sold into securities are in the files. Banks and credit unions that keep their loans are not.</li>
+<li>Loans with a manufacturer-paid low rate are left out, so 0% promotions do not pull the figures down.</li>
+<li>The lender on a quote is taken on the caller's word. A dealer can place one loan with several lenders.</li>
+<li>The data is read again once a month. Each answer says which filings it used.</li></ul>
+<h2>Terms</h2>
+<p>Data CC BY 4.0: use it in a free or paid agent, with attribution to FinanceRateCalc and a link. No lender funds this work, and nothing a lender or an agent vendor pays for can change a published figure. If you build this into a product, write to press@financeratecalc.com: products that use the record are listed publicly, and a builder who needs a guaranteed response time or a different cut of the files can ask for one.</p>
+<p class="small">The same check for a person, with a letter for the dealer's finance office: <a href="/car-loan-letter.html">is the rate on my car loan quote high?</a> The server and all its tools: <a href="/mcp-server.html">MCP server</a>. How the files are read: <a href="/auto-loan-rates-by-credit-score.html">car loan rates by credit score</a>.</p>
+</main></body></html>

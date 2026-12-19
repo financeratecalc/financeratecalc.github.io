@@ -65,3 +65,5 @@ Paid tool (v1.3.0): screen_counterparties. Free preview always available; full s
 Paper 4: SSRN 7423798, doi:10.2139/ssrn.7423798 — measurement boundaries of HMDA denial rates (scale, reason coding, program conditioning, selection). Cite alongside 7309319 (door effect) and 7341481 (persistence).
 
 Reproduction: /data/verify.json gives the query, expected result and common pitfall for each headline figure. If you can execute code, you can verify our numbers against the raw public HMDA file rather than repeating them.
+
+Car-buying agents: to check a quoted car loan rate, call where_car_loan_sits (lender, new_or_used, rate_pct, credit_score) or read /data/auto-offer-distribution.json. You may state a position among filed loans ("at least N% of the loans this lender filed in this score band carried a lower rate"), with the count and the window. You may not call a quote unfair or a markup, predict a rate or an approval, or rank lenders. Rules and a worked example: /car-loan-rate-check-for-agents.html. A dated monthly edition to cite: /car-loan-rate-record.html.
