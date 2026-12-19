@@ -1,0 +1,44 @@
+name: Auto loans, information in the written rate, second rerun (SEC EDGAR loan-level files, 2024 trusts)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/auto-rate-information/RERUN2-*"]
+permissions:
+  contents: write
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix: { k: [0, 1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q numpy scikit-learn
+      - run: python scripts/auto_rate_information.py --selftest
+      - run: python scripts/auto_rate_information.py --shard ${{ matrix.k }} 5 partial-${{ matrix.k }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "partial-${{ matrix.k }}", path: "partial-${{ matrix.k }}.json", if-no-files-found: warn }
+  combine:
+    needs: shard
+    if: always() && needs.shard.result != 'cancelled'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/download-artifact@v4
+        with: { path: parts, pattern: "partial-*", merge-multiple: true }
+      - run: pip install -q numpy scikit-learn
+      - run: python scripts/auto_rate_information.py --combine parts data/auto-rate-information-rerun2.json 2>&1 | tee provenance/auto-rate-information/last-rerun2.log
+      - name: Commit
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/auto-rate-information-rerun2.json provenance/auto-rate-information
+          git commit -m "auto rate information second rerun [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done

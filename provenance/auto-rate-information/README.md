@@ -24,3 +24,13 @@ S 0.7289; B above A in 5 of 5 bands.
 Change for the rerun, and nothing else: the readers start 45 seconds apart and ask for the quarterly index up to six times.
 Trusts, loans, outcome, fields, split, models, figures and expectation are unchanged. The rerun writes
 `data/auto-rate-information-rerun.json` and states how many of the 20 trusts it read.
+
+## Addendum 2, 2026-12-19: the cause named in the first addendum was wrong
+
+The rerun (`data/auto-rate-information-rerun.json`) read the same 8 trusts and gave the same figures. The cause was not
+sec.gov refusing a busy reader. This script asked for the quarterly index of a quarter that has not begun (2027 QTR1) for
+any trust first filed from July 2024 on, and treated the refusal as fatal, which ended that reader and lost the trusts it had
+already read. The outcome reading asks for the same index and carries on without it; this script did not.
+
+Change for the second rerun, and nothing else: a quarter that has not begun is not asked for and is logged. Trusts, loans,
+outcome, fields, split, models, figures and expectation are unchanged. Output: `data/auto-rate-information-rerun2.json`.

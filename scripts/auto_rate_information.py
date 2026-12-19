@@ -139,7 +139,9 @@ def shard(k, n, out):
         d0 = dt.date.fromisoformat(t["date"]); fl = []
         for j in range(DAYS // 90 + 3):
             y, q = d0.year + ((d0.month - 1) // 3 + j) // 4, ((d0.month - 1) // 3 + j) % 4 + 1
-            if (y, q) not in idx: idx[(y, q)] = A.parse_form_idx(patient(f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"))
+            if (y, q) not in idx:
+                if dt.date(y, 3 * q - 2, 1) > dt.date.today(): idx[(y, q)] = []; log.append(f"{y} QTR{q}: quarter not begun, no index")   # addendum 2, 2026-12-19
+                else: idx[(y, q)] = A.parse_form_idx(patient(f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"))
             fl += [f for f in idx[(y, q)] if f["cik"] == t["cik"]]
         byday = {}
         for f in sorted(fl, key=lambda f: (f["date"], f["file"])):
