@@ -8,6 +8,8 @@ stated above the form, before anything is typed. No figure is hidden: every rate
 The letter is offered only when the quote is above the rate half of the cell's loans were written at or below. It states the
 record and asks three questions. It names no lender, predicts nothing and says nothing about whether the offer is fair.
 The reader's loan figures never leave the browser; the checkout receives none of them.
+Measurement: the site's Google Analytics tag (the one of the hand pages, disclosed on privacy.html) and three event names
+(letter_offered, letter_buy_click, letter_opened) with a source label taken from ?src= in the link. No loan figure is sent.
 The bracket function is the one of the offer pages (build_offer_position_page.JS, offerPosition); no interpolation.
 --check compares the page with what this script would write.
 """
@@ -50,14 +52,15 @@ button.plain{background:#fff;color:var(--ink);border:1px solid var(--ink);justif
 @media print{body{background:#fff}header,.card,.trust,.rest,.locked,button{display:none!important}.paper{box-shadow:none;margin:0;padding:0;font-size:12.5pt}.paper:before{display:none}main{max-width:none}}
 </style>'''
 PAGEJS = r'''
-var D = null, UNLOCK_KEY = "frc-letter-opened", DAYS = 30;
+var D = null, UNLOCK_KEY = "frc-letter-opened", DAYS = 30, SRC = "", OFFERED = false;
+function ev(name) { try { gtag("event", name, { src: SRC || "none" }); } catch (e) {} }
 function $(i) { return document.getElementById(i); }
 function scoreBand(s) { s = Number(s); if (!(s >= 300 && s <= 850)) return null; return s < 580 ? "under 580" : s < 620 ? "580-619" : s < 660 ? "620-659" : s < 720 ? "660-719" : "720 and over"; }
 function payment(P, r, n) { var i = r / 1200; return i === 0 ? P / n : P * i / (1 - Math.pow(1 + i, -n)); }
 function usd(v) { return "$" + Math.round(v).toLocaleString("en-US"); }
 function pct(v) { return (Math.round(v * 100) / 100).toFixed(2) + "%"; }
 function opened() { try { var t = Number(localStorage.getItem(UNLOCK_KEY)); return t && Date.now() - t < DAYS * 864e5; } catch (e) { return false; } }
-function markOpened() { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} show(); }
+function markOpened() { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} ev("letter_opened"); show(); }
 function letterInputs() {
   var rate = parseFloat($("rate").value), P = parseFloat($("amount").value), n = parseInt($("term").value, 10), nu = $("nu").value, band = scoreBand($("score").value);
   if (!D || !isFinite(rate) || !(rate > 0 && rate < 40) || !(P >= 1000) || !(n >= 12 && n <= 96) || !band) return null;
@@ -97,11 +100,11 @@ function show() {
     "<p class=sign>Signed: ______________________ &nbsp; Date: ____________</p><button class=plain onclick='window.print()'>Print the letter</button>" :
     "<div class=locked><h2>In the full letter</h2><ul><li>These figures and the rest of the letter on one printable page</li><li>Three questions to ask before you sign, starting with the rate the lender approved before anything the dealership adds</li><li>The full checksum of the data file, so the finance office can check every figure itself</li></ul>" +
     "<button id=buy><span>Open my letter</span><span>__PRICE__</span></button><p class=fine>One payment. No account, no subscription. Your loan figures stay on this device; the checkout never receives them. <a href='/refund.html'>Refunds</a>.</p></div>";
-  p.innerHTML = head + body; p.style.display = "block";
+  p.innerHTML = head + body; p.style.display = "block"; if (!OFFERED && !opened()) { OFFERED = true; ev("letter_offered"); }
   var b = $("buy"); if (b) b.addEventListener("click", buy);
 }
 function buy() {
-  var url = "__CHECKOUT__", done = false, fallback = function () { if (!done) { done = true; window.open(url, "_blank", "noopener"); } };
+  ev("letter_buy_click"); var url = "__CHECKOUT__" + (SRC ? "?checkout[custom][src]=" + SRC : ""), done = false, fallback = function () { if (!done) { done = true; window.open(url, "_blank", "noopener"); } };
   var go = function () { try { if (window.createLemonSqueezy) window.createLemonSqueezy();
       window.LemonSqueezy.Setup({ eventHandler: function (e) { if (e && e.event === "Checkout.Success") markOpened(); } }); done = true; window.LemonSqueezy.Url.Open(url); } catch (e) { done = false; fallback(); } };
   if (window.LemonSqueezy) return go();
@@ -110,7 +113,9 @@ function buy() {
 fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) {
   D = d; var all = 0; Object.keys(d.all_bureau_score_shelves).forEach(function (k) { if (k.indexOf("|all scores") > 0) all += d.all_bureau_score_shelves[k].n; });
   $("total").textContent = all.toLocaleString("en-US") + " loans on record"; $("totalnote").textContent = "from " + d.shelves.length + " issuers, " + since();
-  var q = new URLSearchParams(location.search); if (q.get("paid") === "1") { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} history.replaceState(null, "", location.pathname); }
+  var q = new URLSearchParams(location.search);
+  try { var sv = (q.get("src") || "").toLowerCase(); if (/^[a-z0-9-]{1,24}$/.test(sv)) sessionStorage.setItem("frc-src", sv); SRC = sessionStorage.getItem("frc-src") || ""; } catch (e) {}
+  if (q.get("paid") === "1") { try { localStorage.setItem(UNLOCK_KEY, String(Date.now())); } catch (e) {} ev("letter_opened"); history.replaceState(null, "", location.pathname); }
   ["rate", "amount", "term", "nu", "score"].forEach(function (k) { if (q.get(k)) $(k).value = q.get(k); }); show();
 }).catch(function () { $("verdict").textContent = "The record of securitized car loans could not be loaded. Try again in a moment."; });
 ["rate", "amount", "term", "nu", "score"].forEach(function (k) { $(k).addEventListener("input", show); $(k).addEventListener("change", show); });
@@ -118,6 +123,7 @@ fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw
 
 
 def page():
+    src = open(os.path.join(ROOT, "claim-audit.html"), encoding="utf-8").read(); i = src.index("<!-- Google tag"); tag = src[i:src.index("</script>", src.index("gtag('config'", i)) + 9]
     title = "Is my car loan rate high? See where it sits, and take a letter to the dealer"
     desc = ("Enter a car loan quote and your credit score. The page shows, free, where the rate sits among loans lenders filed with the SEC and what the difference costs. "
             "A one-page letter for the dealer's finance office, filled in with your figures, is " + PRICE + ". Your loan figures stay on your device.")
@@ -125,7 +131,7 @@ def page():
 <title>{title} | FinanceRateCalc</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="https://financeratecalc.com/car-loan-letter.html">
-{CSS}</head><body><main>
+{CSS}{tag}</head><body><main>
 <header><div class="brand"><a href="/">FinanceRateCalc</a><a href="/auto-loan-rates-by-credit-score.html">Car loan record</a></div>
 <h1>Is the rate on your car loan quote high?</h1>
 <p>See where it sits among loans that lenders actually wrote and filed with the SEC, before you sign.</p></header>
