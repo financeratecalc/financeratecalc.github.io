@@ -37,3 +37,13 @@ that reason and does not count quarter points.
 
     python3 scripts/auto_rate_steps.py --shard K N out.json   --combine DIR data/auto-rate-steps.json   --selftest
 ```
+
+## Result of the first run (2026-12-19), written after it
+
+`data/auto-rate-steps.json`: 47 of 47 files handled, none left out, 799,392 loans read into 33,097 cells, of which 3,580 cells from 15 shelves had at least 50 loans (523,294 loans at or above their cell's floor).
+
+**The expectation did not hold.** Pooled, the largest cliff index among the boundaries 1.00 to 3.50 is at 1.00 (1.325), not at 2.00 (1.080) or 2.50 (1.228). No boundary shows a pooled index above 1.33: there is no clear step in the pooled distances.
+
+What the pooled figures show instead is how unlike the loans in one cell still are: half of the loans sit 3.45 points or more above their cell's floor and 38.9% sit more than 5 points above it. A distance of that size cannot be read as anything added to a rate.
+
+The split by term that was fixed beforehand differs. For terms up to 60 months (288 cells, 33,313 loans): 26.4% of loans are at the floor, 16.4% are in (0.75, 1.00] against 2.5% in (1.00, 1.25] (index 6.525), and half are within 1.00 point of the floor. For terms over 60 months (3,292 cells, 489,981 loans) the largest index is 1.242 at 2.25. The short-term group is small and a lender's own rate sheet with one-point rows would produce the same picture, so this reading does not say what the step at 1.00 is.
