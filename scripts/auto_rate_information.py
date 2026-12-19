@@ -122,13 +122,24 @@ def selftest():
     print("auto rate information selftest:", sum(ch), "of", len(ch), "| A", a, "B", b); sys.exit(0 if all(ch) else 1)
 
 
+def patient(url):
+    """Addendum 2026-12-19: the quarterly index is asked for up to six times, waiting one to five minutes between tries."""
+    import time
+    for i in range(6):
+        try: return fetch_retry(url)
+        except Exception:
+            if i == 5: raise
+            time.sleep(60 * (i + 1))
+
+
 def shard(k, n, out):
+    import time; time.sleep(45 * k)          # addendum 2026-12-19: the five readers no longer start in the same second
     mine = [t for i, t in enumerate(O.picks()) if i % n == k]; log = []; recs = []; idx = {}; tmp = os.path.join(tempfile.mkdtemp(), "a.xml")
     for t in mine:
         d0 = dt.date.fromisoformat(t["date"]); fl = []
         for j in range(DAYS // 90 + 3):
             y, q = d0.year + ((d0.month - 1) // 3 + j) // 4, ((d0.month - 1) // 3 + j) % 4 + 1
-            if (y, q) not in idx: idx[(y, q)] = A.parse_form_idx(fetch_retry(f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"))
+            if (y, q) not in idx: idx[(y, q)] = A.parse_form_idx(patient(f"https://www.sec.gov/Archives/edgar/full-index/{y}/QTR{q}/form.idx"))
             fl += [f for f in idx[(y, q)] if f["cik"] == t["cik"]]
         byday = {}
         for f in sorted(fl, key=lambda f: (f["date"], f["file"])):
@@ -161,7 +172,7 @@ def combine(d, out):
         x = json.load(open(f, encoding="utf-8")); recs += x["recs"]; log += x["log"]
     r = {"id": "frc:data:auto-rate-information", "generated": dt.date.today().isoformat(), "cohort": "one trust per shelf, the earliest first filed in 2024", "window_days_after_first_filing": DAYS,
          "definition": "docstring of scripts/auto_rate_information.py at the commit that registered it", "published": "figures only; no model, coefficient or per-loan prediction", "loans": len(recs),
-         "shelves": len({x["shelf"] for x in recs})}
+         "shelves": len({x["shelf"] for x in recs}), "trusts_in_definition": len(O.picks()), "trusts_read": len([l for l in log if "files, loans followed" in l])}
     r.update(fit_and_score(recs))
     r["does_not_establish"] = ["why the rate carries information: what the lender knew, or the rate itself making the loan harder to pay", "what will happen to any one loan; no prediction is offered",
                                "that a model with these fields is how any lender decides", "anything about loans not sold into these securities", "a figure for any named lender: none is written"]

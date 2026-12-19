@@ -13,3 +13,14 @@ Expectation, reported either way: pooled test AUC of B exceeds A by at least 0.0
 
 No model, coefficient or per-loan prediction is published or offered. A trust with any unread file is left out whole and
 named. The first output stands; later changes are dated addenda here.
+
+## Addendum, 2026-12-19: the first run read 8 of the 20 trusts
+
+The first output (`data/auto-rate-information.json`) stands and is kept. Three of the five readers stopped when sec.gov
+answered 403 to the quarterly index, before reading any trust, so that output covers 8 trusts (249,457 loans), not the 20 of
+the definition. Its figures were seen before this addendum was written: pooled test AUC A 0.7637, B 0.7847, R 0.7759,
+S 0.7289; B above A in 5 of 5 bands.
+
+Change for the rerun, and nothing else: the readers start 45 seconds apart and ask for the quarterly index up to six times.
+Trusts, loans, outcome, fields, split, models, figures and expectation are unchanged. The rerun writes
+`data/auto-rate-information-rerun.json` and states how many of the 20 trusts it read.
