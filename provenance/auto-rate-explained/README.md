@@ -36,3 +36,15 @@ were not sold into these securities are not covered.
 
     python3 scripts/auto_rate_explained.py --shard K N out.json   --combine DIR data/auto-rate-explained.json   --selftest
 ```
+
+## Result of the first run (2026-12-19), written after it
+
+`data/auto-rate-explained.json`: 47 of 47 files handled, none left out, 799,392 loans (649,392 used, 150,000 new).
+
+**The expectation did not hold.** For used cars 19.55% of the variance remains after step 9, less than the quarter expected. After step 8, before state, 22.14% remains. Step 9 leaves 55.5% of used-car loans alone in their group, so it rests on the others.
+
+Used cars: standard deviation of the rate 7.27 points; after credit score 37.85% of the variance remains (4.47 points); after term 37.33%; after amount financed against value 30.72%; after issuer 25.21%; after month 24.87%; after the car 22.23%; after second signer 22.14%; after state 19.55% (3.21 points).
+
+New cars: 5.75 points; after score 34.86%; after all steps 10.18% (1.84 points), with 51.7% of loans alone in their group at the last step.
+
+Page: `what-explains-a-car-loan-rate.html`, built by `scripts/build_car_loan_explained_page.py`.

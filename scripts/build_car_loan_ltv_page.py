@@ -50,7 +50,7 @@ def page():
 <p>A loan can exceed the car's value when taxes, fees, add-on products or the unpaid balance of a traded-in car are financed with it.</p>
 <p>The tables give the rate half of the loans in each cell were at or below, and the number of loans. {n(d["loans"])} loans in all, from {d["files_handled"]} asset files; a cell is shown only with at least 300 loans.</p>
 {tables}
-<p>To compare one quote with loans matched this way: <a href="/car-loan-letter.html">is the rate on my car loan quote high?</a></p>
+<p>To compare one quote with loans matched this way: <a href="/car-loan-letter.html">is the rate on my car loan quote high?</a> How much of the difference between rates goes with score, term and amount financed together, and how much with nothing in the files: <a href="/what-explains-a-car-loan-rate.html">what explains a car loan rate</a>.</p>
 <h2>What the tables do not tell you</h2>
 <ul><li>What a larger down payment would do for you. Borrowers who finance less of a car's value differ from those who finance more in income, savings and what they are trading in, and none of that is in the files. The tables show what loans carried, not what a change would cause.</li>
 <li>Whether any rate is fair. Income, the car itself and the dealer all move a rate.</li>
