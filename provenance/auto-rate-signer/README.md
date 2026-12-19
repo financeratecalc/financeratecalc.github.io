@@ -31,3 +31,13 @@ income a lender chooses to check are not random, and the score in the cell is th
 
     python3 scripts/auto_rate_signer.py --shard K N out.json   --combine DIR data/auto-rate-signer.json   --selftest
 ```
+
+## Result of the first run (2026-12-19), written after it
+
+`data/auto-rate-signer.json`: 47 of 47 files handled, none left out. Used cars: 2,895 cells, 510,619 loans. New cars: 685 cells, 58,161 loans.
+
+**The expectation held, and the difference is small.** Used cars, in the 2,766 cells where both occur: loans with a second signer have a median deviation of -0.20 points (141,104 loans, 42.5% above their cell's median), loans without one +0.04 (359,993 loans, 50.3%). The grouping carries 0.42% of the variance of the deviation. New cars: 0.00 against 0.00.
+
+Income and employment codes, used cars, in cells where the code varies: no group of more than 100 loans has a median deviation other than 0.00 for income (codes 2 and 3) and the employment grouping carries 0.01% of the variance. New cars: code 3 on both fields sits +0.75 points above the cell median on about 1,800 loans. The meaning of the codes was not confirmed from the SEC's schedule in this session, so they are not put into words here.
+
+Read with the two earlier readings of the same cells (steps, vehicle): nothing the files hold about the car, a second signer or the checks made carries more than a few percent of the spread of rates among loans that are alike on issuer, month, score, term and amount financed against value.
