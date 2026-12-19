@@ -2,7 +2,7 @@
 """car-loan-letter.html: a quote placed among filed car loans, and a one-page letter for the dealer's finance office.
 
 Free on the page: where the quoted rate sits and what the difference costs, from data/auto-offer-distribution.json, read in the
-reader's browser. Paid: the full letter filled in with the reader's own figures ($27 once, Lemon Squeezy checkout; $20 through a link passed on by someone who bought it, once FRIEND_CODE is set). The price is
+reader's browser. Paid: the full letter filled in with the reader's own figures ($27 once, Lemon Squeezy checkout; $20 through a link passed on by someone who bought it). The price is
 stated above the form, before anything is typed. No figure is hidden: every rate on the page is also on the free rate pages.
 
 The letter is offered only when the quote is above the rate half of the cell's loans were written at or below. It states the
@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.pat
 CHECKOUT = "https://financeratecalc.lemonsqueezy.com/checkout/buy/a6bf37fe-22b4-49ae-9e1a-21971ac3197f"
 PRICE = "$27"
 FRIEND_PRICE = "$20"
-FRIEND_CODE = ""          # the Lemon Squeezy discount code; empty until the store has it, and then the friend link is not shown
+FRIEND_CODE = "FRIEND"    # the Lemon Squeezy discount code ($7 off this product), active in the store since 2026-12-19
 CSS = r'''<style>
 :root{--ink:#0e1b2c;--mute:#5b6675;--line:#dfe4ea;--bg:#eef1f5;--hot:#c2341c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Helvetica Neue",Inter,system-ui,sans-serif}
