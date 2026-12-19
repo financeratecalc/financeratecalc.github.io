@@ -80,6 +80,7 @@ def page():
 <h2>Used cars</h2>{table("used")}
 <h2>New cars</h2>{table("new")}
 {change_note}
+<p>The same loans cut by how much of the car's value was financed: <a href="/car-loan-rates-by-amount-financed.html">car loan rates by amount financed</a>.</p>
 <p>To place one quote in this record: <a href="/car-loan-letter.html">is the rate on my car loan quote high?</a></p>
 <h2>What the record does not tell you</h2>
 <ul><li>What anyone will be offered. A band's middle rate is not a rate a lender owes you.</li>

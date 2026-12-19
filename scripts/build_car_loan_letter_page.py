@@ -9,7 +9,10 @@ Like loans: when the reader gives the car's price or book value, the comparison 
 matches new or used, score band, term band and amount financed against value (at least 300 loans; used only while that file names
 the same base file checksum as the offer distribution). Without a value the page shows the score band alone, says that this is
 not like with like, and offers no letter. With a value but no cell of 300 loans, the score band is used and the letter says so.
-The letter is offered only when the quote is above the rate half of the loans in the cell used were written at or below. It states the
+The letter is offered only when the quote is above the rate half of the loans in the cell used were written at or below.
+Beside a like-loans result the page lists the middle rate of the neighbouring cells (same score band and term, each band of amount
+financed against value) and says how much less would have to be financed to fall in the next band down. It calls this what
+happened among filed loans and says it is not a promise of a rate. It states the
 record and asks three questions. It predicts nothing and says nothing about whether the offer is fair. A lender is named only when the reader chooses the one
 on their quote, and then the page and the letter state what that lender itself filed (its cell of the same data file), no more.
 Below the result the page states what became of 2024 loans in the same score band by rate quarter (data/auto-outcomes-24m.json):
@@ -106,6 +109,17 @@ function stateLine(x) {
   if (!x.state) return ""; var c = x.state.cell.percentiles;
   return "<p class=price style='margin-top:14px'><b>In " + x.state.code + ":</b> among " + x.state.cell.n.toLocaleString("en-US") + " " + x.nu + "-car loans in this score band filed for borrowers there, a quarter were at or below " + pct(c["25"]) + ", half " + pct(c["50"]) + ", three quarters " + pct(c["75"]) + ". Matched on state and score only.</p>";
 }
+function neighbours(x) {
+  if (!x.like) return ""; var a = x.like.split("|"), order = ["up to 90", "90-110", "110-130", "over 130"], lim = { "up to 90": 90, "90-110": 110, "110-130": 130 }, i = order.indexOf(a[3]);
+  var cells = order.map(function (b) { var c = T.term_ltv[a[0] + "|" + a[1] + "|" + a[2] + "|" + b]; return c ? { b: b, c: c } : null; }).filter(Boolean); if (cells.length < 2) return "";
+  var name = function (b) { return b === "up to 90" ? "up to 90%" : b === "over 130" ? "over 130%" : b.replace("-", " to ") + "%"; };
+  var rows = cells.map(function (z) { return "<tr" + (z.b === a[3] ? " class=mine" : "") + "><td>" + name(z.b) + (z.b === a[3] ? " (this loan)" : "") + "</td><td>" + pct(z.c.percentiles["50"]) + "</td><td>" + z.c.n.toLocaleString("en-US") + "</td></tr>"; }).join("");
+  var step = "";
+  if (i > 0) { var down = order[i - 1], dc = T.term_ltv[a[0] + "|" + a[1] + "|" + a[2] + "|" + down], less = x.P - x.value * lim[down] / 100;
+    if (dc && less > 0) step = " Financing " + usd(Math.ceil(less / 50) * 50) + " less would place this loan among those financed at " + name(down) + " of the car's value, where half were at or below " + pct(dc.percentiles["50"]) + "."; }
+  return "<p class=price style='margin-top:14px'><b>Same score and term, by how much of the car's value is financed.</b></p><table><tr><th>Financed, of the car's value</th><th>Half at or below</th><th>Loans</th></tr>" + rows + "</table>" +
+    "<p class=price style='margin-top:8px'>" + step + " This is what happened among filed loans. Borrowers who finance less differ in ways the files do not show, so it is not a promise of a rate.</p>";
+}
 function needValue() { return "<p class=price style='margin-top:14px'><b>Add the car's price or book value.</b> A loan for more than the car is worth carries a much higher rate than one for less, at the same credit score. With the value, the page compares your quote with loans like yours, and the letter is written from that comparison.</p>"; }
 function lenderLine(x) {
   var L = x.lender; if (!L) return "";
@@ -135,14 +149,14 @@ function show() {
     g.innerHTML = scaleOf(x) + needValue() + stateLine(x) + lenderLine(x); p.style.display = "none"; return;
   }
   v.textContent = x.like ? "At least " + x.pos.below_at_least + "% of loans like yours were written at a lower rate." : "At least " + x.pos.below_at_least + "% of borrowers in your score band were given a lower rate.";
-  g.innerHTML = scaleOf(x) + "<div class=stake><strong>" + usd(mine - mid) + "</strong><span>more interest than at the rate half of them were at or below (" + pct(med) + "), over " + x.n + " months</span></div>" + "<p class=price style='margin-top:14px'>" + (x.like ? "Like yours means: " + x.nu + " car, credit score " + x.band + ", " + likeText(x.like) + ". " + x.cell.n.toLocaleString("en-US") + " such loans." : "Fewer than 300 filed loans match your term and amount against value, so this compares on score band and new or used only.") + "</p>" + stateLine(x) + lenderLine(x) + outcomeLine(x);
+  g.innerHTML = scaleOf(x) + "<div class=stake><strong>" + usd(mine - mid) + "</strong><span>more interest than at the rate half of them were at or below (" + pct(med) + "), over " + x.n + " months</span></div>" + "<p class=price style='margin-top:14px'>" + (x.like ? "Like yours means: " + x.nu + " car, credit score " + x.band + ", " + likeText(x.like) + ". " + x.cell.n.toLocaleString("en-US") + " such loans." : "Fewer than 300 filed loans match your term and amount against value, so this compares on score band and new or used only.") + "</p>" + neighbours(x) + stateLine(x) + lenderLine(x) + outcomeLine(x);
   var head = "<div class=meta><span>To: Finance office</span><span>Data " + D.generated + " \u00b7 sha256 " + (x.like ? T.sha256 : D.sha256).slice(0, 8) + "\u2026" + (x.like ? T.sha256 : D.sha256).slice(-4) + "</span></div>" +
     "<p><b>Re: " + pct(x.rate) + " APR, " + x.n + " months, " + usd(x.P) + ", " + x.nu + " vehicle</b></p>" +
     "<p>Before I sign, I would like us to look at the public record together. Lenders that sell their car loans to investors file each loan with the U.S. Securities and Exchange Commission. Among " + who(x) + ":</p>" + rowsOf(x);
   var body = opened() ?
     (x.lender && x.lender.cell && x.lender.pos.below_at_least >= 50 ? "<p style='margin-top:12px'>The lender named on my quote is " + x.lender.label + ", which files its loans as " + x.lender.shelf + ". Among the " + x.lender.cell.n.toLocaleString("en-US") + " " + x.nu + "-car loans it filed, " + since() + ", to borrowers in the same score band, a quarter were at or below " + pct(x.lender.cell.percentiles["25"]) + ", half at or below " + pct(x.lender.cell.percentiles["50"]) + " and three quarters at or below " + pct(x.lender.cell.percentiles["75"]) + ". The rate I have been offered is above the rate at least " + x.lender.pos.below_at_least + "% of them received.</p>" : "") +
     "<p style='margin-top:12px'>Among the loans in the table, the rate I have been offered is above the rate at least " + x.pos.below_at_least + "% of these borrowers received." + (x.like ? "" : " The table matches on credit score and new or used only; too few filed loans match my term and amount against value to say more.") + " I am not saying the offer is wrong. These files do not show income, where the down payment came from or the car itself, and they cover only loans that were sold to investors. I am asking three things before I decide:</p>" +
-    "<ol><li>What rate did the lender approve for me, before anything the dealership adds?</li><li>Which lender is this offer from, and is another approval available today?</li><li>If I come back with my own financing at a lower rate, does the price of the car stay the same?</li></ol>" +
+    "<ol><li>What rate did the lender approve for me, before anything the dealership adds? Half of the loans in the table were written at or below " + pct(x.cell.percentiles["50"]) + ".</li><li>Which lender is this offer from, and is another approval available today?</li><li>If I come back with my own financing at a lower rate, does the price of the car stay the same?</li></ol>" +
     "<p>Every figure above can be checked against the file it came from: financeratecalc.com/data/" + (x.like ? "auto-offer-twins.json, sha256 " + T.sha256 : "auto-offer-distribution.json, sha256 " + D.sha256) + ". The file lists each SEC filing that was read.</p>" +
     "<p class=sign>Signed: ______________________ &nbsp; Date: ____________</p><button class=plain onclick='window.print()'>Print the letter</button>" + (FRIEND_CODE ? "<p class=fine style='margin:0 0 20px'>Know someone buying a car? This link gives them the letter for __FRIENDPRICE__: <a href='/car-loan-letter.html?friend=1&src=friend'>financeratecalc.com/car-loan-letter.html?friend=1&amp;src=friend</a></p>" : "") :
     "<div class=locked><h2>In the full letter</h2><ul><li>These figures and the rest of the letter on one printable page</li><li>Three questions to ask before you sign, starting with the rate the lender approved before anything the dealership adds</li><li>If you chose your lender above and your quote is high among its own loans, what that lender itself filed</li><li>The full checksum of the data file, so the finance office can check every figure itself</li></ul>" +
