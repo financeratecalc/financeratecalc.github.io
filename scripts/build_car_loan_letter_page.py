@@ -12,12 +12,14 @@ Measurement: the site's Google Analytics tag (the one of the hand pages, disclos
 (letter_offered, letter_buy_click, letter_opened) with a source label taken from ?src= in the link. No loan figure is sent.
 New-tool notices: a mailto link, no form; the reader writes from their own mail program (privacy.html says what is kept).
 The bracket function is the one of the offer pages (build_offer_position_page.JS, offerPosition); no interpolation.
---check compares the page with what this script would write.
+car-loan-letter-opened.html is where the store sends a buyer after payment: it marks the letter opened on that device and goes
+to the letter page. It takes no query string, because the store's button link did not carry one through (a 404 on 2026-12-19).
+--check compares both pages with what this script would write.
 """
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_offer_position_page import JS as SHARED
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, "car-loan-letter.html")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, "car-loan-letter.html"); OUT2 = os.path.join(ROOT, "car-loan-letter-opened.html")
 CHECKOUT = "https://financeratecalc.lemonsqueezy.com/checkout/buy/a6bf37fe-22b4-49ae-9e1a-21971ac3197f"
 PRICE = "$27"
 FRIEND_PRICE = "$20"
@@ -164,11 +166,20 @@ def page():
 '''
 
 
+def opened_page():
+    return '''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your letter is open | FinanceRateCalc</title><meta name="robots" content="noindex">
+<script>try { localStorage.setItem("frc-letter-opened", String(Date.now())); } catch (e) {} location.replace("/car-loan-letter.html");</script></head>
+<body><p style="font:16px system-ui;margin:40px 20px">Your letter is open. <a href="/car-loan-letter.html">Go to the letter page</a> and enter your figures.</p></body></html>
+'''
+
+
 def main():
-    h = page()
+    h = page(); h2 = opened_page()
     if "--check" in sys.argv:
-        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h
+        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h and os.path.exists(OUT2) and open(OUT2, encoding="utf-8").read() == h2
         print("car loan letter page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)
+    open(OUT2, "w", encoding="utf-8").write(h2)
     open(OUT, "w", encoding="utf-8").write(h); print("wrote", os.path.basename(OUT), len(h))
 
 
