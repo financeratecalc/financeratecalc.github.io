@@ -20,6 +20,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .mid td{font-weight:700}
 table.cells{border:1.5px solid var(--ink);font-size:14px;table-layout:fixed}table.cells td,table.cells th{border:1px solid var(--ink);padding:0 8px;height:34px;vertical-align:middle;text-align:left}table.cells th{background:var(--ink);color:#fff;text-align:center;height:28px}table.cells td:first-child,table.cells th:first-child{width:31%;background:#f3f5f9;font-weight:600;color:var(--ink)}table.cells tr.tall td{height:64px}
 .rec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.rec div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.rec small{display:block;color:var(--soft);font-size:12px}.rec b{font-size:20px}.rec .mid{border:1.5px solid var(--ink)}
+.ai{margin-top:12px;font-size:13px;border:1px dashed var(--ink);border-radius:8px;padding:8px 10px}
 .foot{display:flex;gap:16px;align-items:center;margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--soft)}
 .foot svg{width:118px;height:118px;flex:none}
 .note{font-size:12.5px;color:var(--soft);margin-top:14px;max-width:70ch}
@@ -44,11 +45,13 @@ table.cells{border:1.5px solid var(--ink);font-size:14px;table-layout:fixed}tabl
 <h3 style="margin-top:14px">What filed loans like this one carried</h3><div id="like" style="font-size:13px;color:var(--soft);margin-bottom:8px"></div>
 <div class="rec" id="rec"></div>
 <div style="font-size:12px;color:var(--soft);margin-top:6px">Payment: this amount and term at that rate. Arithmetic, not an offer.</div>
+<div id="ladder" style="font-size:11.5px;color:var(--soft);margin-top:4px"></div>
 <h3 style="margin-top:18px">The offers, each column filled in by one dealer or lender</h3>
 <table class="cells"><tr><th></th><th>Offer 1</th><th>Offer 2</th><th>Offer 3</th></tr>
 <tr><td>Dealer or lender</td><td></td><td></td><td></td></tr><tr><td>Rate (APR)</td><td></td><td></td><td></td></tr><tr><td>Rate the lender approved</td><td></td><td></td><td></td></tr>
 <tr><td>Amount financed</td><td></td><td></td><td></td></tr><tr><td>Term, months</td><td></td><td></td><td></td></tr><tr><td>Monthly payment</td><td></td><td></td><td></td></tr>
 <tr class="tall"><td>Add-ons and their prices</td><td></td><td></td><td></td></tr><tr><td>Total of all payments</td><td></td><td></td><td></td></tr><tr><td>Filled in by, and date</td><td></td><td></td><td></td></tr></table>
+<div class="ai"><b>Ask an AI assistant.</b> Photograph the filled-in sheet and ask: &ldquo;Which offer costs least in total, and where does each rate sit among the loans on this sheet?&rdquo; Everything it needs is printed here.</div>
 <div class="foot"><div id="qr"></div><div><b>Check this sheet.</b> Scan to open the same sheet from the same figures. <span id="src"></span></div></div>
 </div>
 <p class="note">How it is made: the rates come from loan-level files (form ABS-EE) that issuers of auto loan securities file with the SEC, matched to your vehicle type, score band, term and amount financed against the car's value. They show what loans carried, not what you will be offered: income, history and the lender all matter and are not in the files. Loans that banks and credit unions kept are not covered. This page loads no analytics, and the figures sit after the # in the address, which a browser does not send anywhere. Your exact score is not written on the sheet, only its band. <a href="/car-loan-rates-by-amount-financed.html">The tables behind it</a>. If a quote comes back high: <a href="/car-loan-letter.html">is the rate on my car loan quote high?</a></p>
@@ -87,6 +90,7 @@ function show() {
   var P = cell.percentiles, rows = [["A quarter were at or below", P["25"], ""], ["Half were at or below", P["50"], " class=mid"], ["Three quarters were at or below", P["75"], ""]];
   $("rec").innerHTML = rows.map(function (r) { return "<div" + r[2] + "><small>" + r[0] + "</small><b>" + pct(r[1]) + "</b><small>" + usd(payment(x.a, r[1], x.t)) + " a month</small></div>"; }).join("");
   $("like").textContent = like;
+  $("ladder").textContent = "Share of those loans at or below each rate: " + ["5","10","15","20","25","30","35","40","45","50","55","60","65","70","75","80","85","90","95"].map(function (q) { return q + "% " + pct(P[q]).replace("%", ""); }).join(" \u00b7 ") + ".";
   $("who").innerHTML = "<div style='font-size:14px;margin-top:4px'>" + (x.nu === "used" ? "Used" : "New") + " car &middot; credit score " + bandText(x.b) + " &middot; " + usd(x.a) + " to finance" + (x.c > 0 ? " on a car valued " + usd(x.c) : "") + " &middot; " + x.t + " months</div>";
   var hash = "#n=" + x.nu + "&b=" + encodeURIComponent(x.b) + "&a=" + Math.round(x.a) + (x.c > 0 ? "&c=" + Math.round(x.c) : "") + "&t=" + Math.round(x.t) + "&d=" + D.generated;
   try { history.replaceState(null, "", hash); } catch (e) {}
