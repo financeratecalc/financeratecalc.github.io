@@ -26,3 +26,15 @@ banks and credit unions kept are not in the files.
 
     python3 scripts/auto_state_ceilings.py --shard K N out.json   --combine DIR data/auto-state-ceilings.json   --selftest
 ```
+
+## Result of the first run (2026-12-20), written after it
+
+`data/auto-state-ceilings.json`: 47 of 47 files handled, none left out, 649,392 used-car loans, 54 state codes read, 39 with at least 2,000 loans.
+
+**The expectation did not hold.** Arkansas has 5,612 used-car loans in the files; 3,261 of them carry a rate above 17.00%, up to 29.99%. The legal text was checked after the run: Constitution of Arkansas, Amendment 89, section 3, says the rate on loans or contracts "shall not exceed seventeen percent (17%) per annum" (read at law.justia.com; a Federal Reserve working paper, FEDS 2021-045, describes the same limit and notes that federal rules let out-of-state banks lend at their home state's rates). So the recollection of the text was right and the expectation drawn from it was wrong. This is not a finding that any loan is outside the law: the files do not say which rule a loan was written under.
+
+Upper line by state: 29.99% in 27 of the 39 states, with no loan above it in 26 of them (Louisiana has loans at 30.00%). Lower lines: Connecticut 19.00%; Colorado, Massachusetts, Oklahoma 21.00%; Maryland 24.00%; Texas 24.68%; Indiana, Kentucky, Michigan, Ohio 25.00%; Florida 26.81%; Nebraska 29.90%. In every one of those states some loans lie above the line (0.25% of loans in Ohio to 2.76% in Connecticut). The highest rate in any state shown is 30.00%.
+
+Not checked: the law of any state other than the Arkansas text above. Whether a state's line is its legal ceiling, a lender's own limit or a rate sheet is not established here.
+
+Page: `car-loan-rates-where-they-stop-by-state.html`, built by `scripts/build_car_loan_state_lines_page.py`.
