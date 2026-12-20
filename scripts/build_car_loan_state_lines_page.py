@@ -89,6 +89,17 @@ def page():
              f"The expectation {'held' if A['expectation']['held'] else 'did not hold'} in " + ("all " if A["expectation"]["held"] else f"{sum(1 for c in ec if c['held'])} of ") + f"{len(ec)} groups tested.</p>"
              f'<div class="scroll"><table><tr><th>State</th><th>Add-on per $100 a year</th><th>Loan length</th><th>That add-on as an annual rate</th><th>Upper line in the files</th><th>Loans at that rate</th><th>Loans in the group</th><th>Share above it</th></tr>{arows}</table></div>'
              f'<p class="small">Age classes follow the statutes approximately (year of the loan minus model year). Where a group\'s line is not the converted figure, the table shows it as it is. Registered before the run: <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-addon-tables/README.md">definition and result</a>. Data: <a href="/data/auto-addon-tables.json">auto-addon-tables.json</a>.</p>')
+    V = json.load(open(os.path.join(ROOT, "data", "auto-line-ltv.json"), encoding="utf-8")); vx = V["expectation"]
+    vrows = "".join(f"<tr><td>{e(NAMES[x['state']])}</td><td>{x['line']:.2f}%</td><td>{x['share_at_line'] * 100:.1f}%</td><td>{x['median_ltv_at_line']:.1f}%</td><td>{x['median_ltv_2_points_below']:.1f}%</td><td>{x['median_ltv_at_line'] - x['median_ltv_2_points_below']:+.1f}</td></tr>"
+                    for x in sorted(V["at_the_line"], key=lambda x: (x["line"], NAMES[x["state"]])) if x["median_ltv_at_line"] is not None and x["median_ltv_2_points_below"] is not None)
+    up = [x for x in V["at_the_line"] if x["median_ltv_at_line"] is not None and x["median_ltv_2_points_below"] is not None and x["median_ltv_at_line"] - x["median_ltv_2_points_below"] >= 2]
+    flat = [x for x in V["at_the_line"] if x["median_ltv_at_line"] is not None and x["median_ltv_2_points_below"] is not None and x["median_ltv_at_line"] - x["median_ltv_2_points_below"] < 2]
+    ltv = (f"<h2>Where the line is low, is more lent against the same car?</h2><p>A lower rate line does not have to mean cheaper credit. A study of other data (Melzer and Schroeder, 2015) found that where a ceiling binds, the risk is priced through the sale instead, so the loan is larger against the same car. "
+           f"That was tested here before looking: {n(V['loans_low_line'])} used-car loans in the eight states whose line equals their statute, against {n(V['loans_comparison'])} in the {len(at_top)} states whose line is {top_line:.2f}%, borrowers of the same credit score compared with each other. "
+           f"It was written down first that the loan-to-value gap would be above zero for scores of 500 to 619 and at least one point larger than for scores of 700 and up. The expectation {'held' if vx['held'] else 'did not hold'}: {vx['low_score_gap']:+.2f} points for low scores, {vx['high_score_gap']:+.2f} for high. The gap is small.</p>"
+           f"<p>Inside the eight states, among borrowers scoring 500 to 619: in {len(up)} of them ({', '.join(NAMES[x['state']] for x in sorted(up, key=lambda x: NAMES[x['state']]))}) the loans sitting on the line are at least two points larger against the car than loans two or more points below it; in {len(flat)} ({', '.join(NAMES[x['state']] for x in sorted(flat, key=lambda x: NAMES[x['state']]))}) they are not.</p>"
+           f'<div class="scroll"><table><tr><th>State</th><th>Line</th><th>Share of low-score loans on the line</th><th>Median loan-to-value on the line</th><th>Median, 2 points or more below</th><th>Difference</th></tr>{vrows}</table></div>'
+           f'<p class="small">Loan-to-value is the loan divided by the vehicle value each issuer files. A gap between groups of states is not the effect of a law: states differ in cars, prices, lenders and borrowers, and loans on the line go to riskier borrowers within a score band. Registered before the run: <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-line-ltv/README.md">definition and result</a>. Data: <a href="/data/auto-line-ltv.json">auto-line-ltv.json</a>.</p>')
     title = "Where car loan rates stop, state by state"
     desc = (f"In {none_above} of {len(st)} states read, no filed used-car loan carries more than {top_line:.2f}%. In {len(lower)} states the loans pile up on a lower line. "
             f"From {n(d['loans'])} loans in SEC filings; where loans stop, not what any state's law says.")
@@ -118,6 +129,7 @@ main{{max-width:980px;margin:0 auto;padding:18px}}h1{{font-size:28px;line-height
 <div class="scroll"><table><tr><th>State</th><th>Used-car loans</th><th>Upper line</th><th>Loans at exactly that rate</th><th>Share of loans above it</th><th>99% of loans at or below</th><th>Highest rate</th></tr>{rows}</table></div>
 {law}
 {addon}
+{ltv}
 {ar}
 <h2>What the strips cannot tell you</h2>
 <ul><li>Why a line is where it is. Where a state's line equals the number in its statute, that is shown above; it is still the files and the statute agreeing, not proof of the rule any one loan was written under. The same line in many states at once points to lenders' own limits.</li>
