@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """car-loan-sheet.html: a one-page sheet a buyer fills in before going to the dealer and takes along.
 
-Left: what filed loans like the buyer's carried (a quarter, half and three quarters of them at or below which rate), from
+Top: what filed loans like the buyer's carried (a quarter, half and three quarters of them at or below which rate), from
 data/auto-offer-twins.json when the car's value is given and its base file matches, otherwise from the score band cell of
-data/auto-offer-distribution.json. Right: one offer in boxed cells, for the dealer or lender to fill in (a second offer goes on a second print). A QR code on the
+data/auto-offer-distribution.json. Below it: a grid of boxed cells with three columns, one for each dealer or lender asked, so the offers can be read side by side. A QR code on the
 sheet opens the same sheet from the same inputs, so anyone handed the paper can see where its figures come from.
 
 The inputs live in the address after the # sign, which a browser does not send to any server, and this page loads no
@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.pat
 
 PAGE = r'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Car loan sheet to take to the dealer | FinanceRateCalc</title>
-<meta name="description" content="A one-page sheet to fill in before you apply for a car loan: what filed loans like yours carried, from SEC loan-level files, beside boxes for the dealer's offer. With a code anyone can scan to check the figures. Not an official form.">
+<meta name="description" content="A one-page sheet to fill in before you apply for a car loan: what filed loans like yours carried, from SEC loan-level files, above boxes for up to three offers side by side. With a code anyone can scan to check the figures. Not an official form.">
 <link rel="canonical" href="https://financeratecalc.com/car-loan-sheet.html">
 <style>
 :root{--ink:#0e1b2c;--soft:#5b6676;--line:#cfd6e0;--hot:#c2341c;--bg:#eef1f6}
@@ -31,22 +31,21 @@ h1{font-size:26px;line-height:1.2;margin:8px 0 6px}p.lead{color:var(--soft);marg
 #sheet{background:#fff;margin-top:14px;padding:26px 28px;border:1px solid var(--line);display:none}
 .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-bottom:2px solid var(--ink);padding-bottom:10px}
 .top h2{margin:0;font-size:22px}.top .no{font-size:12px;color:var(--soft);max-width:44ch}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:14px}
 h3{font-size:14px;margin:0 0 6px;letter-spacing:.01em}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:bottom}td.r,th.r{text-align:right}
 .mid td{font-weight:700}
-table.cells{border:1.5px solid var(--ink);font-size:14px}table.cells td{border:1px solid var(--ink);padding:0 8px;height:34px;vertical-align:middle}table.cells td:first-child{width:46%;background:#f3f5f9;font-weight:600}table.cells tr.tall td{height:58px}
-.q{margin-top:12px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.box{display:inline-block;border:1px solid var(--ink);height:30px;min-width:120px;vertical-align:middle}.tick{display:inline-block;border:1px solid var(--ink);width:18px;height:18px;vertical-align:middle;margin:0 4px 0 2px}
+table.cells{border:1.5px solid var(--ink);font-size:14px;table-layout:fixed}table.cells td,table.cells th{border:1px solid var(--ink);padding:0 8px;height:34px;vertical-align:middle;text-align:left}table.cells th{background:var(--ink);color:#fff;text-align:center;height:28px}table.cells td:first-child,table.cells th:first-child{width:31%;background:#f3f5f9;font-weight:600;color:var(--ink)}table.cells tr.tall td{height:64px}
+.rec{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.rec div{border:1px solid var(--line);border-radius:8px;padding:8px 10px}.rec small{display:block;color:var(--soft);font-size:12px}.rec b{font-size:20px}.rec .mid{border:1.5px solid var(--ink)}
 .foot{display:flex;gap:16px;align-items:center;margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:12px;color:var(--soft)}
 .foot svg{width:118px;height:118px;flex:none}
 .note{font-size:12.5px;color:var(--soft);margin-top:14px;max-width:70ch}
-@media (max-width:640px){.form{grid-template-columns:1fr}.cols{grid-template-columns:1fr}#sheet{padding:18px 14px}}
+@media (max-width:640px){.form{grid-template-columns:1fr}#sheet{padding:18px 12px}table.cells{font-size:12.5px}table.cells td,table.cells th{padding:0 4px}}
 @media print{body{background:#fff}header,.form,h1,p.lead,#msg,.note,.noprint{display:none!important}main{padding:0;max-width:none}#sheet{display:block!important;border:0;margin:0;padding:0}}
 </style></head><body>
 <header><a href="/">FinanceRateCalc</a></header>
 <main>
 <h1>A sheet to take to the dealer, filled in before you apply</h1>
-<p class="lead">Type in the loan you are about to ask for. The sheet shows what filed loans like it carried and leaves boxes for the offer you are handed. Print one for each dealer or lender you ask. Nothing you type leaves this page.</p>
+<p class="lead">Type in the loan you are about to ask for. The sheet shows what filed loans like it carried and leaves boxes for up to three offers, side by side. Print it and take it along. Nothing you type leaves this page.</p>
 <div class="form">
 <label>Vehicle<select id="nu"><option value="used">Used</option><option value="new">New</option></select></label>
 <label>Your credit score<input id="score" inputmode="numeric" placeholder="e.g. 690"></label>
@@ -58,16 +57,14 @@ table.cells{border:1.5px solid var(--ink);font-size:14px}table.cells td{border:1
 <div id="msg">Enter your credit score, the amount, the car's value and the term.</div>
 <div id="sheet">
 <div class="top"><div><h2>Car loan sheet</h2><div id="who"></div></div><div class="no"><b>Not an official form.</b> Prepared by the buyer on financeratecalc.com from public SEC filings. It predicts no approval and no rate.</div></div>
-<div class="cols">
-<div><h3>What filed loans like this one carried</h3><div id="like" style="font-size:13px;color:var(--soft);margin-bottom:6px"></div>
-<table><tr><th>Of those loans</th><th class="r">Rate at or below</th><th class="r">Payment at that rate</th></tr><tbody id="rec"></tbody></table>
-<div style="font-size:12px;color:var(--soft);margin-top:6px">Payment: this amount and term at that rate. Arithmetic, not an offer.</div></div>
-<div><h3>The offer, to be filled in by the dealer or lender</h3>
-<table class="cells"><tr><td>Rate (APR)</td><td></td></tr><tr><td>Amount financed</td><td></td></tr><tr><td>Term, months</td><td></td></tr><tr><td>Monthly payment</td><td></td></tr>
-<tr class="tall"><td>Add-ons and their prices</td><td></td></tr><tr><td>Total of all payments</td><td></td></tr><tr><td>Lender</td><td></td></tr></table></div>
-</div>
-<div class="q">Is this the rate the lender approved? <span>Yes <i class="tick"></i></span> <span>No <i class="tick"></i></span> <span>Approved rate, if different:</span> <i class="box"></i></div>
-<div class="q">Filled in by <i class="box" style="min-width:220px"></i> Date <i class="box"></i></div>
+<h3 style="margin-top:14px">What filed loans like this one carried</h3><div id="like" style="font-size:13px;color:var(--soft);margin-bottom:8px"></div>
+<div class="rec" id="rec"></div>
+<div style="font-size:12px;color:var(--soft);margin-top:6px">Payment: this amount and term at that rate. Arithmetic, not an offer.</div>
+<h3 style="margin-top:18px">The offers, each column filled in by one dealer or lender</h3>
+<table class="cells"><tr><th></th><th>Offer 1</th><th>Offer 2</th><th>Offer 3</th></tr>
+<tr><td>Dealer or lender</td><td></td><td></td><td></td></tr><tr><td>Rate (APR)</td><td></td><td></td><td></td></tr><tr><td>Rate the lender approved</td><td></td><td></td><td></td></tr>
+<tr><td>Amount financed</td><td></td><td></td><td></td></tr><tr><td>Term, months</td><td></td><td></td><td></td></tr><tr><td>Monthly payment</td><td></td><td></td><td></td></tr>
+<tr class="tall"><td>Add-ons and their prices</td><td></td><td></td><td></td></tr><tr><td>Total of all payments</td><td></td><td></td><td></td></tr><tr><td>Filled in by, and date</td><td></td><td></td><td></td></tr></table>
 <div class="foot"><div id="qr"></div><div><b>Check this sheet.</b> Scan to open the same sheet from the same figures. <span id="src"></span></div></div>
 </div>
 <p class="note">How it is made: the rates come from loan-level files (form ABS-EE) that issuers of auto loan securities file with the SEC, matched to your vehicle type, score band, term and amount financed against the car's value. They show what loans carried, not what you will be offered: income, history and the lender all matter and are not in the files. Loans that banks and credit unions kept are not covered. This page loads no analytics, and the figures sit after the # in the address, which a browser does not send anywhere. Your exact score is not written on the sheet, only its band. <a href="/car-loan-rates-by-amount-financed.html">The tables behind it</a>. If a quote comes back high: <a href="/car-loan-letter.html">is the rate on my car loan quote high?</a></p>
@@ -103,8 +100,8 @@ function show() {
     like = cell.n.toLocaleString("en-US") + " " + x.nu + "-car loans, credit score " + bandText(x.b) + ". Add the car's value to match on term and amount financed as well.";
     file = "auto-offer-distribution.json"; sha = D.sha256;
   }
-  var P = cell.percentiles, rows = [["A quarter", P["25"], ""], ["Half", P["50"], " class=mid"], ["Three quarters", P["75"], ""]];
-  $("rec").innerHTML = rows.map(function (r) { return "<tr" + r[2] + "><td>" + r[0] + "</td><td class=r>" + pct(r[1]) + "</td><td class=r>" + usd(payment(x.a, r[1], x.t)) + " a month</td></tr>"; }).join("");
+  var P = cell.percentiles, rows = [["A quarter were at or below", P["25"], ""], ["Half were at or below", P["50"], " class=mid"], ["Three quarters were at or below", P["75"], ""]];
+  $("rec").innerHTML = rows.map(function (r) { return "<div" + r[2] + "><small>" + r[0] + "</small><b>" + pct(r[1]) + "</b><small>" + usd(payment(x.a, r[1], x.t)) + " a month</small></div>"; }).join("");
   $("like").textContent = like;
   $("who").innerHTML = "<div style='font-size:14px;margin-top:4px'>" + (x.nu === "used" ? "Used" : "New") + " car &middot; credit score " + bandText(x.b) + " &middot; " + usd(x.a) + " to finance" + (x.c > 0 ? " on a car valued " + usd(x.c) : "") + " &middot; " + x.t + " months</div>";
   var hash = "#n=" + x.nu + "&b=" + encodeURIComponent(x.b) + "&a=" + Math.round(x.a) + (x.c > 0 ? "&c=" + Math.round(x.c) : "") + "&t=" + Math.round(x.t) + "&d=" + D.generated;
