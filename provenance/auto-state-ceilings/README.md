@@ -38,3 +38,7 @@ Upper line by state: 29.99% in 27 of the 39 states, with no loan above it in 26 
 Not checked: the law of any state other than the Arkansas text above. Whether a state's line is its legal ceiling, a lender's own limit or a rate sheet is not established here.
 
 Page: `car-loan-rates-where-they-stop-by-state.html`, built by `scripts/build_car_loan_state_lines_page.py`.
+
+## ADDENDUM 2026-12-20 (later the same day): statutes read for the twelve states with a lower line
+
+Recorded in `data/auto-state-statutes.json` with where each text was read and the limits of each reading. The line equals the statute's figure in Connecticut (19%), Colorado, Massachusetts, Oklahoma (21%), Maryland (24%), Indiana, Michigan, Ohio (25%); in Texas and Florida it is the statute's add-on per $100 a year converted to an annual rate (see `provenance/auto-addon-tables/README.md`); in Kentucky and Nebraska, as in Arkansas, it is not the figure read. Connecticut's current rates and Nebraska's section were each read in full on one copy only; Indiana and Kentucky from search extracts.

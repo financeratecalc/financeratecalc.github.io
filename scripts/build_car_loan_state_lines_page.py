@@ -55,6 +55,40 @@ def page():
     ar = (f"<h2>Arkansas, and an expectation that did not hold</h2><p>Before this reading was run it was written down that no used-car loan to an Arkansas borrower would carry more than 17%, because the state's constitution says the rate on loans and contracts "
           f"&ldquo;shall not exceed seventeen percent (17%) per annum&rdquo; (Amendment 89, section 3). The files hold {n(ex['arkansas_loans'])} used-car loans to Arkansas borrowers; {n(ex['arkansas_loans_above_17'])} of them carry more than 17%, up to {ex['arkansas_highest_rate']:.2f}%. "
           f"The expectation {'held' if ex['held'] else 'did not hold'}.</p><p><b>This is not a finding that any loan is outside the law.</b> Federal law lets a bank based in another state lend at the rates its own state allows, the files do not say which rule a loan was written under, and reading a constitution is not this page's work. What the files show is narrower: among the loans sold into these securities, the rates on Arkansas loans do not stop at 17%.</p>") if ex["arkansas_loans"] else ""
+    L = json.load(open(os.path.join(ROOT, "data", "auto-state-statutes.json"), encoding="utf-8")); A = json.load(open(os.path.join(ROOT, "data", "auto-addon-tables.json"), encoding="utf-8"))
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import auto_addon_tables as AT
+    usd = lambda v: f"${v:.0f}" if float(v).is_integer() else f"${v:.2f}"
+    same, conv, diff, lrows = [], [], [], ""
+    for x in L["statutes"]:
+        k = x["state"]
+        if k not in st: continue
+        line = st[k]["upper_line"]; verdict = "No"
+        if x["kind"] == "apr" and abs(line - x["annual_rate"]) < 0.011: verdict = "Yes"; same.append(k)
+        elif x["kind"] == "addon":
+            hit = [(a, t) for a in x["add_on_per_100_per_year"] for t in (48, 60, 66, 72, 75) if abs(AT.predicted(a, t) - line) < 0.011]
+            if hit: verdict = f"Yes, as {usd(hit[-1][0])} per $100 a year over {hit[-1][1]} months"; conv.append(k)
+        if verdict == "No": diff.append(k)
+        note = f' <span class="small">({e(x["limits_of_this_reading"])})</span>' if x["limits_of_this_reading"] else ""
+        lrows += f"<tr><td>{e(NAMES[k])}</td><td>{line:.2f}%</td><td style=\"text-align:left\">{e(x['as_read'])}. <span class=\"small\">{e(x['citation'])}</span>{note}</td><td style=\"text-align:left\">{verdict}</td></tr>"
+    nm = lambda ks: ", ".join(NAMES[k] for k in ks)
+    law = (f"<h2>The lines against the statute books</h2><p>For {len(same) + len(conv) + len(diff)} states the state's own text on car finance charges was read on {L['read_on']} and set beside the line in the files. "
+           f"In {len(same)} of them ({nm(same)}) the line is the statute's number to the hundredth of a point. In {len(conv)} ({nm(conv)}) the statute gives dollars per $100 a year, and the line is that figure turned into an annual rate. "
+           f"In {len(diff)} ({nm(diff)}) the line is not the figure read.</p>"
+           f'<div class="scroll"><table><tr><th>State</th><th>Upper line in the files</th><th style="text-align:left">The statute, as read</th><th style="text-align:left">Same number?</th></tr>{lrows}</table></div>'
+           f'<p class="small">This is a reading record (<a href="/data/auto-state-statutes.json">auto-state-statutes.json</a>, which lists where each text was read), not legal advice. Statutes offer alternative ceilings, banks may lend under their home state\'s law, and texts change. A line that equals a statute\'s number does not show that every loan was written under that statute.</p>')
+    G = {(g["state"], g["add_on"], g["term"]): g for g in A["groups"]}; arows = ""
+    for x in L["statutes"]:
+        if x["kind"] != "addon" or x["state"] not in ("TX", "FL"): continue
+        for a in x["add_on_per_100_per_year"]:
+            for t in (60, 72):
+                g = G.get((x["state"], a, t))
+                if g: arows += f"<tr><td>{e(NAMES[x['state']])}</td><td>{usd(a)}</td><td>{t} months</td><td>{g['predicted_rate']:.2f}%</td><td>{g['upper_line']:.2f}%</td><td>{n(g['loans_within_0_01_of_predicted'])}</td><td>{n(g['loans'])}</td><td>{g['share_above_predicted'] * 100:.1f}%</td></tr>"
+    ec = A["expectation"]["cells"]
+    addon = (f"<h2>A table from the statute book, found in the files</h2><p>Texas and Florida do not state a percentage. They state dollars of finance charge per $100 per year, by the age of the car. Turn that into an annual rate and the answer depends on the length of the loan: "
+             f"{usd(ec[0]['add_on'])} per $100 is {ec[0]['predicted_rate']:.2f}% over {ec[0]['term']} months and {ec[1]['predicted_rate']:.2f}% over {ec[1]['term']}. Before the files were read again it was written down that the loans on older cars in both states would pile up on exactly those figures, term by term. "
+             f"The expectation {'held' if A['expectation']['held'] else 'did not hold'} in " + ("all " if A["expectation"]["held"] else f"{sum(1 for c in ec if c['held'])} of ") + f"{len(ec)} groups tested.</p>"
+             f'<div class="scroll"><table><tr><th>State</th><th>Add-on per $100 a year</th><th>Loan length</th><th>That add-on as an annual rate</th><th>Upper line in the files</th><th>Loans at that rate</th><th>Loans in the group</th><th>Share above it</th></tr>{arows}</table></div>'
+             f'<p class="small">Age classes follow the statutes approximately (year of the loan minus model year). Where a group\'s line is not the converted figure, the table shows it as it is. Registered before the run: <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-addon-tables/README.md">definition and result</a>. Data: <a href="/data/auto-addon-tables.json">auto-addon-tables.json</a>.</p>')
     title = "Where car loan rates stop, state by state"
     desc = (f"In {none_above} of {len(st)} states read, no filed used-car loan carries more than {top_line:.2f}%. In {len(lower)} states the loans pile up on a lower line. "
             f"From {n(d['loans'])} loans in SEC filings; where loans stop, not what any state's law says.")
@@ -82,14 +116,16 @@ main{{max-width:980px;margin:0 auto;padding:18px}}h1{{font-size:28px;line-height
 <div class="key"><span>fewer loans</span><i></i><span>more loans, within each state (steps are logarithmic).</span><b></b><span>upper line</span></div></div>
 <h2>The figures</h2>
 <div class="scroll"><table><tr><th>State</th><th>Used-car loans</th><th>Upper line</th><th>Loans at exactly that rate</th><th>Share of loans above it</th><th>99% of loans at or below</th><th>Highest rate</th></tr>{rows}</table></div>
+{law}
+{addon}
 {ar}
 <h2>What the strips cannot tell you</h2>
-<ul><li>What the law of any state is. A line can be a legal ceiling, a limit a lender sets for itself, or a common rate sheet. The same line in many states at once points to lenders' own limits; a line in one state alone may be that state's rule. The files do not say.</li>
+<ul><li>Why a line is where it is. Where a state's line equals the number in its statute, that is shown above; it is still the files and the statute agreeing, not proof of the rule any one loan was written under. The same line in many states at once points to lenders' own limits.</li>
 <li>Whether any loan is outside a limit. See the note on Arkansas.</li>
 <li>Anything about loans that banks and credit unions kept, or about states with fewer than 2,000 loans in the files.</li>
 <li>What you will be offered. The state is the borrower's, as filed.</li></ul>
 <p>The whole country on one grid: <a href="/car-loan-map.html">every filed car loan on one screen</a>. To take the record to a dealer: <a href="/car-loan-sheet.html">the car loan sheet</a>.</p>
-<p class="small">Source: asset-level files (form ABS-EE) filed with the SEC by issuers of auto loan securities; {d["files_handled"]} of {d["files_in_definition"]} files read. The measure and the expectation were <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-state-ceilings/README.md">registered before the reading was run</a>. Arkansas text: Constitution of Arkansas, Amendment 89, section 3. Data: <a href="/data/auto-state-ceilings.json">auto-state-ceilings.json</a>, sha256 {d["sha256"][:12]}…, which names every filing read. This page loads no analytics. Data CC BY 4.0. No lender funds this work.</p>
+<p class="small">Source: asset-level files (form ABS-EE) filed with the SEC by issuers of auto loan securities; {d["files_handled"]} of {d["files_in_definition"]} files read. The measure and the expectation were <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-state-ceilings/README.md">registered before the reading was run</a>. Data: <a href="/data/auto-state-ceilings.json">auto-state-ceilings.json</a>, sha256 {d["sha256"][:12]}…, which names every filing read. This page loads no analytics. Data CC BY 4.0. No lender funds this work.</p>
 </main>
 <script>{JS.replace("__DATA__", json.dumps(data, separators=(",", ":")))}</script></body></html>
 '''

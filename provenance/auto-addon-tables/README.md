@@ -34,3 +34,13 @@ age classes here are an approximation of the statutes' wording (model year again
 ```
 
 Statute texts read on 2026-12-20: Texas Finance Code 348.104 (codes.findlaw.com and law.onecle.com); Florida Statutes 520.08 (flsenate.gov and codes.findlaw.com); Kentucky Revised Statutes 190.110 (law.justia.com and codes.findlaw.com, search extracts only: the classes and the $11, $13 and $15 figures were read, the full text was not).
+
+## Result of the first run (2026-12-20), written after it
+
+`data/auto-addon-tables.json`: 47 of 47 files handled, none left out, 157,394 used-car loans in Texas, Florida and Kentucky with a model year.
+
+**The expectation held in all four groups.** Texas, age 5+: 60 months, predicted 24.68%, upper line 24.68% (387 of 2,247 loans within 0.01); 72 months, predicted 24.10%, upper line 24.10% (870 of 8,619). Florida, age 5+: 60 months, predicted 27.50%, upper line 27.50% (105 of 1,421); 72 months, predicted 26.81%, upper line 26.81% (298 of 8,754).
+
+Not part of the expectation, reported as found. The lower classes show the same thing at 60 and 72 months in Florida ($11: 18.80%, 18.44%; $15: 24.68%, 24.10%) and for $12.50 in Texas (21.05%; at 72 months the line is 20.60% against a predicted 20.61%, with 1,000 loans within 0.01). Texas cars up to two model years old do not follow the $10 figure: their line is 18.00% at every common term and 45.4% of the 72-month loans lie above the converted add-on; the other ceilings a Texas contract may use were not read. At terms one or two months longer than a standard term (61, 73, 76) the line is usually the figure of the standard term below it, so many loans there lie a few hundredths above the converted figure for their own term. Kentucky: the $13 class at 72 months has its line on the predicted 21.32% (31 loans), but the $15 class does not (line 25.00% at 60 and 72 months, with 29 and 77 loans on the predicted figures and about 2% to 6% of loans above them). In every group some loans lie above the predicted rate; that is not a finding about any loan.
+
+Page: section "A table from the statute book, found in the files" of `car-loan-rates-where-they-stop-by-state.html`.
