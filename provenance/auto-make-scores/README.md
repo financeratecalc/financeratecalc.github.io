@@ -32,3 +32,15 @@ kept. It says who borrowed, not who could have.
 
     python3 scripts/auto_make_scores.py --shard K N out.json   --combine DIR data/auto-make-scores.json   --selftest
 ```
+
+## Result of the first run (2026-12-20), written after it
+
+`data/auto-make-scores.json`: 47 of 47 files handled, none left out, 799,392 loans, 18 shelves of which 11 are mixed. Merges made by the fixed rule: ALFAROM, CHEVROLE, DODGECOMM, LANDROV, MERCEDES, MERCEDESB, MITSUBIS, VOLKSWAG, each under its longer name.
+
+**The expectation held.** Used cars on mixed shelves, median score of all makes together 639: AUDI 677, BMW 668, LEXUS 723, MERCEDESBENZ 645.
+
+Used cars on mixed shelves (624,320 loans): the highest medians are VOLVO 727, LEXUS 723, PORSCHE 716, SUBARU 714, MINI 704; the lowest among ordinary make names are DODGE, JEEP and MITSUBISHI 616, KIA and NISSAN 618. MERCEDESBENZ (645) sits below HONDA (663), TOYOTA (680) and MAZDA (686). Median rates follow the scores: VOLVO 8.39%, LEXUS 8.89%, SUBARU 10.24% against DODGE 19.39%, JEEP 18.13%, KIA 18.15%.
+
+Names the rule did not merge and that are not makes of their own: CHEVROLETTRUCKS and FORDTRUCKS (three shelves each, median scores 587 and 584) and TOYOTASCION (one shelf). They are one group of issuers' way of writing the make and are not to be read as makes.
+
+New cars: the figures over mixed shelves differ sharply from those over all shelves (TOYOTA median 640 against 735), because most new-car loans on a make are written by the maker's own finance arm, which the mixed-shelf cut leaves out. The new-car table is not read further.
