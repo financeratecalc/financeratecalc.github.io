@@ -34,3 +34,21 @@ inside or outside a law.
 
     python3 scripts/auto_new_year.py --shard K N out.json   --combine DIR data/auto-new-year.json   --selftest
 ```
+
+## Result of the first run (2026-12-20), written after it
+
+`data/auto-new-year.json`: 47 of 47 files handled, none left out; 33,582 loans.
+
+**E1 did not hold as written: one of two cells.** Model year 2023, change against comparison: Florida +1.69 (held, at least 1.5 written down); Texas +0.96 (did not hold, at least 1.0 written down).
+
+**E2 did not hold: one of four cells.** Texas 2022: +0.14 (held). Texas 2024: -1.36; Florida 2022: -0.84; Florida 2024: -1.33 (did not hold). The 2024 models, in the lowest class before and after, stayed at about 17.4% to 17.8% in both states while the same cars rose 1.52 points in the comparison states.
+
+Month by month, model year 2023, median rate: Florida 17.73% (Oct), 17.69% (Nov), 18.00% (Dec), 20.07% (Jan), 19.34% (Feb), 21.61% (Mar); Texas 17.47%, 17.48%, 17.62%, 19.34%, 19.14%, 20.20%; comparison 19.63%, 19.15%, 19.97%, 20.12%, 20.67%, 21.37%. From December to January: Florida +2.07, Texas +1.72, comparison +0.15. The single-month comparison was not the registered measure (three months against three was) and is reported as found.
+
+Model year 2021 (four to five years, the second class change), no expectation: Texas +0.68 against comparison, Florida +0.19.
+
+## Forecast registered 2026-12-20, before the date it concerns
+
+On 1 January 2027 model year 2024 passes from two years to three. Forecast: for borrowers scoring 500 to 619, the median rate on used cars of model year 2024 rises from December 2026 to January 2027 by at least 1.0 point more in Texas, and by at least 1.0 point more in Florida, than in the comparison states (same definition of groups, loans and files' filter as above; a month needs at least 50 loans in each group). To be read when asset files covering originations of both months have been filed, and reported either way.
+
+Page: `car-loan-new-year.html`, built by `scripts/build_car_loan_new_year_page.py`.

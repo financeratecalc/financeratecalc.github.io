@@ -150,6 +150,7 @@ main{{max-width:980px;margin:0 auto;padding:18px}}h1{{font-size:28px;line-height
 <li>Whether any loan is outside a limit. See the note on Arkansas.</li>
 <li>Anything about loans that banks and credit unions kept, or about states with fewer than 2,000 loans in the files.</li>
 <li>What you will be offered. The state is the borrower's, as filed.</li></ul>
+<p>The same car a month later, across 1 January: <a href="/car-loan-new-year.html">the New Year's Day step</a>.</p>
 <p>The whole country on one grid: <a href="/car-loan-map.html">every filed car loan on one screen</a>. To take the record to a dealer: <a href="/car-loan-sheet.html">the car loan sheet</a>.</p>
 <p class="small">Source: asset-level files (form ABS-EE) filed with the SEC by issuers of auto loan securities; {d["files_handled"]} of {d["files_in_definition"]} files read. The measure and the expectation were <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-state-ceilings/README.md">registered before the reading was run</a>. Data: <a href="/data/auto-state-ceilings.json">auto-state-ceilings.json</a>, sha256 {d["sha256"][:12]}…, which names every filing read. This page loads no analytics. Data CC BY 4.0. No lender funds this work.</p>
 </main>
