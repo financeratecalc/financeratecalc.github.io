@@ -35,3 +35,17 @@ left a pool before its first report are not in it. No loan is shown to be inside
 
     python3 scripts/auto_new_years.py --list list.json | --shard K N list.json out.json | --combine DIR LIST out.json | --selftest
 ```
+
+## Result of the first run (2026-12-21), written after it
+
+`data/auto-new-years.json`: 368 of 368 trusts read, none left out, 574,693 loans kept.
+
+**E1 held.** Cars passing two to three years, change against comparison: above zero in 7 of 7 New Years in Texas (mean +1.14) and 7 of 7 in Florida (mean +1.67). By New Year, Florida: +1.13 (2020), +0.92, +0.68, +1.05, +2.75, +2.48, +2.70 (2026). Texas: +1.06, +1.16, +0.23, +0.01, +2.21, +1.80, +1.52. The Texas figure for 2023 is +0.01, above zero by the narrowest margin; the three largest in both states are the three most recent.
+
+**E2 held.** Cars passing three to four years: mean -0.56 in Florida, -0.65 in Texas, inside the band written down. The change was below zero in all seven New Years in both states, which the expectation did not anticipate.
+
+Not part of the expectations. One to two years (no class change): mean -0.23 Florida, -0.28 Texas, above zero in 3 of 7 in each. Four to five years (class change): Texas above zero in 6 of 7, mean +1.26; Florida 5 of 7, mean +0.37. December to January alone, two to three years: Florida +0.43, +1.53, +0.95, +0.21, +2.72, +2.29, +1.72; Texas +1.25, +0.98, +0.57, -0.08, +2.29, +2.29, +1.16.
+
+The 2026 figures differ from `data/auto-new-year.json` (+1.69 Florida, +0.96 Texas there; +2.70 and +1.52 here) because the pools differ: every pool of 2019 to 2026 as first reported here, the latest files of the most recent pools there. Both stand as published.
+
+Page: section "Seven New Years" of `car-loan-new-year.html`.
