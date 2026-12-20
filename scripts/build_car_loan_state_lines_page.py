@@ -100,6 +100,19 @@ def page():
            f"<p>Inside the eight states, among borrowers scoring 500 to 619: in {len(up)} of them ({', '.join(NAMES[x['state']] for x in sorted(up, key=lambda x: NAMES[x['state']]))}) the loans sitting on the line are at least two points larger against the car than loans two or more points below it; in {len(flat)} ({', '.join(NAMES[x['state']] for x in sorted(flat, key=lambda x: NAMES[x['state']]))}) they are not.</p>"
            f'<div class="scroll"><table><tr><th>State</th><th>Line</th><th>Share of low-score loans on the line</th><th>Median loan-to-value on the line</th><th>Median, 2 points or more below</th><th>Difference</th></tr>{vrows}</table></div>'
            f'<p class="small">Loan-to-value is the loan divided by the vehicle value each issuer files. A gap between groups of states is not the effect of a law: states differ in cars, prices, lenders and borrowers, and loans on the line go to riskier borrowers within a score band. Registered before the run: <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-line-ltv/README.md">definition and result</a>. Data: <a href="/data/auto-line-ltv.json">auto-line-ltv.json</a>.</p>')
+    G2 = json.load(open(os.path.join(ROOT, "data", "auto-age-step.json"), encoding="utf-8")); X = G2["expectations"]; ST = {(x["group"], x["from_age"]): x for x in G2["steps"]}
+    BA = {(x["group"], x["age"]): x for x in G2["by_age"]}; hold = lambda v: "held" if v else "did not hold"
+    grows = "".join(f"<tr><td>{e(NAMES[g])}</td><td>{a} to {a + 1}</td><td>{'yes' if a in (2, 4) else 'no'}</td><td>{ST[(g, a)]['rate_step']:+.2f}</td><td>{ST[(g, a)]['rate_step_comparison']:+.2f}</td><td><b>{ST[(g, a)]['rate_step_against_comparison']:+.2f}</b></td><td>{ST[(g, a)]['ltv_step_against_comparison']:+.2f}</td></tr>"
+                    for g in ("TX", "FL") for a in (1, 2, 3, 4, 5) if (g, a) in ST)
+    e1 = X["E1_rate"]["cells"]; e2 = X["E2_placebo"]["cells"]; e3 = X["E3_loan_size"]
+    step = (f"<h2>One model year older</h2><p>In Texas and Florida the statute's ceiling depends on the age of the car, with class changes when a car passes two model years and four. So inside one state, with the same lenders in the same months, a car one year older falls under a higher ceiling. "
+            f"For borrowers scoring 500 to 619 ({n(G2['loans'])} loans), each year-to-year change in the median rate was set against the same change in the {len(at_top)} states whose line is {top_line:.2f}%.</p>"
+            f"<p>Among those borrowers the median rate on a two-year-old used car is {BA[('FL', 2)]['median_rate']:.2f}% in Florida and {BA[('TX', 2)]['median_rate']:.2f}% in Texas, against {BA[('comparison', 2)]['median_rate']:.2f}% in the comparison states. On a three-year-old car it is {BA[('FL', 3)]['median_rate']:.2f}% and {BA[('TX', 3)]['median_rate']:.2f}%, against {BA[('comparison', 3)]['median_rate']:.2f}%.</p>"
+            f'<div class="scroll"><table><tr><th>State</th><th>Age of car, years</th><th>Statute class changes?</th><th>Change in median rate</th><th>Same change, comparison states</th><th>Against comparison</th><th>Loan-to-value, against comparison</th></tr>{grows}</table></div>'
+            f"<p>Three expectations were written down before the run. The first, a step of at least 0.75 points against comparison at each of three class changes, {hold(X['E1_rate']['held'])}: " + "; ".join(f"{NAMES[c['group']]} {c['from_age']} to {c['from_age'] + 1}: {c['rate_step_against_comparison']:+.2f} ({hold(c['held'])})" for c in e1) +
+            f". The second, no step where the class does not change (within half a point), {hold(X['E2_placebo']['held'])}: " + "; ".join(f"{NAMES[c['group']]} {c['from_age']} to {c['from_age'] + 1}: {c['rate_step_against_comparison']:+.2f}" for c in e2) +
+            f". The third, that the loan would shrink against the car where the ceiling loosens most (Florida, two to three years), {hold(e3['held'])}: {e3['ltv_step_against_comparison']:+.2f} points, the opposite direction.</p>"
+            f'<p class="small">The Texas step at two to three years was not among the expectations and is reported as found. The comparison states have steps of their own at three to four and four to five years, which is why each change is set against them. Registered before the run: <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/auto-age-step/README.md">definition and result</a>. Data: <a href="/data/auto-age-step.json">auto-age-step.json</a>.</p>')
     title = "Where car loan rates stop, state by state"
     desc = (f"In {none_above} of {len(st)} states read, no filed used-car loan carries more than {top_line:.2f}%. In {len(lower)} states the loans pile up on a lower line. "
             f"From {n(d['loans'])} loans in SEC filings; where loans stop, not what any state's law says.")
@@ -129,6 +142,7 @@ main{{max-width:980px;margin:0 auto;padding:18px}}h1{{font-size:28px;line-height
 <div class="scroll"><table><tr><th>State</th><th>Used-car loans</th><th>Upper line</th><th>Loans at exactly that rate</th><th>Share of loans above it</th><th>99% of loans at or below</th><th>Highest rate</th></tr>{rows}</table></div>
 {law}
 {addon}
+{step}
 {ltv}
 {ar}
 <h2>What the strips cannot tell you</h2>

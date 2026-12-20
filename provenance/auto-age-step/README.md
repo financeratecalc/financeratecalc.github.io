@@ -39,3 +39,19 @@ statutes as read (model year against year of sale). No loan is shown to be insid
 ```
 
 A correction recorded with this registration: an earlier plan was to compare Indiana loans before and after 1 July 2020, on the belief that Indiana raised its ceiling to 25% on that date. The texts read on 2026-12-20 (the enrolled Senate Bill 395 of 2020 on legiscan.com and the current section on syfert.com) show the 25% figure with no change of rate in 2020; that act prohibited precomputed sales and added a prepaid finance charge. The Indiana comparison was dropped for that reason.
+
+## Result of the first run (2026-12-20), written after it
+
+`data/auto-age-step.json`: 47 of 47 files handled, none left out; 198,026 used-car loans to borrowers scoring 500 to 619 in Texas, Florida, Connecticut, Maryland and the 27 comparison states.
+
+**E1 (rate) did not hold as written: two of three cells.** Rate step against comparison: Florida age 2 to 3 +3.20 (held); Texas 4 to 5 +0.82 (held); Florida 4 to 5 -0.16 (did not hold).
+
+**E2 (placebo) did not hold.** Florida 3 to 4: -0.75; Texas 3 to 4: -0.56; both outside the half point written down. The comparison states have a step of their own there (+0.87 to +0.89) that Texas and Florida do not share.
+
+**E3 (loan size) did not hold; the sign is the opposite.** Florida 2 to 3: loan-to-value step against comparison +1.52 points, where -1.0 or lower was expected. In these files the loan does not shrink against the car where the ceiling loosens.
+
+Not part of the expectations, reported as found. Texas age 2 to 3, where the statute as read goes from $10 to $12.50: +2.15 against comparison. Median rate for these borrowers by age: Florida 17.68% (age 1), 17.89% (2), 20.73% (3), 20.92% (4), 22.25% (5); Texas 17.46%, 17.81%, 19.81%, 20.03%, 22.20%; comparison 20.55%, 20.55%, 20.42%, 21.28%, 22.68%. So on cars up to two model years old these borrowers carry a median rate about 2.7 points lower in Texas and Florida than in the comparison states, and from three years on the three groups are within about one point. Share of each group's low-score loans that are on cars up to two years old: Texas 23.7%, Florida 19.3%, comparison 22.2% (computed from the by-age counts in the data file). Connecticut and Maryland have too few loans per cell for a step in most bins and are in the data file only.
+
+What this does and does not show: the step at two to three years is large in both states and absent in the comparison states, at the age where both statutes change class. The step at four to five years is clear in Texas only. The prediction taken from Melzer and Schroeder for loan size is not borne out at this boundary; their finding concerned dealer-financed loans, and these files are loans sold into securities.
+
+Page: section "One model year older" of `car-loan-rates-where-they-stop-by-state.html`.
