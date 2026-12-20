@@ -31,3 +31,17 @@ spellings and is then split over several rows.
 
     python3 scripts/auto_make_detail.py --shard K N out.json   --combine DIR data/auto-make-detail.json   --selftest
 ```
+
+## Result of the first run (2026-12-20), written after it
+
+`data/auto-make-detail.json`: 47 of 47 files handled, none left out, 11 mixed shelves of 18, 624,320 used-car loans; 34 make names and 127 make-and-model names reach the minimum.
+
+**The expectation held.** MERCEDESBENZ: median score 691 on cars aged 0-2 and 636 on cars aged 9 and over. BMW: 712 and 648.
+
+The make's median age of car is 5 years for both, and about half of the loans on each are on cars aged 6 or over. By model the spread inside one make is wide: HONDA ACCORD 628 against HONDA RIDGELINE 754; TOYOTA CAMRY 639 against TOYOTA 4RUNNER 752. MERCEDESBENZ CCLASS: median score 604, median age 7, median rate 22.06%.
+
+Share of loans financing more than 110% of the car's value: CHEVROLET 65%, NISSAN 65%, KIA 64%, against LEXUS 23%, TESLA 24%, VOLVO 28%.
+
+Rows resting on few shelves (for example CHEVROLET SILVERADO, SILVERADO15 and SILVERADO1500 as three names, GMC SIERRA, MERCEDESBENZ GLC300) reflect how particular issuers type a name. The page marks every row that rests on fewer than 6 of the 11 mixed shelves and leaves it out of its sentences.
+
+Page: `car-loan-credit-scores-by-make-and-model.html`, built by `scripts/build_car_loan_make_page.py`.
