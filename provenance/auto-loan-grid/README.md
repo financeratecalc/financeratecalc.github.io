@@ -27,3 +27,15 @@ securities; it is not a map of what anyone will be offered.
 
     python3 scripts/auto_loan_grid.py --shard K N out.json   --combine DIR data/auto-loan-grid.json   --selftest
 ```
+
+## Result of the first run (2026-12-20), written after it
+
+`data/auto-loan-grid.json`: 47 of 47 files handled, none left out, 799,392 loans (649,392 used, 150,000 new), 24 slices.
+
+**The expectation held.** The most common exact rate among used-car loans above 15% is 29.99%: 12,495 loans on 5 shelves. It is also the most common exact rate on a used-car loan at any level.
+
+Used cars, most common exact rates: 29.99% (12,495 loans, 5 shelves), 5.49% (7,647, 8), 18.00% (7,188, 13), 29.90% (6,933, 5), 5.24% (6,916, 7), 21.00% (5,703, 9), 5.74% (5,692, 9), 13.45% (5,537, 9), 25.00% (5,445, 6). New cars: 5.99% (6,799, 11), 6.99% (5,798, 12), 18.00% (4,858, 9).
+
+On the grid no used-car loan sits above 30%, and loans lie along lines at 18%, 21%, 24%, 25% and just under 30%. The files do not say whether a line is a state's ceiling, a rate sheet or a habit.
+
+Page: `car-loan-map.html`, built by `scripts/build_car_loan_map_page.py`.
