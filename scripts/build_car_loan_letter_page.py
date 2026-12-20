@@ -262,8 +262,10 @@ def opened_page():
 '''
 
 
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import car_loan_meta as M
+
 def main():
-    h = page(); h2 = opened_page()
+    h = M.inject(page()); h2 = opened_page()
     if "--check" in sys.argv:
         ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h and os.path.exists(OUT2) and open(OUT2, encoding="utf-8").read() == h2
         print("car loan letter page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)

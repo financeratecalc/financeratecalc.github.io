@@ -134,11 +134,13 @@ def page(d):
 '''
 
 
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import car_loan_meta as M
+
 def main():
     a = sys.argv[1:]; dp = a[a.index("--data") + 1] if "--data" in a else os.path.join(ROOT, "data", "auto-outcomes.json")
     if not os.path.exists(dp):
         print("car loan outcomes page: no record yet"); sys.exit(0)
-    h = page(json.load(open(dp, encoding="utf-8")))
+    h = M.inject(page(json.load(open(dp, encoding="utf-8"))))
     if "--check" in a:
         ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h
         print("car loan outcomes page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)

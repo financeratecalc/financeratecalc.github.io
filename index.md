@@ -101,6 +101,7 @@ A receipt is only worth something if the publisher admits when a number changes.
 
 ## Where to start
 
+- **I am about to finance a car** [Take a sheet to the dealer](https://financeratecalc.com/car-loan-sheet.html): what filed loans like yours carried, with boxes for up to three offers and a code anyone can scan. Already have a quote? [See where it sits](https://financeratecalc.com/car-loan-letter.html). The record behind both: [rates by credit score, month by month](https://financeratecalc.com/car-loan-rate-record.html), [by amount financed](https://financeratecalc.com/car-loan-rates-by-amount-financed.html), [credit scores by make and model](https://financeratecalc.com/car-loan-credit-scores-by-make-and-model.html), [what the record explains and what it cannot](https://financeratecalc.com/what-explains-a-car-loan-rate.html). Nothing you enter leaves your browser.
 - **An AI gave me a number** Paste the receipt above, or [paste the whole answer](https://financeratecalc.com/check-answer.html): we mark what the number carries and what was added.
 - **I have a loan offer in hand** [Check it](https://financeratecalc.com/check-a-loan-offer.html): the rate behind a payment plan, what the loan costs in full, and where a mortgage offer or a car loan rate sits among the loans that lender actually wrote. Nothing you enter leaves your browser.
 - **I was denied an FHA loan** [What the reason on your letter means](https://financeratecalc.com/denial-code-lookup.html) and what to ask the lender in writing. No prediction, no lender pick.

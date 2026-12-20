@@ -127,11 +127,15 @@ fetch("/data/auto-offer-distribution.json").then(function (r) { if (!r.ok) throw
 '''
 
 
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import car_loan_meta as M
+
+
 def main():
+    P = M.inject(PAGE)
     if "--check" in sys.argv:
-        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == PAGE
+        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == P
         print("car loan sheet page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)
-    open(OUT, "w", encoding="utf-8").write(PAGE); print("wrote", os.path.basename(OUT), len(PAGE))
+    open(OUT, "w", encoding="utf-8").write(P); print("wrote", os.path.basename(OUT), len(P))
 
 
 if __name__ == "__main__":

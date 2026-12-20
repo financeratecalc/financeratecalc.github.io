@@ -103,8 +103,10 @@ def worker_with_js():
     return w[:w.index(a)] + CARJS + w[w.index(b) + len(b):]
 
 
+import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__file__))); import car_loan_meta as M
+
 def main():
-    h = page()
+    h = M.inject(page())
     if "--check" in sys.argv:
         ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h and open(WORKER, encoding="utf-8").read() == worker_with_js()
         print("car loan page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)
