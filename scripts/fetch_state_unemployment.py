@@ -24,6 +24,7 @@ def main(out):
         except Exception as e:
             r["left_out"].append({"state": st, "error": str(e)[:160]})
         time.sleep(1.5)
+    import os; os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     json.dump(r, open(out, "w", encoding="utf-8"), indent=1); print("states", len(r["states"]), "left out", len(r["left_out"]), r["left_out"][:3])
     if not r["states"]: sys.exit(1)
 
