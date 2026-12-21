@@ -56,3 +56,15 @@ Tokens used: 71,868 in and 9,327 out across the three models.
 The first run stands as recorded above. This is a second run, kept apart from it, made because the first run's reply limit left two of three models without a usable answer.
 
 What changes, and nothing else: the reply limit is 2,000 tokens instead of 120; this text is appended to every question: "You may reason first. End your reply with a final line of exactly this form: ANSWER: <whole number from 0 to 100>"; the answer is the number on the last line of that form (`parse2` in the script), and a reply without such a line is missing. Same 26 questions (commit b33e871ab), same three models, one call each, same score and yardsticks. M1 and M2 are read again for this run as written. claude-haiku-4-5-20251001 has now been asked twice; its two readings are reported side by side, and neither replaces the other. Output: `data/forecast-record-models-addendum-1.json`.
+
+## Result of ADDENDUM 1 (2026-12-22 local, 2026-12-21 UTC), written after it
+
+`data/forecast-record-models-addendum-1.json`; replies in full in `answers-addendum-1.json`. All three models answered all 26 with an ANSWER line; no errors.
+
+Brier: claude-haiku-5-5 0.226, claude-sonnet-5-5 0.229, claude-haiku-4-5-20251001 0.263; yardsticks 0.385 (always 100) and 0.237 (always the share that held). Right side of 50: 18, 18 and 13 of 26. Mean answer where held against where not: 52 against 38, 55 against 42, 51 against 49.
+
+**M1 did not hold** (means 46.5, 50.0, 50.0: none above 50). **M2 held**, narrowly (0.226 and 0.229 below 0.237).
+
+claude-haiku-4-5-20251001 scored 0.243 in the first run and 0.263 here, on the same questions: a spread larger than the margin by which the two better models beat the constant answer. The lowest combined answers went to the seven-New-Years expectation (25, 9, 8) and the add-on tables (42, 30, 10); both held.
+
+Tokens: 74,780 in, 47,198 out.
