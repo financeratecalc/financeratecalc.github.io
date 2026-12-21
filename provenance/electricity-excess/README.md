@@ -35,3 +35,15 @@ state is not a control group. A different trend (a mean, a weighted mean, a regi
     python3 scripts/electricity_excess.py --tabulate data/external/state-electricity-customers.json data/electricity-excess.json
     python3 scripts/electricity_excess.py --selftest
 ```
+
+## Result of the first run (2026-12-21), written after it
+
+`data/electricity-excess.json`: 16 months, June 2025 to September 2026; 41 other states for the trend; 22,370,004 residential customers in the eight states in the latest month.
+
+**E1 held.** First twelve months: 2.627 billion dollars (the check made beforehand gave about 2.4).
+
+**E2 held.** Above zero in six of the eight states over those twelve months; below zero in West Virginia (-87.6 million) and Delaware (-5.7 million).
+
+All 16 months: 4.311 billion dollars, 12.04 dollars per household per month. By state over the 16 months: Pennsylvania 1,173.4 million, New Jersey 1,140.1, Ohio 866.5, Virginia 546.7, Maryland 540.7, District of Columbia 155.1, Delaware 14.6, West Virginia -126.4. Per household per month: District of Columbia 29.73, New Jersey 18.71, Maryland 13.63, Pennsylvania 13.17, Ohio 10.54, Virginia 9.21, Delaware 1.89, West Virginia -9.10. The four largest months are the summers: July 2026 538.5 million, August 2026 461.0, July 2025 372.8, September 2026 363.8.
+
+Page: section "The gap in dollars" of `household-electricity-prices-and-load-growth.html`.
