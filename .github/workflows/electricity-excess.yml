@@ -1,0 +1,29 @@
+name: Electricity, the gap in dollars (EIA-861M)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/electricity-excess/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q openpyxl
+      - run: python scripts/electricity_excess.py --selftest
+      - run: |
+          set -o pipefail
+          python scripts/electricity_excess.py --fetch data/external/state-electricity-customers.json 2>&1 | tee provenance/electricity-excess/last-run.log
+          python scripts/electricity_excess.py --tabulate data/external/state-electricity-customers.json data/electricity-excess.json 2>&1 | tee -a provenance/electricity-excess/last-run.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/external data/electricity-excess.json provenance/electricity-excess 2>/dev/null || git add provenance/electricity-excess
+          git commit -m "electricity excess run [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
