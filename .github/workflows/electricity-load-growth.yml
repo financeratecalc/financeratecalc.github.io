@@ -1,0 +1,29 @@
+name: Electricity, load growth and household prices (EIA-861M)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/electricity-load-growth/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q openpyxl
+      - run: python scripts/electricity_load_growth.py --selftest
+      - run: |
+          set -o pipefail
+          python scripts/electricity_load_growth.py --fetch data/external/state-electricity.json 2>&1 | tee provenance/electricity-load-growth/last-run.log
+          python scripts/electricity_load_growth.py --tabulate data/external/state-electricity.json data/electricity-load-growth.json 2>&1 | tee -a provenance/electricity-load-growth/last-run.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/external data/electricity-load-growth.json provenance/electricity-load-growth 2>/dev/null || git add provenance/electricity-load-growth
+          git commit -m "electricity load growth run [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
