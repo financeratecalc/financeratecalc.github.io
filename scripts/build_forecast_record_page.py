@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""written-before-the-data.html: every expectation this site committed before a run, and whether it held.
+
+One row per expectation as it was written in a reading's registered definition (the docstring of its script, committed
+before the run). The sentence in "what was written" restates that definition; the figures in "what the data said" and the
+verdict are read from the reading's data file, never typed. Open forecasts (dates not yet reached) are listed apart and are
+not counted. --check compares the page with what this script would write; --list prints the count.
+"""
+import html, json, os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.path.join(ROOT, "written-before-the-data.html")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import car_loan_meta as M
+GH = "https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/"
+ST = {"TX": "Texas", "FL": "Florida"}; MK = {"AUDI": "Audi", "BMW": "BMW", "LEXUS": "Lexus", "MERCEDESBENZ": "Mercedes-Benz"}
+cells = lambda c, k, f="{:+.2f}": "; ".join(f"{ST.get(x.get('group') or x.get('state'), '')}{(' model year ' + str(x['model_year'])) if 'model_year' in x else ''}{(' age ' + str(x['from_age']) + ' to ' + str(x['from_age'] + 1)) if 'from_age' in x else ''} {f.format(x[k])}" for x in c)
+
+# (data file, key path to the expectation, subject, what was written, how to say what the data said)
+E = [
+ ("auto-loan-grid", ["expectation"], "Car loans", "Among used-car loans above 15%, the single most common exact rate ends in .99 or .00 and appears on at least five lenders' shelves.", lambda x, d: f"{x['most_common_used_rate_above_15']:.2f}%, on {x['loans']:,} loans across {x['shelves']} shelves"),
+ ("auto-make-scores", ["expectation"], "Car loans", "Used Audi, BMW, Lexus and Mercedes-Benz each have a median credit score above the median of all makes.", lambda x, d: f"all makes {x['all_makes_median_score']}; " + ", ".join(f"{MK[k]} {v}" for k, v in x["checked"].items())),
+ ("auto-make-detail", ["expectation"], "Car loans", "For Mercedes-Benz and BMW, buyers of cars nine years and older have a lower median score than buyers of cars up to two years old.", lambda x, d: "; ".join(f"{MK[k]} {v['0-2']} young, {v['9 and over']} old" for k, v in x["checked"].items())),
+ ("auto-state-ceilings", ["expectation"], "Car loans", "In Arkansas no used-car loan carries a rate above 17%.", lambda x, d: f"{x['arkansas_loans_above_17']:,} of {x['arkansas_loans']:,} loans above 17%, up to {x['arkansas_highest_rate']:.2f}%"),
+ ("auto-addon-tables", ["expectation"], "Car loans", "In Texas and Florida, for cars five years and older, the highest rate at 60 and at 72 months equals the rate that the statute's dollar add-on works out to (24.68, 24.10, 27.50, 26.81).", lambda x, d: "; ".join(f"{ST[c['state']]} {c['term']} months {c['upper_line']:.2f}% against {c['predicted_rate']:.2f}%" for c in x["cells"])),
+ ("auto-line-ltv", ["expectation"], "Car loans", "Where a state's ceiling binds, more is lent against the same car among low scores: the gap is above zero and at least one point larger than among high scores.", lambda x, d: f"low scores {x['low_score_gap']:+.2f}, high scores {x['high_score_gap']:+.2f}"),
+ ("auto-age-step", ["expectations", "E1_rate"], "Car loans", "The rate steps up by at least 0.75 points more than elsewhere where the statute's class changes: Texas age 4 to 5, Florida age 4 to 5, Florida age 2 to 3.", lambda x, d: cells(x["cells"], "rate_step_against_comparison")),
+ ("auto-age-step", ["expectations", "E2_placebo"], "Car loans", "Where the class does not change (age 3 to 4 in both states), the step stays within half a point of elsewhere.", lambda x, d: cells(x["cells"], "rate_step_against_comparison")),
+ ("auto-age-step", ["expectations", "E3_loan_size"], "Car loans", "At Florida's age 2 to 3, loan-to-value falls by at least one point against elsewhere.", lambda x, d: f"{x['ltv_step_against_comparison']:+.2f}"),
+ ("auto-new-year", ["expectations", "E1_new_year"], "Car loans", "Across New Year's Day 2026, model year 2023 becomes dearer than elsewhere by at least 1.5 points in Florida and 1.0 in Texas.", lambda x, d: cells(x["cells"], "change_against_comparison")),
+ ("auto-new-year", ["expectations", "E2_other_years"], "Car loans", "Model years 2022 and 2024, whose class does not change that day, stay within 0.75 points of elsewhere in both states.", lambda x, d: cells(x["cells"], "change_against_comparison")),
+ ("auto-new-years", ["expectations", "E1_two_to_three"], "Car loans", "Over seven New Years, the two-to-three-year step is above zero in at least six in each of Texas and Florida, and averages at least one point.", lambda x, d: "; ".join(f"{ST[c['state']]} {c['above_zero']} of {c['of']}, mean {c['mean']:+.2f}" for c in x["cells"])),
+ ("auto-new-years", ["expectations", "E2_three_to_four"], "Car loans", "Over the same New Years, the three-to-four-year step averages within 0.75 points of zero in each state.", lambda x, d: "; ".join(f"{ST[c['state']]} {c['mean']:+.2f}" for c in x["cells"])),
+ ("auto-seasons", ["expectations", "E1_refund_season_share"], "Car loans", "Low-score borrowers take a larger share of their loans in tax-refund season than high-score borrowers, in at least five of six years and by at least two points on average.", lambda x, d: f"{x['years_above_zero']} of {x['of']} years, mean {x['mean_gap']:+.2f}"),
+ ("auto-seasons", ["expectations", "E2_loan_to_value"], "Car loans", "In refund season, low-score loan-to-value falls by at least one point more than high-score.", lambda x, d: f"{x['mean_gap']:+.2f}"),
+ ("auto-seasons", ["expectations", "E3_state_rank_correlation"], "Car loans and mortgages", "States with more low-score car borrowers are states with higher FHA mortgage denial rates: rank correlation at least +0.30.", lambda x, d: f"{x['rho']:+.3f} across {x['states']} states"),
+ ("auto-jobs", ["expectations", "E1_rate"], "Car loans", "These lenders do not price the local job market: the rank correlation between a state's unemployment and its rate premium lies within 0.10 of zero.", lambda x, d: f"{x['rho']:+.3f}"),
+ ("auto-jobs", ["expectations", "E2_loan_to_value"], "Car loans", "The same for the loan-to-value premium.", lambda x, d: f"{x['rho']:+.3f}"),
+ ("electricity-load-growth", ["expectations", "E1_high_growth_not_higher"], "Electricity", "Household prices in the ten states where business electricity use grew most rise no more than two points above the rest.", lambda x, d: f"difference {x['difference']:+.2f}"),
+ ("electricity-load-growth", ["expectations", "E2_rank_correlation_below_0_25"], "Electricity", "Across states, the rank correlation between business load growth and household price growth is below +0.25.", lambda x, d: f"{x['rho']:+.3f}"),
+ ("electricity-load-growth", ["expectations", "E3_pjm_at_least_3_points_higher"], "Electricity", "Across June 2025, household prices in eight PJM states rise at least three points more than in the other states.", lambda x, d: f"difference {x['difference']:+.2f}"),
+ ("electricity-utilities", ["expectations", "EA_illinois"], "Electricity", "Both large Illinois utilities rise by at least 8% across June 2025, and Ameren Illinois (outside PJM) rises more.", lambda x, d: "; ".join(f"{u['utility']} {u['change_pct']:+.2f}%" for u in d["qa_illinois"])),
+ ("electricity-utilities", ["expectations", "EB_same_state"], "Electricity", "In at least three of four states, a plant-owning utility inside PJM moves within five points of its neighbours outside.", lambda x, d: f"{x['within_5_points']} of {x['states_with_a_figure']}: " + ", ".join(f"{s['state']} {s['difference']:+.2f}" for s in d["qb_same_state"])),
+ ("electricity-utilities", ["expectations", "ED_june_2026"], "Electricity", "In summer 2026 the PJM states again rise at least 1.5 points more than the others.", lambda x, d: f"difference {x['difference']:+.2f}"),
+ ("electricity-excess", ["expectations", "E1_first_twelve_months_between_1_5_and_5"], "Electricity", "In dollars, the first year's gap in the eight PJM states comes to between 1.5 and 5.0 billion.", lambda x, d: f"{x['usd_billion']:.2f} billion"),
+ ("electricity-excess", ["expectations", "E2_above_zero_in_six_of_eight"], "Electricity", "The gap is above zero in at least six of the eight states.", lambda x, d: f"{x['states_above_zero']} of 8"),
+]
+OPEN = [("auto-new-year", "Car loans", "Across 1 January 2027, used cars of model year 2024 become dearer for borrowers scoring 500 to 619 by at least 1.0 point more in Texas, and in Florida, than in the comparison states.", "when lenders have filed the loans of both months"),
+        ("electricity-utilities", "Electricity", "Over June 2026 to May 2027 against the year before, household prices in the eight PJM states rise at least 1.5 points more than in the other 41.", "when EIA's file covers May 2027"),
+        ("electricity-utilities", "Electricity", "Over June 2027 to May 2028 against the year before, the same difference lies between -3 and +3 points.", "when EIA's file covers May 2028")]
+
+
+def rows():
+    out = []; cache = {}
+    for f, path, subj, text, say in E:
+        d = cache.setdefault(f, json.load(open(os.path.join(ROOT, "data", f + ".json"), encoding="utf-8"))); x = d
+        for k in path: x = x[k]
+        if not isinstance(x.get("held"), bool): raise SystemExit(f"{f} {path}: no verdict in the data file")
+        out.append({"file": f, "date": d["generated"], "subject": subj, "written": text, "said": say(x, d), "held": x["held"]})
+    return sorted(out, key=lambda r: r["date"])
+
+
+def strip(R):
+    W = 20; o = [f'<svg viewBox="0 0 {len(R) * W + 2} 26" role="img" aria-label="{sum(r["held"] for r in R)} of {len(R)} held; the table below lists each" style="width:100%;max-width:{len(R) * 26}px;height:auto">']
+    for i, r in enumerate(R):
+        o.append(f'<rect x="{i * W + 2}" y="3" width="{W - 4}" height="20" rx="4" fill="{"#257de0" if r["held"] else "#fff"}" stroke="#257de0" stroke-width="2"><title>{html.escape(r["written"])} {"Held" if r["held"] else "Did not hold"}: {html.escape(r["said"])}</title></rect>')
+    return "".join(o) + "</svg>"
+
+
+def page():
+    e = html.escape; R = rows(); n = len(R); h = sum(r["held"] for r in R); readings = len({r["file"] for r in R})
+    tr = "".join(f'<tr><td>{r["date"]}</td><td>{e(r["subject"])}</td><td class="w">{e(r["written"])} <a href="{GH}{r["file"]}/README.md">definition</a></td><td class="w">{e(r["said"])}</td><td><b>{"Held" if r["held"] else "Did not hold"}</b></td></tr>' for r in R)
+    op = "".join(f'<tr><td>{e(s)}</td><td class="w">{e(t)} <a href="{GH}{f}/README.md">registered text</a></td><td class="w">{e(w)}</td></tr>' for f, s, t, w in OPEN)
+    title = "Written before the data: every expectation, held or not"
+    desc = f"{n} expectations committed before the data was read, across {readings} readings of public files on car loans and electricity: {h} held, {n - h} did not. Each with its definition, its result and its date; {len(OPEN)} dated forecasts still open."
+    return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)} | FinanceRateCalc</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="https://financeratecalc.com/written-before-the-data.html">
+<style>
+:root{{--ink:#0e1b2c;--soft:#5b6676;--line:#cfd6e0;--bg:#eef1f6}}
+*{{box-sizing:border-box}}body{{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}}
+header{{background:var(--ink);color:#fff;padding:14px 18px}}header a{{color:#fff;text-decoration:none;font-weight:700}}
+main{{max-width:980px;margin:0 auto;padding:18px}}h1{{font-size:28px;line-height:1.2;margin:8px 0 8px}}h2{{font-size:19px;margin:26px 0 6px}}p{{max-width:70ch}}
+.card{{background:#fff;border-radius:12px;padding:16px;margin:14px 0}}.big{{font-size:40px;font-weight:700;line-height:1.1}}.scroll{{overflow-x:auto}}table{{border-collapse:collapse;margin:8px 0 14px;font-size:14px}}th,td{{padding:8px 14px 8px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}}td{{white-space:nowrap}}td.w{{white-space:normal;min-width:230px}}
+.small{{font-size:12.5px;color:var(--soft)}}a{{color:#1d4f9c}}@media (max-width:720px){{h1{{font-size:23px}}.big{{font-size:32px}}}}
+</style></head><body>
+<header><a href="/">FinanceRateCalc</a></header>
+<main>
+<h1>Written before the data</h1>
+<p>Before this site reads a public file, it writes down what it expects to find and commits that to a public repository. Then the file is read by a script anyone can run, and the first result stands. This page lists every such expectation since the practice began, including the ones that were wrong.</p>
+<div class="card"><div class="big">{h} of {n} held</div><p style="margin:4px 0 10px">{n - h} did not. {readings} readings, {R[0]["date"]} to {R[-1]["date"]}.</p>{strip(R)}<p class="small" style="margin:6px 0 0">One box per expectation in the order of the table; filled means held. Hold the pointer on a box for its text.</p></div>
+<div class="scroll"><table><tr><th>Run</th><th>Subject</th><th>What was written before the run</th><th>What the data said</th><th>Verdict</th></tr>{tr}</table></div>
+<h2>Still open</h2>
+<p>{len(OPEN)} forecasts concern dates that have not arrived or data that has not been filed. They are not counted above and will be added here either way.</p>
+<div class="scroll"><table><tr><th>Subject</th><th>Forecast</th><th>Read</th></tr>{op}</table></div>
+<h2>How to check it</h2>
+<p>Each definition is the opening comment of a script, in a commit that is older than the commit carrying the result; the repository's history shows the order. Each result is a data file the same script writes from the public source. No figure on this page is typed: the builder reads the verdict from the data file and stops if one is missing.</p>
+<h2>What this count is not</h2>
+<ul><li>A score of skill. The thresholds were this site's own, some easy and some strict, and several expectations rest on the same files, so they are not independent.</li>
+<li>A sample of anything. These are the questions one person chose to ask, about car loans and household electricity in the United States.</li>
+<li>Complete in one sense: where an expectation has several parts, it is counted once, as held only if every part held. The parts are in the result column.</li></ul>
+<p class="small">The sentence under "what was written" restates the registered definition in fewer words; the definition itself, linked on each row, is what binds. Sources are the lenders' own loan-level filings with the Securities and Exchange Commission and the Energy Information Administration's monthly electricity files. This page loads no analytics. Data CC BY 4.0. No lender, utility or data company funds this work.</p>
+</main></body></html>
+'''
+
+
+def main():
+    if "--list" in sys.argv: R = rows(); print(len(R), "expectations", sum(r["held"] for r in R), "held", len({r["file"] for r in R}), "readings"); return
+    h = M.inject(page())
+    if "--check" in sys.argv:
+        ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h; print("forecast record page:", "ok" if ok else "STALE"); sys.exit(0 if ok else 1)
+    open(OUT, "w", encoding="utf-8").write(h); print("wrote", os.path.basename(OUT), len(h))
+
+
+if __name__ == "__main__": main()
