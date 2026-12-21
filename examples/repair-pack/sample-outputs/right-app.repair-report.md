@@ -1,6 +1,6 @@
 # Mortgage evidence repair report
 
-Pack 1.0 · grader https://frc-mcp.ziyetis.workers.dev (deterministic sentence gate, no model; network required) · 2026-12-15T02:53:34.370Z · **6/6 pass**
+Pack 1.0 · grader https://frc-mcp.ziyetis.workers.dev (deterministic sentence gate, no model; network required) · 2026-12-21T16:20:44.454Z · **6/6 pass**
 
 ## RP01 — FHA annual MIP: the cell, not a neighbouring cell: PASS
 
