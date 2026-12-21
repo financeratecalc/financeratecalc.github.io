@@ -38,3 +38,19 @@ average hides differences between utilities.
     python3 scripts/electricity_load_growth.py --tabulate data/external/state-electricity.json data/electricity-load-growth.json
     python3 scripts/electricity_load_growth.py --selftest
 ```
+
+## Result of the first run (2026-12-21), written after it
+
+A first run on the same day fetched the file and stopped before reading any figure: the field names sit on the row beside the header and the parser did not look there. The parser was changed; the definition was not.
+
+`data/electricity-load-growth.json`: sheet "Monthly-States", 49 states, base calendar 2022, latest October 2025 to September 2026.
+
+**E1 held.** Median change of the household price: +20.10% in the ten states where commercial sales grew most (Nebraska, Oregon, Wyoming, Ohio, North Dakota, Arizona, Virginia, Oklahoma, Georgia, Utah), +19.09% in the other 39. Difference +1.01 points.
+
+**E2 held.** Rank correlation over the 49 states: -0.219.
+
+**E3 held.** June 2025 to May 2026 against the twelve months before: +12.18% at the median in the eight PJM states, +6.22% in the other 41. Difference +5.96 points. By state: District of Columbia +27.19%, New Jersey +18.82%, Pennsylvania +13.03%, Maryland +12.69%, Ohio +11.66%, Virginia +10.49%, Delaware +5.58%, West Virginia +0.95%.
+
+Not part of the expectations. The largest household price rises since 2022 are the District of Columbia (+73.82%), Maryland (+46.72%), New Jersey (+42.46%), Washington (+39.18%), Oregon (+35.76%) and Ohio (+33.81%); in the first three, commercial sales changed by -2.2%, +0.7% and -0.3%. The District of Columbia figure is large enough that it should be read against the utility's own tariff history before it is quoted alone; that was not done.
+
+Page: `household-electricity-prices-and-load-growth.html`, built by `scripts/build_electricity_load_page.py`.
