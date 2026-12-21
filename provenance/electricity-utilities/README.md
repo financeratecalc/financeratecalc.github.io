@@ -58,3 +58,17 @@ The first idea was to use Illinois as a test of PJM against a grid without a pri
 2. Delivery year from June 2027: when the state file covers June 2027 to May 2028, the same difference against the year before will lie between -3 and +3 points. (The price for that year, $333.44, is 1.3% above the year before: this page's reading predicts no further gap from the auction alone.)
 
 Both will be read from EIA's file as it then stands and reported either way.
+
+## Result of the first run (2026-12-21), written after it
+
+`data/electricity-utilities.json`: all 23 utilities found in the three files, each with all 24 months.
+
+**EA did not hold as written.** Both Illinois prices rose more than 8% (Commonwealth Edison +17.87%, 15.86 to 18.70 cents; Ameren Illinois +10.30%, 15.42 to 17.01 cents), but the larger rise was Commonwealth Edison's, not Ameren's. The expectation had been drawn from the announced summer increases; over twelve months the order is the other way.
+
+**EB did not hold as written.** The two sides were within five points in two of four states (Kentucky +1.95, North Carolina -4.27). In Indiana and Michigan the PJM side rose less by 9.50 and 11.81 points (Indiana Michigan Power +4.11% in Indiana and -5.40% in Michigan, against +13.61% and +6.41% for the utilities outside PJM). In none of the four states did the PJM side rise more than two points above the other. The expectation of "no difference" was wrong in its form; the thing it was meant to test, that a plant-owning utility inside PJM carries no premium, is not contradicted.
+
+**ED held.** June to September 2026 against June to September 2025: +9.65% at the median in the eight PJM states, +4.77% in the other 41; difference +4.88. By state: Virginia +10.86%, Ohio +10.49%, Pennsylvania +10.04%, District of Columbia +9.96%, Maryland +9.34%, Delaware +8.60%, West Virginia +1.64%, New Jersey +1.23%.
+
+QC, no expectation. Ohio: Dayton Power & Light +21.15%, Duke Energy Ohio +14.73%, Ohio Power +9.71%, Ohio Edison +9.06%, Toledo Edison +8.69%, Cleveland Electric Illuminating +6.62%.
+
+Page: section "Utility by utility" of `household-electricity-prices-and-load-growth.html`.
