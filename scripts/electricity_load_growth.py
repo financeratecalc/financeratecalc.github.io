@@ -44,9 +44,12 @@ def parse_rows(rows):
     """rows: lists of cell values of one sheet. Returns {state: {"YYYY-MM": [res_revenue, res_sales, com_sales]}} and the header found."""
     hi = next((i for i, r in enumerate(rows[:12]) if r and [str(c).strip().lower() if c is not None else "" for c in r[:3]] == ["year", "month", "state"]), None)
     if hi is None: raise RuntimeError("no header row starting Year, Month, State in the first 12 rows")
-    h = [str(c).strip().lower() if c is not None else "" for c in rows[hi]]
-    rev = [i for i, c in enumerate(h) if c.startswith("revenue")]; sal = [i for i, c in enumerate(h) if c.startswith("sales")]
-    if len(rev) < 2 or len(sal) < 2 or not (rev[0] < sal[0] < rev[1] < sal[1]): raise RuntimeError(f"unexpected columns: revenue at {rev}, sales at {sal}")
+    low = lambda r: [str(c).strip().lower() if c is not None else "" for c in r]; rev = sal = []; h = low(rows[hi])
+    for j in (hi, hi + 1, hi - 1):                                              # the field names sit on the header row or on the row next to it
+        if 0 <= j < len(rows):
+            hj = low(rows[j]); rv = [i for i, c in enumerate(hj) if c.startswith("revenue")]; sl = [i for i, c in enumerate(hj) if c.startswith("sales")]
+            if len(rv) >= 2 and len(sl) >= 2 and rv[0] < sl[0] < rv[1] < sl[1]: rev, sal, h = rv, sl, hj; break
+    if not rev: raise RuntimeError("unexpected columns near the header: " + " | ".join(str(low(rows[j])[:10]) for j in (hi - 1, hi, hi + 1) if 0 <= j < len(rows)))
     out = {}
     for r in rows[hi + 1:]:
         try: y, m = int(r[0]), int(r[1])
@@ -119,6 +122,8 @@ def tabulate(S):
 def selftest():
     hdr = [[None] * 12, [None, None, None, None, "RESIDENTIAL", None, None, None, "COMMERCIAL"], ["Year", "Month", "State", "Data Status", "Revenue\nThousand Dollars", "Sales\nMegawatthours", "Customers\nCount", "Price", "Revenue", "Sales", "Customers", "Price"]]
     d, hd = parse_rows(hdr + [[2025, 1, "TX", "Final", 100.0, 1000.0, 5, 10.0, 50.0, 700.0, 3, 7.1], ["note", None, None]]); ok1 = d == {"TX": {"2025-01": [100.0, 1000.0, 700.0]}} and hd["commercial_sales_column"] == 10
+    alt = [["Year", "Month", "State", "Data Status", "RESIDENTIAL", None, None, None, "COMMERCIAL"], [None, None, None, None, "Revenue", "Sales", "Customers", "Price", "Revenue", "Sales", "Customers", "Price"], [None, None, None, None, "Thousand Dollars", "Megawatthours"]]
+    d2, _ = parse_rows(alt + [[2025, 1, "TX", "Final", 100.0, 1000.0, 5, 10.0, 50.0, 700.0, 3, 7.1]]); ok1 = ok1 and d2 == {"TX": {"2025-01": [100.0, 1000.0, 700.0]}}
     sts = [chr(65 + i // 26) + chr(65 + i % 26) for i in range(60)]; S = {}
     for i, st in enumerate([s for s in sts if s not in LEFT_OUT][:41] + sorted(PJM)):
         S[st] = {}
