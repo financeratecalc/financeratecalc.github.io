@@ -65,6 +65,6 @@ Brier: claude-haiku-5-5 0.226, claude-sonnet-5-5 0.229, claude-haiku-4-5-2025100
 
 **M1 did not hold** (means 46.5, 50.0, 50.0: none above 50). **M2 held**, narrowly (0.226 and 0.229 below 0.237).
 
-claude-haiku-4-5-20251001 scored 0.243 in the first run and 0.263 here, on the same questions: a spread larger than the margin by which the two better models beat the constant answer. The lowest combined answers went to the seven-New-Years expectation (25, 9, 8) and the add-on tables (42, 30, 10); both held.
+claude-haiku-4-5-20251001 scored 0.243 in the first run and 0.263 here, on the same questions: a spread larger than the margin by which the two better models beat the constant answer. The lowest combined answers went to the seven-New-Years expectation (25, 9, 8), which held; then to the first age-step expectation (35, 25, 15), which did not; then to the add-on tables (42, 30, 10), which held.
 
 Tokens: 74,780 in, 47,198 out.
