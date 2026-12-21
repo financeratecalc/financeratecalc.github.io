@@ -36,3 +36,17 @@ which lenders sell loans from which states shapes the low-score share.
 
     python3 scripts/auto_seasons.py --shard K N list.json out.json | --combine DIR LIST out.json | --selftest
 ```
+
+## Result of the first run (2026-12-21), written after it
+
+`data/auto-seasons.json`: 368 of 368 trusts read, none left out; 7,419,706 loans kept, 7,195,289 in the three bands.
+
+**E1 did not hold.** Low-band refund-season share minus high-band: +5.30 (2020), +6.44 (2021), +0.51 (2022), -4.04 (2023), +0.76 (2024), +1.77 (2025). Above zero in five of six years, as written down, but the mean is +1.79 against the 2.0 written down. The yearly shares themselves swing from about 16% to 32% in all bands, which reflects when loans were pooled more than when people borrowed; the definition warned of this.
+
+**E2 held.** Loan-to-value in refund season against the other months, low band minus high band: -1, 0, 0, -2, -4, -2; mean -1.5 points. Medians are to the whole point.
+
+**E3 did not hold.** 41 states with at least 2,000 used-car loans of 2025. Rank correlation between the share of those loans with a score under 620 and the state's 2025 FHA denial rate: +0.074. No relation.
+
+Not part of the expectations. Pooled by calendar month (mean of yearly shares): the low band's largest month is March (9.48% of its year, against 8.61% for the high band); the high band's largest are July and August (9.02% and 9.27%, against 8.41% and 8.37% for the low band).
+
+No page was built from this reading.
