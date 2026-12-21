@@ -36,3 +36,17 @@ result states each model's identifier so that this can be checked.
 ```
 
 Questions as sent: `data/forecast-record-questions.json` at the same commit. Models named before the run: claude-haiku-4-5-20251001, claude-haiku-5-5, claude-sonnet-5-5 (the ones the single API key reaches at low cost; one maker). The calls are made from a private repository that holds the key; the replies are copied here in full.
+
+## Result of the first run (2026-12-21), written after it
+
+`data/forecast-record-models.json`; replies in full in `answers.json` beside this file (questions at commit b33e871ab).
+
+**Only one of the three models gave a usable reading, and the fault is the runner's.** The calls allowed 120 tokens of reply. claude-haiku-5-5 returned no text in any of the 26 replies. claude-sonnet-5-5 began with reasoning instead of the number and was cut off; 10 replies have no number, and in the other 16 the "first whole number" the definition picks up is a figure from the model's reasoning, not its answer. Its recorded score (0.398 over 16) is therefore an artefact and says nothing about the model. The run stands as recorded; a second run with a longer reply and an explicit answer line would be an addendum, not a replacement.
+
+claude-haiku-4-5-20251001 answered all 26 as asked: Brier 0.243, against 0.385 for answering 100 every time and 0.237 for answering the share that held every time. Mean answer 39; 47 where the expectation held, 27 where it did not. On the right side of 50 in 16 of 26.
+
+**M1 did not hold.** The one usable model leaned no (mean 39), not yes.
+
+**M2 did not hold.** 0.243 is not below 0.237: the model separated held from not held a little (47 against 27), not enough to beat the constant answer.
+
+Tokens used: 71,868 in and 9,327 out across the three models.
