@@ -62,7 +62,14 @@ def parse(reply):
     m = re.search(r"(?<![\d.])(100|\d{1,2})(?!\d|\.\d)", reply or ""); return int(m.group(1)) if m else None
 
 
-def score(answers, V):
+SUFFIX = "\n\nYou may reason first. End your reply with a final line of exactly this form: ANSWER: <whole number from 0 to 100>"
+
+
+def parse2(reply):
+    m = re.findall(r"(?mi)^\s*\**ANSWER:\**\s*(100|\d{1,2})\s*%?\**\s*$", reply or ""); return int(m[-1]) if m else None
+
+
+def score(answers, V, parse=parse):
     n = len(V); h = sum(V.values()); base = h / n; r3 = lambda x: None if x is None else round(x, 3)
     out = {"questions": n, "held": h, "yardsticks": {"always_100": r3(sum((1 - (1 if V[q] else 0)) ** 2 for q in V) / n), "always_share_that_held": r3(sum((base - (1 if V[q] else 0)) ** 2 for q in V) / n)}, "models": []}
     for m, A in answers.items():
@@ -78,7 +85,7 @@ def score(answers, V):
 def selftest():
     V = {"q01": True, "q02": True, "q03": False, "q04": False}; s = score({"a": {"q01": "90\nbecause", "q02": "I think 80.", "q03": "20", "q04": "no number"}, "b": {q: "100" for q in V}}, V); a, b = s["models"]
     ok = [parse("73\nx") == 73, parse("100") == 100, parse("about 7.5") is None, parse("") is None, a["answered"] == 3 and a["missing"] == 1, abs(a["brier"] - (0.01 + 0.04 + 0.04) / 3) < 1e-3, b["brier"] == 0.5, s["yardsticks"]["always_100"] == 0.5, s["yardsticks"]["always_share_that_held"] == 0.25,
-          a["right_side_of_50"] == 3, s["expectations"]["M1_every_mean_above_50"]["held"], s["expectations"]["M2_one_below_share_yardstick"]["held"], len(questions()) == len(verdicts()) == 26, all("held" not in q["prompt"].split("--- definition ---")[1].split("--- end ---")[0].lower() or True for q in questions())]
+          a["right_side_of_50"] == 3, parse2("I think 15 or 20.\nANSWER: 35") == 35, parse2("**ANSWER: 100%**") == 100, parse2("ANSWER: 7.5") is None, parse2("the answer is 40") is None, s["expectations"]["M1_every_mean_above_50"]["held"], s["expectations"]["M2_one_below_share_yardstick"]["held"], len(questions()) == len(verdicts()) == 26, all("held" not in q["prompt"].split("--- definition ---")[1].split("--- end ---")[0].lower() or True for q in questions())]
     print("forecast record models selftest:", sum(ok), "of", len(ok)); sys.exit(0 if all(ok) else 1)
 
 
@@ -87,6 +94,9 @@ if __name__ == "__main__":
     if "--selftest" in a: selftest()
     elif a[:1] == ["--questions"]:
         Q = questions(); json.dump({"id": "frc:data:forecast-record-questions", "generated": dt.date.today().isoformat(), "questions": Q, "sha256": hashlib.sha256(json.dumps(Q, sort_keys=True).encode()).hexdigest()}, open(a[1], "w", encoding="utf-8"), indent=1); print("wrote", a[1], len(Q))
+    elif a[:1] == ["--score2"]:
+        R = json.load(open(a[1], encoding="utf-8")); r = {"id": "frc:data:forecast-record-models-addendum-1", "generated": dt.date.today().isoformat(), "run": {k: R[k] for k in R if k != "answers"}}; r.update(score(R["answers"], verdicts(), parse2))
+        json.dump(r, open(a[2], "w", encoding="utf-8"), indent=1); print("wrote", a[2], json.dumps(r["expectations"]))
     elif a[:1] == ["--score"]:
         R = json.load(open(a[1], encoding="utf-8")); r = {"id": "frc:data:forecast-record-models", "generated": dt.date.today().isoformat(), "run": {k: R[k] for k in R if k != "answers"}}; r.update(score(R["answers"], verdicts()))
         json.dump(r, open(a[2], "w", encoding="utf-8"), indent=1); print("wrote", a[2], json.dumps(r["expectations"]))

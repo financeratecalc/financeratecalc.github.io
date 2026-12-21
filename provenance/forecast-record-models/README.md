@@ -50,3 +50,9 @@ claude-haiku-4-5-20251001 answered all 26 as asked: Brier 0.243, against 0.385 f
 **M2 did not hold.** 0.243 is not below 0.237: the model separated held from not held a little (47 against 27), not enough to beat the constant answer.
 
 Tokens used: 71,868 in and 9,327 out across the three models.
+
+## ADDENDUM 1, registered 2026-12-21 before its run
+
+The first run stands as recorded above. This is a second run, kept apart from it, made because the first run's reply limit left two of three models without a usable answer.
+
+What changes, and nothing else: the reply limit is 2,000 tokens instead of 120; this text is appended to every question: "You may reason first. End your reply with a final line of exactly this form: ANSWER: <whole number from 0 to 100>"; the answer is the number on the last line of that form (`parse2` in the script), and a reply without such a line is missing. Same 26 questions (commit b33e871ab), same three models, one call each, same score and yardsticks. M1 and M2 are read again for this run as written. claude-haiku-4-5-20251001 has now been asked twice; its two readings are reported side by side, and neither replaces the other. Output: `data/forecast-record-models-addendum-1.json`.
