@@ -1,0 +1,29 @@
+name: Electricity, household prices by utility across June 2025 (EIA-861M)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["provenance/electricity-utilities/RUN-*"]
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q openpyxl
+      - run: python scripts/electricity_utilities.py --selftest
+      - run: |
+          set -o pipefail
+          python scripts/electricity_utilities.py --fetch data/external/utility-electricity.json 2>&1 | tee provenance/electricity-utilities/last-run.log
+          python scripts/electricity_utilities.py --tabulate data/external/utility-electricity.json data/external/state-electricity.json data/electricity-utilities.json 2>&1 | tee -a provenance/electricity-utilities/last-run.log
+      - name: Commit
+        if: always()
+        run: |
+          git config user.name "frc-bot"; git config user.email "bot@financeratecalc.com"
+          git add data/external data/electricity-utilities.json provenance/electricity-utilities 2>/dev/null || git add provenance/electricity-utilities
+          git commit -m "electricity utilities run [skip ci]" || echo "nothing to commit"
+          for i in 1 2 3 4 5; do git pull --rebase -q origin main && git push -q origin main && break; sleep $((i*7)); done
