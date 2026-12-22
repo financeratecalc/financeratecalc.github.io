@@ -10,7 +10,7 @@ Contract interest rates on US car loans that were sold into asset-backed securit
 (form ABS-EE, exhibit EX-102) that issuers file with the SEC. Not a survey and not advertised rates.
 
 - `rates_by_score_now.csv`: loans originated in the 18 months before the run, by new/used and credit score band; percentiles
-  5 to 95 of the original interest rate. 997,468 loans; record generated 2026-12-11.
+  5 to 95 of the original interest rate. 1,001,792 loans; record generated 2026-12-22.
 - `rates_by_score_monthly.csv`: the same figure by month of origination since 2016, from every auto loan trust's first
   filing (the pool as sold, before early payoffs). Months marked provisional are still filling as later trusts are sold.
 
