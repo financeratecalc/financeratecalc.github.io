@@ -19,7 +19,7 @@ Before FinanceRateCalc reads a public file (lenders' loan-level car loan filings
 files), it commits a definition and an expectation to a public git repository. Then a script anyone can run reads the file,
 and the first result stands. This dataset is that record: 26 expectations, of which 16 held and 10 did not, each with
 the definition as registered, what the data said, and the verdict; plus the answers of three language models asked, from
-the definition alone, how likely each expectation was to hold; plus 4 dated forecasts that are still open.
+the definition alone, how likely each expectation was to hold; plus 5 dated forecasts that are still open.
 
 - `questions.jsonl`: one row per expectation. `prompt_as_put_to_models` is the registered definition with the question;
   it contains no result. `held` is the verdict from the reading's data file.

@@ -45,3 +45,15 @@ things in October 2023 too. A state missing from E7's exceptions is not shown to
 ```
 
 Statutes read at: https://www.ncleg.gov/EnactedLegislation/SessionLaws/HTML/2023-2024/SL2023-60.html, https://law.justia.com/codes/north-carolina/2022/chapter-25a/section-25a-15/, https://ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_25A/GS_25A-15.pdf, https://www.legis.iowa.gov/docs/code/322.19.pdf, https://legis.la.gov/legis/LawPrint.aspx?d=106278, https://codes.findlaw.com/pa/title-12-pacsa-commerce-and-trade/pa-csa-sect-12-6243/, https://law.justia.com/codes/georgia/title-10/chapter-1/article-2/section-10-1-33
+
+## Result of the first run (2026-12-23), written after it
+
+368 of 368 trusts; 1,217,736 loans in 25 states, 103,390 in North Carolina. **Six of seven expectations held.** E1 +27.0 at four to five, -4.8 at three to four. E2 +39.9 at three to four, -2.9 at four to five. E3 +21.0. E4 +24.6. E5 +39.3. E6 +0.1 and -1.7. **E7 did not hold**: Arkansas has a step of +42.9 at four to five above 21%; the other 117 state boundaries are all within 5.6 points. No explanation for Arkansas has been found.
+
+## Forecast registered 2026-12-23, before the date it concerns
+
+Loans filtered as above. October to December 2026 against January to March 2027, less the same change for the same model year in the 20 other states. North Carolina, share above 23%: model year 2023 at least +25 points; model year 2022 within 10 points of zero. Pennsylvania, share above 18%: model year 2024 at least +20 points. A state needs 50 loans in each period. It holds only if all three hold.
+
+## Consequence for earlier readings
+
+NC, IA, LA, PA and GA were comparison states in auto-age-step, auto-new-year, auto-new-years and auto-law-birthday. The first four have steps of their own, so those comparisons were not clean. The published figures stand; they have not been recomputed with the 20 states.
