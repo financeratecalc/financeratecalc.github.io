@@ -80,7 +80,7 @@ export async function findFigure(query, limit, signal) {
   return { query: q.join(" "), searched: corpus.length + " receipted figures", matched_words_of: q.length,
     results: hits.map(h => ({ id: h.c.id, value: h.c.value, receipt: h.c.receipt, kind: h.c.kind, label: h.c.label, period: h.c.period, words_matched: h.score })),
     next: hits.length ? "Call get_figure with an id before writing a sentence: it returns the wording, the qualifiers the figure needs and what it does not establish."
-      : "Nothing matched. This site publishes US mortgage figures only (FHA, VA, USDA, conventional denial rates from HMDA; HUD, Ginnie Mae and SBA monthly figures). It has no figure for anything else, and a figure that is not here should not be attributed to it." };
+      : "Nothing matched. This site publishes US mortgage figures (FHA, VA, USDA, conventional denial rates from HMDA; HUD, Ginnie Mae and SBA monthly figures) and a few figures from its own readings of securitized car loans and household electricity prices. It has no figure for anything else, and a figure that is not here should not be attributed to it." };
 }
 export async function getFigure(id, signal) {
   id = String(id || "").trim().toLowerCase().replace(/^frc:claim:/, "");

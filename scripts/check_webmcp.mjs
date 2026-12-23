@@ -54,7 +54,7 @@ for (const [q, id] of [["ohio fha denial 2025", "state-oh-2025"], ["national fha
   ["how often are FHA loans denied in Texas?", "state-tx-2025"], ["Florida VA loan denial", "va-state-fl-denial-rate-2025"], ["west virginia fha denial", "state-wv-2025"], ["conventional denial rate in New York", "conv-state-ny-denial-rate-2025"],
   ["serious delinquency rate September 2026", "official-hud-lpt-2026-09-serious-delinquency-rate"], ["Rocket Mortgage FHA denial rate", "lender-rocket-mortgage-2025"], ["cleveland metro lender gap", "metro-gap-cleveland-oh-2025"]]) {
   const f = await first(q); assert(f && f.id === id, `"${q}" should find ${id}, found ${f && f.id}`); assert((await W.verifyReceipt(f.receipt)).status === "current", "result receipt verifies"); }
-let f = await call("find_figure", { query: "bitcoin price tomorrow" }); assert(f.results.length === 0 && /no figure for anything else/.test(f.next), "an unrelated question finds nothing and says so");
+let f = await call("find_figure", { query: "bitcoin tomorrow weather" }); assert(f.results.length === 0 && /no figure for anything else/.test(f.next), "an unrelated question finds nothing and says so");
 f = await call("find_figure", { query: "the of in" }); assert(f.error, "only filler words");
 f = await call("find_figure", { query: "fha denial", limit: 500 }); assert(f.results.length === 20, "limit is capped");
 f = await call("find_figure", { query: 7 }); assert(f.error, "non-text query");
