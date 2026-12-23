@@ -13,6 +13,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import car_loan_
 from build_car_loan_state_lines_page import NAMES
 A = lambda *c: [{"max_age": a, "apr": r} for a, r in c]; D = lambda *c: [{"max_age": a, "add_on": r} for a, r in c]
 R = {  # state: (citation, source, classes, limits)
+ "AL": ("Code 5-19-3", "https://banking.alabama.gov/wp-content/uploads/2023/08/AL_MC_Act.pdf", A((None, None)), "No fixed ceiling from $2,000 financed; courts can refuse an unconscionable charge. Read in extracts."),
+ "NY": ("Personal Property Law 303", "https://www.nysenate.gov/legislation/laws/PEP/303", A((None, None)), "The seller and the buyer may agree any rate. Bills S5213 and A8423 of the 2025-2026 session would set a limit of $16 per $100 a year; they are not law."),
+ "SC": ("Code 37-2-201 and 37-2-305", "https://consumer.sc.gov/node/55", A((None, None)), "No fixed ceiling: a dealer may charge up to 18%, or up to a higher maximum rate that it has filed with the Department of Consumer Affairs and posted at the place of business."),
+ "VA": ("Code 6.2-311", "https://law.lis.virginia.gov/vacode/6.2-311", A((None, None)), "The seller and the buyer may agree any rate."),
  "AR": ("Constitution, Amendment 89, section 3", "https://law.justia.com/constitution/arkansas/amendments/amendment-89/", A((None, 17)), "Most filed loans to Arkansas borrowers are above this figure; banks may lend under another state's law."),
  "CO": ("Revised Statutes 5-2-201(2)", "https://colorado.public.law/statutes/crs_5-2-201", A((None, 21)), "The statute gives a tiered alternative, which matters for small amounts."),
  "CT": ("General Statutes 36a-772(a)", "https://law.counselstack.com/statute/ct/36a-772", A((2, 17), (None, 19)), "Read in full on one publisher's copy."),
@@ -60,11 +64,13 @@ def data():
 def page(d):
     e = html.escape; S = d["states"]; rows = ""
     for k, s in sorted(S.items(), key=lambda x: x[1]["name"]):
-        cl = "".join(f"<div>{e(c['ages'])}: <b>{c['apr']:g}%</b></div>" if "apr" in c else f"<div>{e(c['ages'])}: <b>{c['apr_at_60_months']:.2f}%</b> over 60 months, {c['apr_at_72_months']:.2f}% over 72 <span class='small'>(${c['add_on']:g} per $100 a year)</span></div>" for c in s["classes"])
+        cl = "".join("<div><b>no fixed ceiling</b></div>" if c.get("apr", 0) is None else f"<div>{e(c['ages'])}: <b>{c['apr']:g}%</b></div>" if "apr" in c else f"<div>{e(c['ages'])}: <b>{c['apr_at_60_months']:.2f}%</b> over 60 months, {c['apr_at_72_months']:.2f}% over 72 <span class='small'>(${c['add_on']:g} per $100 a year)</span></div>" for c in s["classes"])
         rows += f'<tr id="{k.lower()}"><td>{e(s["name"])}</td><td>{cl}<div class="small">{e(s["limits"])}</div></td><td><a href="{e(s["source"])}">{e(s["citation"])}</a></td></tr>'
     opts = "".join(f'<option value="{k}">{e(s["name"])}</option>' for k, s in sorted(S.items(), key=lambda x: x[1]["name"])); J = json.dumps({k: {"n": s["name"], "c": s["classes"], "l": s["limits"], "s": s["citation"]} for k, s in S.items()}, separators=(",", ":")).replace("<", "\\u003c")
-    title = "Maximum car loan interest rate by state and age of car"; desc = f"The highest finance charge a dealer-arranged used-car loan may carry in {len(S)} states, as read in their statutes, by age of the car. In {sum(len(s['classes']) > 1 for s in S.values())} of them it changes with the model year, and the class can change on 1 January."
-    nc = S["NC"]["classes"]
+    title = "Maximum car loan interest rate by state and age of car"; desc = f"The highest finance charge a dealer-arranged used-car loan may carry, for {len(S)} states, as read in their statutes, by age of the car. In {sum(len(s['classes']) > 1 for s in S.values())} of them it changes with the model year, and the class can change on 1 January."
+    nc = S["NC"]["classes"]; Q = json.load(open(os.path.join(ROOT, "data", "ceilings-asked.json"), encoding="utf-8")); QX = Q["expectations"]; rt = sorted({x["right"] for x in Q["models"]})
+    ask = (f'<h2>What language models answer from memory</h2><p>On 23 December 2026 three language models were asked {Q["questions"]} questions of this kind, each naming a state, a model year and a sale in December 2026. They had no search and no source. ' + (f'Each was right on {rt[0]} of {Q["questions"]}' if len(rt) == 1 else "They were right on " + ", ".join(str(x["right"]) for x in Q["models"]) + f' of {Q["questions"]}') + '. Every one of them gave the same rate for cars of different ages in at least one state where the statute sets different rates.</p>'
+           f'<p class="small">Models: {e(", ".join(x["model"] for x in Q["models"]))}; one maker, one attempt each. The replies often said the figure should be checked. This says nothing about answers given with search. Written down before asking: none would be right on more than 12 ({"held" if QX["A1_none_above_12"]["held"] else "did not hold"}). <a href="https://github.com/financeratecalc/financeratecalc.github.io/tree/main/provenance/ceilings-asked">Questions, every reply and the definition</a>.</p>')
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | FinanceRateCalc</title>
 <meta name="description" content="{e(desc)}">
@@ -85,6 +91,7 @@ header{{background:#0e1b2c;padding:14px 18px}}header a{{color:#fff;text-decorati
 <p>Not always. A bank may lend under the law of its home state, some statutes offer an alternative, and a loan you take directly from a bank or credit union can follow other rules. In the loan files lenders submit to the SEC, some loans sit above these figures in most states. If a dealer's contract shows a higher rate than the one here, the state's financial regulator can say which rule applies.</p>
 <h2>Do the loans follow these lines?</h2>
 <p>In several states they do, closely. Where a state moves the line at an age, the loans jump at that age: <a href="/car-loan-age-line.html">four states and four statutes</a>. When North Carolina changed its ages in 2023, <a href="/car-loan-law-moved.html">the jump moved with them</a>. Where rates stop in 39 states, read from the files: <a href="/car-loan-rates-where-they-stop-by-state.html">state by state</a>.</p>
+{ask}
 <h2>What this page cannot tell you</h2><ul><li>The law of the states not listed. They were not read, and their absence does not mean there is no cap.</li><li>Whether a given contract is lawful. This is a reading of statutes on {d["read_on"]}, not legal advice.</li><li>What you will be offered.</li></ul>
 <p class="small">Add-on charges are converted to an annual percentage rate for equal monthly payments. Data: <a href="/data/car-loan-ceilings.json">car-loan-ceilings.json</a>. This page loads no analytics. Data CC BY 4.0. No lender funds this work.</p>
 <script>
@@ -92,7 +99,7 @@ var D={J};var $=function(i){{return document.getElementById(i)}};
 for(var y=2027;y>=2008;y--){{var o=document.createElement("option");o.textContent=y;if(y==2022)o.selected=true;$("m").appendChild(o)}}$("s").value="NC";
 function apr(a,n){{var p=(100+a*n/12)/n,l=0,h=.2;for(var i=0;i<80;i++){{var m=(l+h)/2,v=0;for(var k=1;k<=n;k++)v+=p/Math.pow(1+m,k);if(v>100)l=m;else h=m}}return l*1200}}
 function go(){{var s=D[$("s").value],age=$("y").value-$("m").value,n=+$("n").value;if(age<0){{$("a").textContent="That model year is later than the sale.";$("b").textContent="";return}}
-var c=s.c.filter(function(x){{return x.max_age===null||age<=x.max_age}})[0],r="apr" in c?c.apr:apr(c.add_on,n);var free=$("s").value=="GA";
+var c=s.c.filter(function(x){{return x.max_age===null||age<=x.max_age}})[0],r="apr" in c?c.apr:apr(c.add_on,n);var free=$("s").value=="GA";if(r===null){{$("a").textContent=s.n+": no fixed ceiling";$("b").textContent=s.s+". "+s.l;return}}
 $("a").textContent=s.n+", used car "+age+(age==1?" year":" years")+" old: "+(free?"no ceiling above $5,000 financed; below that, ":"up to ")+(Math.round(r*100)/100)+"% a year";$("b").textContent=s.s+". "+s.l}}
 ["s","m","y","n"].forEach(function(i){{$(i).addEventListener("change",go)}});go();
 </script>

@@ -21,3 +21,11 @@ reading of the statutes; where a statute offers an alternative rate a different 
 ```
 
 Questions file, sha256 3e9f8df3676588b646b4b0d8efcda14ce93474cee2f79e8ea084a1890b848425 (published with the result). Models named before the run: claude-haiku-4-5-20251001, claude-haiku-5-5, claude-sonnet-5-5; one maker, reply limit 4,000 tokens.
+
+## Result (2026-12-23), written after it
+
+- claude-haiku-4-5-20251001: 3 of 24 right, 0 without an answer line; same answer at every age in LA, PA, TX.
+- claude-haiku-5-5: 3 of 24 right, 0 without an answer line; same answer at every age in FL, LA, MN, MS, NC.
+- claude-sonnet-5-5: 3 of 24 right, 1 without an answer line; same answer at every age in IA, LA, MN, NC.
+
+**Both expectations held.** Questions and every reply are beside this file. Several replies said the figure came from memory and should be checked. Tokens: {"claude-haiku-4-5-20251001": {"input_tokens": 2187, "output_tokens": 4768}, "claude-haiku-5-5": {"input_tokens": 2846, "output_tokens": 30190}, "claude-sonnet-5-5": {"input_tokens": 2846, "output_tokens": 49559}}.
