@@ -30,6 +30,11 @@ def official_limits(cid):
 
 def contract_for(cid, d):
     c, v = d["claim"], d["display_value"]
+    if cid.startswith("reading-"):
+        R = next(r for r in json.load(open(os.path.join(ROOT, "data", "reading-claims.json"), encoding="utf-8"))["claims"] if r["id"] == cid)
+        return {"canonical_claim": {"template": R["sentence"], "required_fields": ["period", "population", "nature"]},
+                "required_qualifiers": {"period": c["period"], "population": c["subject"], "source": R["source"], "nature": "historical aggregate from one reading; the definition was registered before the run"},
+                "does_not_establish": R["not"]}
     um = re.match(r"purpose-(fha|va|usda|conv)-(purchase|refinance)-denial-rate-2025$", cid)
     if um:
         P = c.get("program", um.group(1).upper()); word = "home-purchase" if um.group(2) == "purchase" else "refinance"

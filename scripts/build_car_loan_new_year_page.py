@@ -100,7 +100,7 @@ main{{max-width:900px;margin:0 auto;padding:18px}}h1{{font-size:28px;line-height
 
 
 def main():
-    h = M.inject(page())
+    h = __import__("reading_receipts").add(M.inject(page()), "car-loan-new-year.html")
     if "--check" in sys.argv:
         ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h
         print("car loan new year page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)

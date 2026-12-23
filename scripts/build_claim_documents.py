@@ -52,6 +52,9 @@ def receipt_ids():
             continue
         d = json.load(open(f, encoding="utf-8"))
         ids += [f"official-{d['source_id']}-{d['period']}-{fid}" for fid in d["figures"]]
+    rp = os.path.join(ROOT, "data/reading-claims.json")
+    if os.path.exists(rp):
+        ids += [r["id"] for r in json.load(open(rp, encoding="utf-8"))["claims"]]
     return ids
 
 
@@ -81,6 +84,9 @@ def reproduce_block(cid, obj, v):
         q = f"{DB}/nationwide/csv?years=2025&loan_types={LT}" if not pm.group(3) else f"{DB}/csv?years=2025&loan_types={LT}&states={pm.group(3).upper()}"
         return {**base, "filters": FILTERS.replace("loan_type=2 (FHA)", f"loan_type={LT} ({obj.get('program')})") + (" Also drop open_end_line_of_credit=1 (closed-end universe)." if pm.group(1) == "conv" else ""), "query_url": q,
                 "note": "outcome shares use action_taken 1-5 as the base; the denial rate uses 1-3" if cid.startswith("outcome-") else None}
+    if cid.startswith("reading-"):
+        R = next(r for r in json.load(open(os.path.join(ROOT, "data/reading-claims.json"), encoding="utf-8"))["claims"] if r["id"] == cid)
+        return {"how": f"run {R['script']} as its opening comment says (public files, no key); it writes data/{R['file']}.json", "definition": f"https://github.com/financeratecalc/financeratecalc.github.io/blob/main/provenance/{R['file']}/README.md", "page": f"{BASE}/{R['page']}"}
     if cid.startswith("official-"):
         return {"how": "open the source document (url in data/official/<source>-<period>.json; sha256 in claim.source_sha256), find the table and row named in the claim, read the column for the period", "note": "nothing to compute: the receipt attests that this figure appears in that document"}
     if cid.startswith("lender-") or cid.startswith("outcome-"):
@@ -143,6 +149,11 @@ def main():
             doc["provenance"] = {"primary_source": obj["source_document"] + " — " + obj["edition"], "dataset": "official publication; figure copied as printed, not computed; " + obj["exclusions"],
                                  "source_sha256": obj["source_sha256"], "code_history": "https://github.com/financeratecalc/financeratecalc.github.io"}
             doc["attribution"] = {"required_text": f"Source: {obj['source_document']}, {obj['edition']} (restated with receipt by FinanceRateCalc).", "license": "public domain (US federal publication); receipt CC BY 4.0"}
+        if cid.startswith("reading-") and "claim" not in doc:
+            R = next(r for r in json.load(open(os.path.join(ROOT, "data/reading-claims.json"), encoding="utf-8"))["claims"] if r["id"] == cid)
+            doc["provenance"] = {"primary_source": R["source"], "dataset": f"data/{R['file']}.json, written by {R['script']}; the definition was committed before the run (provenance/{R['file']}/README.md)", "code_history": "https://github.com/financeratecalc/financeratecalc.github.io"}
+            doc["use_boundary"] = {"allowed": ["historical aggregate comparison", "journalism", "market analysis", "research"], "prohibited": ["individual rate or bill prediction", "causal attribution", "a claim that a named lender or utility broke a law"]}
+            doc["attribution"] = {"required_text": f"Source: FinanceRateCalc reading of {R['source']}; historical aggregate, definition registered before the run.", "license": "CC BY 4.0"}
         h = sha8(obj)
         new = dict(doc)
         new["claim"] = obj

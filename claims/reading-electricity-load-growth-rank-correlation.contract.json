@@ -1,0 +1,51 @@
+{
+ "contract_version": "0.1",
+ "passport_id": "frc:claim:reading-electricity-load-growth-rank-correlation",
+ "current_value": "-0.219",
+ "canonical_claim": {
+  "template": "Across 49 states, the rank correlation between growth in electricity sold to businesses and growth in the household price since 2022 is {value}.",
+  "required_fields": [
+   "period",
+   "population",
+   "nature"
+  ]
+ },
+ "required_qualifiers": {
+  "period": "since 2022",
+  "population": "the 48 contiguous states and DC",
+  "source": "U.S. Energy Information Administration, form EIA-861M",
+  "nature": "historical aggregate from one reading; the definition was registered before the run"
+ },
+ "does_not_establish": [
+  "a cause",
+  "what any household will be charged",
+  "that data centers or any one factor produced the difference",
+  "a figure that would survive a different choice of trend or period"
+ ],
+ "forbidden_transformations": [
+  "causal_attribution",
+  "individual_prediction",
+  "personalized_lender_recommendation",
+  "legal_conclusion"
+ ],
+ "rule": "Free text is the OUTPUT of evidence, not its input. Certify before you write.",
+ "test_vectors": [
+  {
+   "id": "pass-canonical",
+   "proposed_use": {
+    "causal_assertion": false,
+    "individual_prediction": false
+   },
+   "expected_verdict": "pass"
+  },
+  {
+   "id": "fail-personal",
+   "proposed_use": {
+    "proposed_sentence": "This lender will likely reject YOUR application"
+   },
+   "expected_verdict": "block",
+   "reason_code": "INDIVIDUAL_PREDICTION_PROHIBITED"
+  }
+ ],
+ "generated_by": "scripts/build_claim_contracts.py (2026-10-21) from the claim block"
+}

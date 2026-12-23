@@ -1,0 +1,51 @@
+{
+ "contract_version": "0.1",
+ "passport_id": "frc:claim:reading-electricity-pjm-gap-usd-2025-06-2026-09",
+ "current_value": "$4.31bn",
+ "canonical_claim": {
+  "template": "From June 2025 to September 2026, households in eight PJM states paid about {value} more for electricity than they would have if each state's price had moved as the median other state's did.",
+  "required_fields": [
+   "period",
+   "population",
+   "nature"
+  ]
+ },
+ "required_qualifiers": {
+  "period": "June 2025 to September 2026",
+  "population": "residential customers in DC, DE, MD, NJ, OH, PA, VA and WV",
+  "source": "U.S. Energy Information Administration, form EIA-861M",
+  "nature": "historical aggregate from one reading; the definition was registered before the run"
+ },
+ "does_not_establish": [
+  "a cause",
+  "what any household will be charged",
+  "that data centers or any one factor produced the difference",
+  "a figure that would survive a different choice of trend or period"
+ ],
+ "forbidden_transformations": [
+  "causal_attribution",
+  "individual_prediction",
+  "personalized_lender_recommendation",
+  "legal_conclusion"
+ ],
+ "rule": "Free text is the OUTPUT of evidence, not its input. Certify before you write.",
+ "test_vectors": [
+  {
+   "id": "pass-canonical",
+   "proposed_use": {
+    "causal_assertion": false,
+    "individual_prediction": false
+   },
+   "expected_verdict": "pass"
+  },
+  {
+   "id": "fail-personal",
+   "proposed_use": {
+    "proposed_sentence": "This lender will likely reject YOUR application"
+   },
+   "expected_verdict": "block",
+   "reason_code": "INDIVIDUAL_PREDICTION_PROHIBITED"
+  }
+ ],
+ "generated_by": "scripts/build_claim_contracts.py (2026-10-21) from the claim block"
+}

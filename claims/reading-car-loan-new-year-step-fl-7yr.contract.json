@@ -1,0 +1,51 @@
+{
+ "contract_version": "0.1",
+ "passport_id": "frc:claim:reading-car-loan-new-year-step-fl-7yr",
+ "current_value": "1.67pp",
+ "canonical_claim": {
+  "template": "In Florida, across the seven New Year's Days from 2020 to 2026, the rate on securitized loans for used cars turning three model years old rose by {value} more than in comparison states on average (borrowers scoring 500 to 619).",
+  "required_fields": [
+   "period",
+   "population",
+   "nature"
+  ]
+ },
+ "required_qualifiers": {
+  "period": "2020 to 2026",
+  "population": "used cars turning from two to three model years old on 1 January, Florida, borrowers scoring 500 to 619",
+  "source": "lenders' loan-level filings with the SEC (form ABS-EE, exhibit EX-102)",
+  "nature": "historical aggregate from one reading; the definition was registered before the run"
+ },
+ "does_not_establish": [
+  "a cause",
+  "what any borrower or household will be charged",
+  "anything about loans that were not securitized",
+  "any legal conclusion about a lender"
+ ],
+ "forbidden_transformations": [
+  "causal_attribution",
+  "individual_prediction",
+  "personalized_lender_recommendation",
+  "legal_conclusion"
+ ],
+ "rule": "Free text is the OUTPUT of evidence, not its input. Certify before you write.",
+ "test_vectors": [
+  {
+   "id": "pass-canonical",
+   "proposed_use": {
+    "causal_assertion": false,
+    "individual_prediction": false
+   },
+   "expected_verdict": "pass"
+  },
+  {
+   "id": "fail-personal",
+   "proposed_use": {
+    "proposed_sentence": "This lender will likely reject YOUR application"
+   },
+   "expected_verdict": "block",
+   "reason_code": "INDIVIDUAL_PREDICTION_PROHIBITED"
+  }
+ ],
+ "generated_by": "scripts/build_claim_contracts.py (2026-10-21) from the claim block"
+}

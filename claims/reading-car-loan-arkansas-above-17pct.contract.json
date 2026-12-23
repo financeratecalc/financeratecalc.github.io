@@ -1,0 +1,52 @@
+{
+ "contract_version": "0.1",
+ "passport_id": "frc:claim:reading-car-loan-arkansas-above-17pct",
+ "current_value": "3261",
+ "canonical_claim": {
+  "template": "Of the securitized used-car loans to Arkansas borrowers in the files read, {value} carried a rate above 17%.",
+  "required_fields": [
+   "period",
+   "population",
+   "nature"
+  ]
+ },
+ "required_qualifiers": {
+  "period": "loans in the 47 current asset files, read 2026-12",
+  "population": "securitized used-car loans to Arkansas borrowers",
+  "source": "lenders' loan-level filings with the SEC (form ABS-EE, exhibit EX-102)",
+  "nature": "historical aggregate from one reading; the definition was registered before the run"
+ },
+ "does_not_establish": [
+  "a cause",
+  "what any borrower or household will be charged",
+  "anything about loans that were not securitized",
+  "any legal conclusion about a lender",
+  "that any of these loans breaks Arkansas law"
+ ],
+ "forbidden_transformations": [
+  "causal_attribution",
+  "individual_prediction",
+  "personalized_lender_recommendation",
+  "legal_conclusion"
+ ],
+ "rule": "Free text is the OUTPUT of evidence, not its input. Certify before you write.",
+ "test_vectors": [
+  {
+   "id": "pass-canonical",
+   "proposed_use": {
+    "causal_assertion": false,
+    "individual_prediction": false
+   },
+   "expected_verdict": "pass"
+  },
+  {
+   "id": "fail-personal",
+   "proposed_use": {
+    "proposed_sentence": "This lender will likely reject YOUR application"
+   },
+   "expected_verdict": "block",
+   "reason_code": "INDIVIDUAL_PREDICTION_PROHIBITED"
+  }
+ ],
+ "generated_by": "scripts/build_claim_contracts.py (2026-10-21) from the claim block"
+}

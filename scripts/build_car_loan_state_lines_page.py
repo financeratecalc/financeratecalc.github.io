@@ -161,7 +161,7 @@ import sys as _s, os as _o; _s.path.insert(0, _o.path.dirname(_o.path.abspath(__
 
 
 def main():
-    h = M.inject(page())
+    h = __import__("reading_receipts").add(M.inject(page()), "car-loan-rates-where-they-stop-by-state.html")
     if "--check" in sys.argv:
         ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == h
         print("car loan state lines page:", "ok" if ok else "OUT OF DATE"); sys.exit(0 if ok else 1)

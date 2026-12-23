@@ -146,6 +146,23 @@ class Verifier:
                 return f"{ended:.1f}%", {"lender": L["name"], "metric": "fha_ended_without_decision_share", "value": round(ended / 100, 3), "unit": "share_of_applications_acted_on",
                                           "withdrawn_pct": o["withdrawn"]["share_of_acted_pct"], "closed_incomplete_pct": o["closed_incomplete"]["share_of_acted_pct"], "ana_share_pct": L["ana_share_pct"], "n": L["applications_acted_on"], "period": "2025"}
             return None
+        if cid.startswith("reading-"):
+            # a figure from one of this site's own readings (car loans, electricity): declared in data/reading-claims.json,
+            # value read from the reading's data file at the declared path
+            R = next((r for r in self._json("/data/reading-claims.json")["claims"] if r["id"] == cid), None)
+            if not R:
+                return None
+            d = self._json(f"/data/{R['file']}.json")
+
+            def dig(path):
+                x = d
+                for k in path:
+                    x = next(i for i in x if all(i.get(a) == b for a, b in k.items())) if isinstance(k, dict) else x[k]
+                return x
+            v = dig(R["path"]); obj = {"metric": R["metric"], "value": v, "unit": R["unit"], "subject": R["subject"], "period": R["period"], "reading": R["file"], "run": d["generated"]}
+            if R.get("n_path"):
+                obj["n"] = dig(R["n_path"])
+            return R["display"].format(v=v), obj
         if cid == "denial-reason-shares-top100-2025":
             d = self._json("/api/denial-reasons-top100.json"); br = d["by_reason"]
             top = max(br, key=lambda k: br[k]["median_share_pct"]); inc = br["incomplete"]
