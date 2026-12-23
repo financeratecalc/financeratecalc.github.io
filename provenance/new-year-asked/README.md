@@ -25,3 +25,9 @@ The key is one reading of the statutes; where a statute offers an alternative ra
 ```
 
 Questions file, sha256 658e7c3f6c4c4787328209314bf046744d3f20249dbcd15e78ca445303df7fea (published with the result). Model named before the run: claude-haiku-5-5; reply limit 4,000 tokens.
+
+## Result (2026-12-23), written after it
+
+The list has 18 pairs, not 17: the definition miscounted it. The expectations are kept as written, in numbers of pairs. The last pair (Texas 2022) was not asked, because the run reached its token stop.
+
+17 pairs answered. In none was the January number higher; 14 pairs got the same answer on both dates, and 3 changed without being a rise from one number to a higher one (Iowa, no cap to 15.75; Mississippi, 36 to no cap; Pennsylvania, no cap to 21). Both answers right: 0 pairs. Right: 1 December answer, 1 January answer. 25 of 34 replies said there is no cap, in states whose statutes, as read here, set one. **All three expectations held.** Many replies said the figure should be checked. Tokens: 4,306 in, 39,300 out.
