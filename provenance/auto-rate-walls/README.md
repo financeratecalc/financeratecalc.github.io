@@ -20,3 +20,7 @@ Only loans sold into securities filed with the SEC are seen, so loans above a li
 
     python3 scripts/auto_rate_walls.py [--check | --selftest]
 ```
+
+## Result (2026-12-23), written after it
+
+**Both held.** W1: 4 of 5 (Maine, Rhode Island, Hawaii, Wyoming; not West Virginia, whose section names 18%). W2: 5 of 6 (Kansas, Nevada, New Jersey, New Mexico, Tennessee; California not settled and not counted). Texts and sources: `data/auto-rate-walls-statutes.json`.

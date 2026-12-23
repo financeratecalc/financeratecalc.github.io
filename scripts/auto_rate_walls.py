@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); OUT = os.pat
 
 
 def walls(h):
-    h = list(h) + [0] * (82 - len(h)); return [{"rate": i / 2, "step_below": h[i - 1], "at": h[i], "step_above": h[i + 1]} for i in range(20, 80) if h[i] >= 100 and h[i] >= h[i - 1] and h[i] >= 5 * max(h[i + 1], 1)]
+    h = list(h) + [0] * (82 - len(h)); return [{"rate": i / 2, "step_below": h[i - 1], "at": h[i], "step_above": h[i + 1], "above_pct": round(100 * sum(h[i + 1:]) / sum(h), 1)} for i in range(20, 80) if h[i] >= 100 and h[i] >= h[i - 1] and h[i] >= 5 * max(h[i + 1], 1)]
 
 
 def build():
