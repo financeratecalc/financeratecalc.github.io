@@ -17,9 +17,12 @@ def files():
         r = R[e[3]]; qs.append({"id": q["id"], "reading": q["reading"], "subject": e[2], "run_date": r["date"], "expectation_in_short": e[3], "prompt_as_put_to_models": q["prompt"], "what_the_data_said": r["said"], "held": r["held"],
                                 "definition_url": B.GH + q["reading"] + "/README.md"})
     buf = io.StringIO(); w = csv.writer(buf, lineterminator="\n"); w.writerow(["run", "model", "question_id", "answer_0_to_100", "held"])
+    ma = []
     for run, A in (("first", A1), ("addendum-1", A2)):
         for m in A["models"]:
-            for q in qs: w.writerow([run, m["model"], q["id"], "" if m["answers"][q["id"]] is None else m["answers"][q["id"]], int(q["held"])])
+            for q in qs:
+                w.writerow([run, m["model"], q["id"], "" if m["answers"][q["id"]] is None else m["answers"][q["id"]], int(q["held"])])
+                ma.append({"run": run, "model": m["model"], "question_id": q["id"], "answer_0_to_100": m["answers"][q["id"]], "held": q["held"]})
     op = [{"reading": f, "subject": s, "forecast": t, "to_be_read": wh, "registered_text_url": B.GH + f + "/README.md"} for f, s, t, wh in B.OPEN]
     n = len(qs); h = sum(q["held"] for q in qs); Y = A2["yardsticks"]; tb = "\n".join(f"| {m['model']} | {m['brier']:.3f} | {m['right_side_of_50']} of {m['answered']} |" for m in A2["models"])
     card = f"""---
@@ -31,7 +34,7 @@ configs:
 - config_name: questions
   data_files: questions.jsonl
 - config_name: model_answers
-  data_files: model_answers.csv
+  data_files: model_answers.jsonl
 - config_name: open_forecasts
   data_files: open_forecasts.jsonl
 ---
@@ -47,7 +50,7 @@ the definition alone, how likely each expectation was to hold; plus {len(op)} da
 
 - `questions.jsonl`: one row per expectation. `prompt_as_put_to_models` is the registered definition with the question;
   it contains no result. `held` is the verdict from the reading's data file.
-- `model_answers.csv`: one row per run, model and question; the model's probability (0 to 100) that the expectation held.
+- `model_answers.jsonl` (the same rows as `model_answers.csv`): one row per run, model and question; the model's probability (0 to 100) that the expectation held.
   The first run allowed too short a reply and is kept as it came out (blank where no answer was given, and its numbers for
   claude-sonnet-5-5 are not that model's answers; see the definition file); `addendum-1` is the usable run.
 - `open_forecasts.jsonl`: forecasts about dates not yet reached. No outcome exists yet, anywhere.
@@ -79,7 +82,7 @@ Page: https://financeratecalc.com/written-before-the-data.html
 
 Cite as: Yetiş, Z. (2026), Written before the data, FinanceRateCalc. No lender, utility or data company funds this work.
 """
-    return {"questions.jsonl": "".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs), "model_answers.csv": buf.getvalue(), "open_forecasts.jsonl": "".join(json.dumps(o, ensure_ascii=False) + "\n" for o in op), "README.md": card}
+    return {"questions.jsonl": "".join(json.dumps(q, ensure_ascii=False) + "\n" for q in qs), "model_answers.csv": buf.getvalue(), "model_answers.jsonl": "".join(json.dumps(x) + "\n" for x in ma), "open_forecasts.jsonl": "".join(json.dumps(o, ensure_ascii=False) + "\n" for o in op), "README.md": card}
 
 
 if __name__ == "__main__":

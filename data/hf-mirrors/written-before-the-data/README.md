@@ -7,7 +7,7 @@ configs:
 - config_name: questions
   data_files: questions.jsonl
 - config_name: model_answers
-  data_files: model_answers.csv
+  data_files: model_answers.jsonl
 - config_name: open_forecasts
   data_files: open_forecasts.jsonl
 ---
@@ -23,7 +23,7 @@ the definition alone, how likely each expectation was to hold; plus 3 dated fore
 
 - `questions.jsonl`: one row per expectation. `prompt_as_put_to_models` is the registered definition with the question;
   it contains no result. `held` is the verdict from the reading's data file.
-- `model_answers.csv`: one row per run, model and question; the model's probability (0 to 100) that the expectation held.
+- `model_answers.jsonl` (the same rows as `model_answers.csv`): one row per run, model and question; the model's probability (0 to 100) that the expectation held.
   The first run allowed too short a reply and is kept as it came out (blank where no answer was given, and its numbers for
   claude-sonnet-5-5 are not that model's answers; see the definition file); `addendum-1` is the usable run.
 - `open_forecasts.jsonl`: forecasts about dates not yet reached. No outcome exists yet, anywhere.
