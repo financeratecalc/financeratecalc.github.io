@@ -27,3 +27,9 @@ No figure for a shelf, a trust or a lender.
 
     python3 scripts/auto_cap_rehearsal.py --list L | --shard K N L OUT | --combine DIR L OUT | --selftest
 ```
+
+## Result of the first run (2026-12-23), written after it
+
+368 of 368 trusts, 1,548,908 loans. **Three of four expectations held.** C1 held: New York 30,236 loans, 37.9% and 1.7%. C2 held: no more than a trace above 36%. C3 held: Connecticut 22.7%, Mississippi 64.7%, among 38 states with 5,000 loans or more. C4 did not hold: 22 of 51, not 40. Where rates run past about 26%, the add-on reading catches many loans as well.
+
+Seen in the counts and not registered: in New York 3,056 loans lie above 24.5% and up to 25%, and 33 in the next half point.
