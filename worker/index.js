@@ -346,7 +346,7 @@ function namedDocuments(t) {
 }
 // Source documents each rule rests on (for DOCUMENT_ID_MISMATCH). HUD letters are matched by id; FR cites only by issuer.
 const RULE_DOCS = { "hud-ml-2023-05-annual-mip": { doc: "HUD-ML-2023-05", issuer: "HUD" }, "fha-forward-loan-limits-2026": { doc: "HUD-ML-2025-23", issuer: "HUD" }, "fha-forward-loan-limits-2027": { doc: "HUD news release No. 26-103", issuer: "HUD" },
-  "fhfa-conforming-loan-limits-2026": { doc: "FHFA news release 2025-11-25", issuer: "FHFA" }, "irs-retirement-plan-limits-2027": { doc: "IRS News Release IR-2026-136 / Notice 2026-66", issuer: "IRS" }, "fhfa-conforming-loan-limits-2027": { doc: "FHFA news release 2026-11-24", issuer: "FHFA" }, "cfpb-hoepa-qm-thresholds-2026": { doc: "90 FR, docket 2025-22773", issuer: "CFPB" }, "va-funding-fee-2023-04-07": { doc: "38 U.S.C. 3729 as amended by P.L. 116-23", issuer: "VA" },
+  "fhfa-conforming-loan-limits-2026": { doc: "FHFA news release 2025-11-25", issuer: "FHFA" }, "irs-retirement-plan-limits-2027": { doc: "IRS News Release IR-2026-136 / Notice 2026-66", issuer: "IRS" }, "fhfa-conforming-loan-limits-2027": { doc: "FHFA news release 2026-11-24", issuer: "FHFA" }, "cfpb-hoepa-qm-thresholds-2026": { doc: "90 FR, docket 2025-22773", issuer: "CFPB" }, "cfpb-hoepa-qm-thresholds-2027": { doc: "91 FR 80837, document 2026-25165", issuer: "CFPB" }, "va-funding-fee-2023-04-07": { doc: "38 U.S.C. 3729 as amended by P.L. 116-23", issuer: "VA" },
   "fannie-du-minimum-credit-score-2025-11-16": { doc: "Fannie Mae Selling Guide Announcement SEL-2025-09", issuer: "Fannie Mae" } };
 const ruleSlug = id => String(id).replace(/^frc:rule:/, "");
 // Every number a rule file states: numeric cell values (*_usd, fee_pct, annual_mip_bps), numbers embedded in cell strings
@@ -595,7 +595,8 @@ async function checkRuleSentence(ruleRef, sentence, asOf) {
     }
     if (cell && self.rule.safe_wording) safe = self.rule.safe_wording.replace("{item}", cell.item).replace("{value}", show(cell));
     figures = classifyFigures(t, self, others, V, { strictUsd: !small, strictPct: false });
-  } else if (slug === "cfpb-hoepa-qm-thresholds-2026") {
+  } else if (/^cfpb-hoepa-qm-thresholds-20\d{2}$/.test(slug)) {
+    const zYear = self.rule.effective_from.slice(0, 4), zDoc = (RULE_DOCS[slug] || {}).doc || "Federal Register";
     checkYear(t, self.rule, V);
     const roles = [["hoepa_amount", /\b(hoepa|high[- ]cost mortgage)\b[^;.]{0,80}\b(total loan amount|loan amount threshold|loan threshold)\b|\b(total loan amount|loan amount threshold|loan threshold)\b[^;.]{0,80}\b(hoepa|high[- ]cost)\b/i], ["hoepa_fee", /\b(hoepa|high[- ]cost mortgage)\b[^;.]{0,80}\b(points[- ]and[- ]fees|dollar trigger|fee trigger)\b|\b(points[- ]and[- ]fees|dollar trigger|fee trigger)\b[^;.]{0,80}\b(hoepa|high[- ]cost)\b/i]];
     const qm = /\b(qualified[- ]mortgages?|QM)\b/i.test(t);
@@ -622,16 +623,16 @@ async function checkRuleSentence(ruleRef, sentence, asOf) {
         const caps = sn.pct, capUsd = sn.usd.filter(n => !boundNums.includes(n));
         if (wantPct != null) { for (const p of caps) if (p !== wantPct) V("VALUE_MISMATCH", "value", p + "% is bound to the tier '" + tier.cell.item + "'; that cell's cap is " + wantPct + "%" + (self.numbers.pct.has(p) ? " (" + p + "% is the cap of '" + self.numbers.pct.get(p) + "')" : "")); for (const n of capUsd) V("VALUE_MISMATCH", "value", fmtUsd(n) + " is stated as the cap for '" + tier.cell.item + "'; that cell's cap is a percentage, " + wantPct + "%"); if (caps.includes(wantPct)) bindings.push({ figure: wantPct + "%", role: "cap", cell: tier.cell.item }); }
         else { for (const n of capUsd) if (n !== wantUsd) V("VALUE_MISMATCH", "value", fmtUsd(n) + " is bound to the tier '" + tier.cell.item + "'; that cell's cap is " + fmtUsd(wantUsd)); for (const p of caps) V("VALUE_MISMATCH", "value", p + "% is stated as the cap for '" + tier.cell.item + "'; that cell's cap is a dollar amount, " + fmtUsd(wantUsd)); if (capUsd.includes(wantUsd)) bindings.push({ figure: fmtUsd(wantUsd), role: "cap", cell: tier.cell.item }); }
-        safe = "For loans consummated in 2026, the qualified-mortgage points-and-fees cap for '" + tier.cell.item.replace(/^QM cap, /, "a total loan amount ") + "' is " + (tier.cell.cap || fmtUsd(tier.cell.cap_usd)) + " (CFPB, 90 FR, docket 2025-22773).";
+        safe = "For loans consummated in " + zYear + ", the qualified-mortgage points-and-fees cap for '" + tier.cell.item.replace(/^QM cap, /, "a total loan amount ") + "' is " + (tier.cell.cap || fmtUsd(tier.cell.cap_usd)) + " (CFPB, " + zDoc + ").";
         if (!caps.length && !capUsd.length) V("QUALIFIER_DELETED", "value", "tier identified but no cap stated");
-      } else if (!violations.some(v => v.field === "tier")) V("QUALIFIER_DELETED", "qualifiers", "QM points-and-fees caps depend on the total loan amount tier; state the tier (e.g. 'loans of $137,958 or more')");
+      } else if (!violations.some(v => v.field === "tier")) V("QUALIFIER_DELETED", "qualifiers", "QM points-and-fees caps depend on the total loan amount tier; state the tier (e.g. 'loans of " + fmtUsd(tierCells[0].lower) + " or more')");
       figures = classifyFigures(t, self, others, V, { strictUsd: true, strictPct: true, ignoreUsd: pointN != null && tier ? [pointN] : [] });
     } else {
       const b = bindFigures(t, roles, "usd");
       const expect = role => role === "hoepa_amount" ? self.rule.cells[0] : self.rule.cells[1];
       for (const f of b.bound) { const want = expect(f.role); if (f.value !== want.value_usd) { const other = self.numbers.usd.get(f.value); V("VALUE_MISMATCH", "value", fmtUsd(f.value) + " is bound to the " + want.item + "; that cell is " + fmtUsd(want.value_usd) + (other ? " (" + fmtUsd(f.value) + " is the " + other + ")" : "")); } else { bindings.push({ figure: fmtUsd(f.value), role: f.role, cell: want.item }); cell = cell || want; } }
       for (const f of b.unbound) V("QUALIFIER_DELETED", "qualifiers", f.ambiguous ? fmtUsd(f.value) + " sits in a clause that names both HOEPA thresholds; the binding is ambiguous and not verified" : fmtUsd(f.value) + " is not tied to a threshold in its clause; say whether it is the HOEPA total loan amount threshold, the HOEPA points-and-fees trigger, or a QM tier cap");
-      if (cell) safe = "For loans consummated in 2026, the " + cell.item + " under Regulation Z is " + fmtUsd(cell.value_usd) + " (CFPB annual adjustment, 90 FR, docket 2025-22773). Whether a specific loan is a high-cost mortgage also depends on its APR and fees.";
+      if (cell) safe = "For loans consummated in " + zYear + ", the " + cell.item + " under Regulation Z is " + fmtUsd(cell.value_usd) + " (CFPB annual adjustment, " + zDoc + "). Whether a specific loan is a high-cost mortgage also depends on its APR and fees.";
       if (!b.bound.length && !b.unbound.length) V("QUALIFIER_DELETED", "qualifiers", "state which threshold the figure is: HOEPA total loan amount, HOEPA points-and-fees trigger, or a QM points-and-fees tier");
       figures = classifyFigures(t, self, others, V, { strictUsd: true, strictPct: true });
     }
@@ -1666,7 +1667,7 @@ function stateCode(x) {
   if (/^[a-z]{2}$/.test(v)) return v;
   return STATE_NAME_TO_CODE[v] || "";
 }
-const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.75.0" };
+const SERVER_INFO = { name: "financeratecalc", title: "FinanceRateCalc mortgage evidence", version: "1.75.1" };
 const PROTOCOLS = ["2026-07-28", "2025-11-25", "2025-06-18", "2025-03-26"];
 // 2026-07-28: every result carries resultType and the server identifies itself in _meta. Older clients ignore both.
 const rpc = (id, result) => ({ jsonrpc: "2.0", id, result: { resultType: "complete", ...result, _meta: { ...(result._meta || {}), "io.modelcontextprotocol/serverInfo": SERVER_INFO } } });
