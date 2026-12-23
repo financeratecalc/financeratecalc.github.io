@@ -69,11 +69,11 @@ An agency published the figure; we compute nothing. The receipt binds the number
 
 | Figures | How | Receipts | Coverage |
 | --- | --- | --- | --- |
-| [FHA denial rates and application outcomes](https://financeratecalc.com/fha-denial-rates-top-100.html) | Computed from the 2025 federal HMDA file | 504 | National, 52 states and territories, 98 lenders, metro gaps, [five outcomes](https://financeratecalc.com/where-fha-applications-end.html) |
+| [FHA denial rates and application outcomes](https://financeratecalc.com/fha-denial-rates-top-100.html) | Computed from the 2025 federal HMDA file | 506 | National, 52 states and territories, 98 lenders, metro gaps, [five outcomes](https://financeratecalc.com/where-fha-applications-end.html) |
 | [VA](https://financeratecalc.com/va-loan-denial-rates-2025.html), [USDA](https://financeratecalc.com/usda-loan-denial-rates-2025.html), [conventional](https://financeratecalc.com/conventional-loan-denial-rates-2025.html) denial rates and outcomes | Computed from the same file | 163 | National, states, five outcomes, one page per program. |
 | [Purchase and refinance denial rates](https://financeratecalc.com/denominator-map.html) | Computed from the same file | 4 | The [denominator map](https://financeratecalc.com/denominator-map.html): every loan purpose, denominator and scope, so a rate quoted without one can be placed |
 | [Official monthly figures](https://financeratecalc.com/official-figures.html) (HUD FHA production and loan performance; Ginnie Mae issuance; SBA 7(a) and 504 approvals) | Restated as printed from the official report | 77 | 14 editions, each bound to the PDF’s SHA-256. [Revision ledger](https://financeratecalc.com/revision-ledger.html): 439 figures compared across editions, 7 changed |
-| **All receipts** |  | **748** | One file for machines: [llms-full.txt](https://financeratecalc.com/llms-full.txt) · signed snapshot in a [public log](https://financeratecalc.com/transparency/log.json) |
+| **All receipts** |  | **750** | One file for machines: [llms-full.txt](https://financeratecalc.com/llms-full.txt) · signed snapshot in a [public log](https://financeratecalc.com/transparency/log.json) |
 
 ## We publish our own errors
 

@@ -38,3 +38,7 @@ only loans sold into these securities are seen; which of these loans the bill wo
 ```
 
 Texts read at: https://www.nysenate.gov/legislation/laws/PEP/303, https://legislation.nysenate.gov/pdf/bills/2025/S5213, https://www.nysenate.gov/legislation/bills/2025/S5213
+
+## Result of the first run (2026-12-23), written after it
+
+368 of 368 trusts; 30,236 New York loans. **Two of four expectations held.** N1 did not hold: 77.9% of loans to scores under 600 are above 16%, not 85%. N2 held: 2.9%. N3 held: 1.7% above the add-on reading, 37.9% above 16%. N4 did not hold: Pennsylvania 1.20, not 1.25; six of the other eight are within 0.80 to 1.20. Ratios: PA 2 to 3 1.2; FL 2 to 3 1.1; MS 2 to 3 0.92; LA 2 to 3 0.85; IA 2 to 3 0.87; MN 3 to 4 1.12; TX 4 to 5 1.16; NC before 4 to 5 1.25; NC after 3 to 4 1.66.
