@@ -37,7 +37,7 @@ def build():
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
-        h = [0] * 82; h[41], h[42], h[43] = 90, 500, 3; ok = [w["rate"] for w in walls(h)] == [21.0] and not walls([200] * 80); print("auto rate walls selftest:", "ok" if ok else "FAIL"); sys.exit(0 if ok else 1)
+        h = [0] * 82; h[41], h[42], h[43] = 90, 500, 3; ok = [w["rate"] for w in walls(h)] == [21.0] and not walls([200] * 82); print("auto rate walls selftest:", "ok" if ok else "FAIL"); sys.exit(0 if ok else 1)
     t = json.dumps(build(), indent=1) + "\n"
     if "--check" in sys.argv:
         ok = os.path.exists(OUT) and open(OUT, encoding="utf-8").read() == t; print("auto rate walls:", "ok" if ok else "STALE"); sys.exit(0 if ok else 1)
