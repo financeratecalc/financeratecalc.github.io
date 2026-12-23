@@ -41,3 +41,13 @@ their home state's law, and both statutes have alternatives).
 ```
 
 Statutes read at: https://dbcf.ms.gov/wp-content/uploads/2026/03/2026-Rate-Chart.pdf, https://dbcf.ms.gov/wp-content/uploads/2025/01/2025-Rate-Chart.pdf, https://www.revisor.mn.gov/statutes/2007/cite/53C.09
+
+## Result of the first run (2026-12-23), written after it
+
+368 of 368 trusts, 1,829,054 loans (Mississippi 33,600; Minnesota 10,334). **All five expectations held.** E1 +1.58. E2 -0.56. E3 +44.5 points. E4 +0.31 at three to four against -0.17 at two to three. E5 Texas 7 of 7, mean +1.22; Florida 7 of 7, mean +1.75 (with the 27-state comparison: +1.14 and +1.67).
+
+Share of loans above 21.00%, by age 2, 3, 4, 5: Mississippi 8.3, 52.5, 57.3, 63.5; Florida 0.8, 35.9, 42.3, 52.0; Minnesota 3.3, 3.4, 36.0, 41.1; Texas 0.5, 2.0, 3.8, 54.5; comparison 35.4, 34.7, 43.2, 52.1. Only Mississippi's jump in this share was an expectation; those of the other three states were noticed in the result. Minnesota's step in the median rate is small although its step in the share is large.
+
+## Forecast registered 2026-12-23, before the date it concerns
+
+Loans filtered as above. Before: originated October to December 2026. After: January to March 2027. For each state and the model year that changes class on 1 January 2027, the change in the share of loans above 21.00%, less the same change for the same model year in the 25 comparison states, is at least: Mississippi, model year 2024, 25 points; Florida, 2024, 20 points; Texas, 2022, 25 points; Minnesota, 2023, 15 points. A state needs 50 loans in each period; one without is reported as not readable. It holds only if every readable state holds and at least three are readable.

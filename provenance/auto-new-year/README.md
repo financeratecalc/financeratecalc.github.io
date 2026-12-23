@@ -52,3 +52,7 @@ Model year 2021 (four to five years, the second class change), no expectation: T
 On 1 January 2027 model year 2024 passes from two years to three. Forecast: for borrowers scoring 500 to 619, the median rate on used cars of model year 2024 rises from December 2026 to January 2027 by at least 1.0 point more in Texas, and by at least 1.0 point more in Florida, than in the comparison states (same definition of groups, loans and files' filter as above; a month needs at least 50 loans in each group). To be read when asset files covering originations of both months have been filed, and reported either way.
 
 Page: `car-loan-new-year.html`, built by `scripts/build_car_loan_new_year_page.py`.
+
+## Correction, 2026-12-23
+
+Mississippi and Minnesota were among the 27 comparison states. Their statutes also set the ceiling by the age of the car (Code 63-19-43; Statutes 53C.09), so they should not have been. The figures above stand as they came out. The seven-New-Years reading was recomputed without the two states in `provenance/auto-law-birthday/`: Texas 7 of 7, mean +1.22; Florida 7 of 7, mean +1.75.

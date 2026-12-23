@@ -55,3 +55,7 @@ Not part of the expectations, reported as found. Texas age 2 to 3, where the sta
 What this does and does not show: the step at two to three years is large in both states and absent in the comparison states, at the age where both statutes change class. The step at four to five years is clear in Texas only. The prediction taken from Melzer and Schroeder for loan size is not borne out at this boundary; their finding concerned dealer-financed loans, and these files are loans sold into securities.
 
 Page: section "One model year older" of `car-loan-rates-where-they-stop-by-state.html`.
+
+## Correction, 2026-12-23
+
+Mississippi and Minnesota were among the 27 comparison states. Their statutes also set the ceiling by the age of the car (Code 63-19-43; Statutes 53C.09), so they should not have been. The figures above stand as they came out. The seven-New-Years reading was recomputed without the two states in `provenance/auto-law-birthday/`: Texas 7 of 7, mean +1.22; Florida 7 of 7, mean +1.75.

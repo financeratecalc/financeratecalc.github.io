@@ -49,3 +49,7 @@ Not part of the expectations. One to two years (no class change): mean -0.23 Flo
 The 2026 figures differ from `data/auto-new-year.json` (+1.69 Florida, +0.96 Texas there; +2.70 and +1.52 here) because the pools differ: every pool of 2019 to 2026 as first reported here, the latest files of the most recent pools there. Both stand as published.
 
 Page: section "Seven New Years" of `car-loan-new-year.html`.
+
+## Correction, 2026-12-23
+
+Mississippi and Minnesota were among the 27 comparison states. Their statutes also set the ceiling by the age of the car (Code 63-19-43; Statutes 53C.09), so they should not have been. The figures above stand as they came out. The seven-New-Years reading was recomputed without the two states in `provenance/auto-law-birthday/`: Texas 7 of 7, mean +1.22; Florida 7 of 7, mean +1.75.

@@ -40,7 +40,7 @@ ASK = ("Below is the definition of a measurement on public data. It was written 
 def questions():
     import build_forecast_record_page as B
     out = []
-    for i, (f, path, subj, text, say) in enumerate(B.E, 1):
+    for i, (f, path, subj, text, say) in enumerate(B.E[:26], 1):
         doc = open(os.path.join(HERE, f.replace("-", "_") + ".py"), encoding="utf-8").read().split('"""')[1]; doc = doc[:doc.index("    python3 scripts/")].rstrip() if "    python3 scripts/" in doc else doc.rstrip()
         lab = path[-1].split("_")[0] if len(path) > 1 else None
         if lab and not re.search(rf"(?m)^\s*{lab}\b", doc): raise SystemExit(f"{f}: label {lab} not in the definition")
@@ -51,7 +51,7 @@ def questions():
 def verdicts():
     import build_forecast_record_page as B
     v = {}
-    for i, (f, path, *_ ) in enumerate(B.E, 1):
+    for i, (f, path, *_ ) in enumerate(B.E[:26], 1):
         x = json.load(open(os.path.join(ROOT, "data", f + ".json"), encoding="utf-8"))
         for k in path: x = x[k]
         v[f"q{i:02d}"] = x["held"]
