@@ -33,7 +33,7 @@ header{{background:#0e1b2c;padding:14px 18px}}header a{{color:#fff;text-decorati
 <h2>Where a wall stands lower</h2>
 <p>A wall here is a half-point step with at least 100 loans, no fewer than the step below it, and at least five times the step above it. Where few loans lie above the wall, it is the end of the range. Where many do, as in Texas or North Carolina, the ceiling depends on the age of the car and the wall belongs to one group of cars.</p>
 <div class="scroll"><table><tr><th>State</th><th>Wall at</th><th>Loans in that half point</th><th>In the next one</th><th>All loans above the wall</th><th>The statute</th></tr>{rows}</table></div>
-<p>New York stands out: loans stop at 25% although its courts let dealer contracts carry any agreed rate. <a href="/new-york-car-loan-cap.html">More on New York</a>.</p>
+<p>New York stands out: loans stop at 25% although its courts let dealer contracts carry any agreed rate. <a href="/new-york-car-loan-cap.html">More on New York</a>. Lines can also give way without a law: <a href="/car-loan-law-seismograph.html">Missouri and Kansas in 2023</a>.</p>
 <h2>Can the loans tell you the law?</h2>
 <p>The walls were found first. Before reading the statutes of eleven more states, this was written down: in at least 3 of 5 states with a low wall the statute names the same number, and in at least 5 of 6 large states without one it sets no fixed ceiling below 30%. Both held.</p>
 <div class="scroll"><table><tr><th>Low wall</th><th>Same number in the law?</th><th>What it says</th></tr>{test("W1")}</table></div>

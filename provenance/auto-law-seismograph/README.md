@@ -29,3 +29,7 @@ and only loans sold into securities filed with the SEC are seen. No figure for a
 
     python3 scripts/auto_law_seismograph.py --list L | --shard K N L OUT | --combine DIR L OUT | --selftest
 ```
+
+## Result (2026-12-24), written after it
+
+368 of 368 trusts, 3,268,096 loans, 48 jurisdictions tested. **Two of three held.** S1 held: North Carolina, fourth quarter of 2023. S2 held: 4 alarmed (North Carolina, Missouri, Arkansas, Kansas). S3 did not hold: no change of law found for the other three. One North Carolina alarm (age 3, line 20%, first quarter of 2023) rests on the rise in the other states, not on a fall in North Carolina.
