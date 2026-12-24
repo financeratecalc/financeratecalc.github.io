@@ -5,7 +5,7 @@ Entries not yet corrected carry no name, no address and no printed amount, only 
 
   python3 scripts/build_figure_error_register.py [--check]
 """
-import hashlib, json, os, sys
+import datetime as dt, hashlib, json, os, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 J = os.path.join(ROOT, "transparency", "figure-error-register.json"); H = os.path.join(ROOT, "figure-error-register.html")
 KINDS = {"stale-figure": "an earlier year's amount shown as the current one", "stale-date": "a date that has passed shown as upcoming",
@@ -25,7 +25,7 @@ E = [
  ("FER-2026-0008", "2026-12-07", "HDHP minimum deductible and out-of-pocket maximum", "stale-figure", "calculator site", None, None, None, None, "the page's table and its own FAQ disagree"),
  ("FER-2026-0009", "2026-12-10", "401(k) elective deferral limits, yearly chart", "wrong-arithmetic", "membership association", "2026-12-10", None, None, "irs-retirement-plan-limits-2026", "two rows do not agree with their own change column"),
  ("FER-2026-0010", "2026-12-10", "Property assessment grievance deadline, one New York county, in a table of county deadlines", "wrong-date", "property-tax appeal service", "2026-12-10", None, None, None, "the printed date fell after the deadline the town gives; the day named in the note and the date printed do not agree either"),
- ("FER-2026-0011", "2026-12-10", "Personal-injury filing deadlines for two states, in a fifty-state table", "wrong-date", "national legal directory", "2026-12-10", None, None, None, "both rows give the period that applied before the state changed it; the page carries a later update date and a fact-checked label"),
+ ("FER-2026-0011", "2026-12-10", "Personal-injury filing deadlines for two states, in a fifty-state table", "wrong-date", "national legal directory", "2026-12-10", "2026-12-24", "LegalMatch", None, "both rows gave the period that applied before the state changed it; the page carried a later update date and a fact-checked label. Read again on 2026-12-24: both rows give the current period. The day of the change is not known, so the count of days is an upper limit; whether the note led to it is not known either"),
  ("FER-2026-0012", "2026-12-10", "Residential clean energy (solar) tax credit: last year available", "stale-figure", "personal finance publisher", "2026-12-10", None, None, None, "the article says the credit runs for years after the date the IRS page gives as its end"),
 ]
 def data():
@@ -35,9 +35,9 @@ def data():
         assert kind in KINDS and (name is None or st == "corrected"), i
         items.append({"id": i, "found": found, "topic": topic, "kind": kind, "publisher_class": cls, "told": told, "corrected": corr,
                       "status": st, "publisher": name if st == "corrected" else None, "frc_rule": rule, "note": note,
-                      "days_to_correction": None})
+                      "days_to_correction": (dt.date.fromisoformat(corr) - dt.date.fromisoformat(told)).days if corr else None})
     c = {s: sum(1 for x in items if x["status"] == s) for s in STATUS}
-    d = {"register": "FRC Figure Error Register", "version": "0.1", "as_of": max(x[1] for x in E),
+    d = {"register": "FRC Figure Error Register", "version": "0.1", "as_of": max(d for x in E for d in (x[1], x[5], x[6]) if d),
          "rule": "A publisher is named only after it was told and the page was corrected. Until then an entry carries no name, no address and no printed amount.",
          "kinds": KINDS, "counts": dict(c, total=len(items)), "items": items}
     d["sha256"] = hashlib.sha256(json.dumps(d, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()).hexdigest()
@@ -48,7 +48,7 @@ def page(d):
     nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]; c = d["counts"]
     rows = "".join(f"<tr><td>{x['id']}</td><td>{x['found']}</td><td>{x['topic']}" + (f"<br><span class=\"small\">{x['note']}</span>" if x["note"] else "") +
                    f"</td><td>{KINDS[x['kind']]}</td><td>{x['publisher'] or x['publisher_class']}</td><td>{STATUS[x['status']]}" +
-                   (f"<br><span class=\"small\">told {x['told']}</span>" if x["told"] and not x["corrected"] else "") + "</td></tr>" for x in d["items"])
+                   (f"<br><span class=\"small\">told {x['told']}</span>" if x["told"] and not x["corrected"] else "") + (f"<br><span class=\"small\">told {x['told']}, seen corrected {x['corrected']}, within {x['days_to_correction']} days</span>" if x["corrected"] else "") + "</td></tr>" for x in d["items"])
     title = "Figure Error Register: errors found in published official figures"
     desc = (f"{c['total']} errors recorded in published official figures as of {d['as_of']}: {c['corrected']} corrected, {c['told']} reported to the publisher and waiting, "
             f"{c['found']} found and not yet reported. A publisher is named only after its page is corrected.")
