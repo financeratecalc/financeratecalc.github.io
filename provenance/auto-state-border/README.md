@@ -30,3 +30,7 @@ the cost into the price. The state is the borrower's as filed, not the distance 
 
     python3 scripts/auto_state_border.py --list L | --shard K N L OUT | --combine DIR L OUT | --selftest
 ```
+
+## Result (2026-12-26), written after it
+
+368 of 368 trusts. **All three held.** P1: Missouri over Oklahoma, 4.46 points. P2: median 0.12 points over 84 pairs. P3: 28 of 31.
