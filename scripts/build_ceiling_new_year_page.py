@@ -37,7 +37,7 @@ header{{background:#0e1b2c;padding:14px 18px}}header a{{color:#fff;text-decorati
 <main><h1>{e(title)}</h1>
 <p>Some states cap the interest on a car loan arranged by a dealer, and set the cap by the age of the car. Age here is the year of the sale minus the model year, so every car gets a year older on 1 January. For the model years below, a sale on 31 December {YEAR} and a sale the next day fall in different classes. In {e(top["name"])} the ceiling on a {top["my"]} model goes from {top["from"]:g}% to {top["to"]:g}%.</p>
 <div class="scroll"><table><tr><th>State</th><th>Model year</th><th>Ceiling in {YEAR}</th><th>Ceiling from 1 January {Y}</th><th>Difference a month at the ceiling, ${LOAN:,} over {TERM} months</th><th>Statute</th></tr>{tr}</table></div>
-<p class="small">* The statute states dollars per $100 a year; shown as an annual percentage rate over {TERM} months. Other terms give slightly different figures: <a href="/car-loan-maximum-rate-by-state.html">look up any state, model year and term</a>.</p>
+<p class="small">* The statute states dollars per $100 a year; shown as an annual percentage rate over {TERM} months. Other terms give slightly different figures: <a href="/car-loan-maximum-rate-by-state.html">look up any state, model year and term</a>. A clock for each car: <a href="/car-loan-midnight.html">midnight on New Year's Eve</a>.</p>
 <h2>Who this concerns</h2>
 <p>Mostly buyers with low credit scores, because their loans are the ones written near the ceiling. A buyer who is offered 9% is not affected by a ceiling moving from 21% to 27%. A ceiling is also not an offer: a dealer or lender may charge less, before or after the date.</p>
 <h2>Does it show in actual loans?</h2>
