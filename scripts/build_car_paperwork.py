@@ -25,7 +25,12 @@ def page():
     R = json.load(open(os.path.join(ROOT, "data", "car-paperwork.json"), encoding="utf-8")); e = html.escape; s, g = R["service"], R["gap"]
     title = "The car is gone. Some of its paperwork still owes you money."; desc = f"Texas: cancel a vehicle service contract and the refund is due within {s['due_before_day'] - 1} days, with {s['penalty_pct']}% a month added if it is late. Pay a dealer-financed loan off early and the unused GAP fee is due back within {g['days']} days. The letter, the last day and the limits."
     links = lambda u: ", ".join(f'<a href="{e(x)}">text {n}</a>' for n, x in enumerate(u, 1))
-    dump = json.dumps(R, separators=(",", ":")).replace("<", "\\u003c")
+    def stake(x):
+        t = x["text"]
+        if "dollars" in x: t = t.format(dollars=f'{x["dollars"]:,.2f}', accounts=f'{x["accounts"]:,}', avg=f'{round(x["dollars"] / x["accounts"]):,}')
+        return f'<p>{e(t)} <a href="{e(x["source"])}">{e(x["who"])}</a>.</p>'
+    stakes = "".join(stake(x) for x in R["stakes"])
+    dump = json.dumps({k: R[k] for k in ("service", "gap")}, separators=(",", ":")).replace("<", "\\u003c")
     return f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)} | FinanceRateCalc</title>
 <meta name="description" content="{e(desc)}">
@@ -40,6 +45,7 @@ def page():
 <div class="k" id="k" aria-live="polite"></div><div class="letter" id="l"></div><button class="c" id="copy" type="button">Copy the letter</button>
 <h2><label for="sent">What day will they receive it?</label></h2><input type="date" id="sent"><p id="day"></p><p class="s">Last day for the refund under the Texas rule.</p>
 <div class="q"><h2>2. The GAP waiver: they have to pay, you have to check</h2><p class="s">When a loan arranged at the dealer ends early, the holder of the contract must refund or credit the unused GAP fee within {g["days"]} days, or have the administrator do it ({e(g["cite"])}). You do not need to ask, and nobody checks that it arrived except you. In the first {g["free_look"]} days you can cancel for the whole fee. Amounts under ${g["min"]} are not refunded.</p><h2><label for="paid">What day was the loan paid off?</label></h2><input type="date" id="paid"><p id="gday"></p><p class="s">If nothing has reached you or your payoff statement by this day, write to the lender and name the section. The rule covers a waiver that requires you to keep the car insured and was sold with dealer-arranged financing ({e(g["scope_cite"])}).</p></div>
+<h2>Does the money really go missing?</h2><div class="s">{stakes}<p>{e(R["stakes_note"])}</p></div>
 <h2>Before you send it</h2><p class="s">The service contract rule covers contracts bought for personal use. A refund on a financed contract may go to the lender while a balance is owed. If the provider or lender does not answer, the Texas Department of Licensing and Regulation takes complaints about service contracts and the Office of Consumer Credit Commissioner about vehicle financing. This is general information, not legal advice.</p>
 <h2>What the law says</h2><div class="st"><h3>Service contract</h3><p>{e(s["cite"])}: cancel at any time. Before day {s["full_before_day"]}: full price, no fee. From day {s["full_before_day"]}: the prorated price for the remaining term, by miles, time or another measure the contract states; fee up to ${s["fee_after"]}. Refund or credit due before day {s["due_before_day"]} after the provider receives the notice; after that, {s["penalty_pct"]}% of the unpaid amount for each month, on top. Exemption: {e(s["exempt_cite"])}.</p><p>{e(s["edition"])}. Read {e(R["read"])}: {links(s["sources"])}.</p></div>
 <div class="st"><h3>GAP waiver</h3><p>{e(g["cite"])}: on early termination the holder refunds or credits within {g["days"]} days, or instructs the administrator within 30 days, who then has 30 days. Buyer may cancel within {g["free_look"]} days for the entire fee. No refund under ${g["min"]}.</p><p>{e(g["edition"])}. Read {e(R["read"])}: {links(g["sources"])}.</p></div>
