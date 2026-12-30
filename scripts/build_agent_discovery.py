@@ -114,8 +114,18 @@ def skills():
     return files
 
 
+def server_card():
+    """MCP server card for the connector, from the worker's own registry record and release record.
+    The well-known path is not settled in the MCP specification; the card is served at the path most servers use and at the older one."""
+    reg = json.load(open(os.path.join(ROOT, "worker", "server.json"), encoding="utf-8")); rel = json.load(open(os.path.join(ROOT, "worker", "release.json"), encoding="utf-8"))
+    card = {"$schema": "https://static.modelcontextprotocol.io/schemas/mcp-server-card/v1.json", "name": reg["name"], "version": rel["version"], "title": "FinanceRateCalc",
+            "description": reg["description"], "websiteUrl": reg["websiteUrl"], "remotes": [{"type": r["type"], "url": r["url"]} for r in reg["remotes"]]}
+    data = (json.dumps(card, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
+    return {".well-known/mcp/server-card.json": data, ".well-known/mcp.json": data}
+
+
 def build():
-    files = skills(); files["index.md"] = home_markdown().encode("utf-8"); return files
+    files = skills(); files["index.md"] = home_markdown().encode("utf-8"); files.update(server_card()); return files
 
 
 def write():
