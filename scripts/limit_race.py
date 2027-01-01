@@ -111,7 +111,9 @@ def main():
 def build_page():
     days = sorted(glob.glob(os.path.join(ROOT, "eval", "race-2027", "*.json")))
     rows = [json.load(open(d, encoding="utf-8")) for d in days]
-    systems = sorted({s for r in rows for s in r["systems"] if "answers" in r["systems"][s]})
+    asked = sorted({s for r in rows for s in r["systems"] if "answers" in r["systems"][s]})
+    systems = [s for s in asked if any(a.get("grade") != "error" for r in rows for a in ((r["systems"].get(s) or {}).get("answers") or {}).values())]
+    unreached = [s for s in asked if s not in systems]  # every call failed on our side (no API credit): nothing may be said about these engines
     truth_dates = {}
     for r in rows:
         for qid, t in (r.get("truth") or {}).items():
@@ -137,7 +139,7 @@ def build_page():
     board = ""
     for q in QUESTIONS:
         pub, val = truth_dates.get(q["id"], (None, None))
-        line = f"<p><b>{H.escape(q['q'])}</b><br>" + (f"2027 value published {pub}: ${val:,}. " if pub else "2027 value not yet published; the correct answer today is 'not yet announced'. ")
+        line = f"<p><b>{H.escape(q['q'])}</b><br>" + (f"2027 value published {pub}: ${val:,}. " if pub else "On the day of the run our rule file for this value did not exist yet, so the accepted answer was 'not yet announced'. ")
         for s in systems:
             fc = first_correct.get((s, q["id"]))
             if pub and fc:
@@ -148,18 +150,19 @@ def build_page():
         board += line + "</p>"
     page = f"""<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>The 2027 Limit Race: Which AI Learns the New Loan Limits First? | FinanceRateCalc</title>
-<meta name="description" content="Daily, deterministic test of AI answer engines on the 2027 US conforming and FHA loan limits: before the announcement the right answer is 'not yet announced'; after it, the published value. Graded against dated rule files, no model grades a model. Days from publication to each engine's first correct answer.">
+<meta name="description" content="One run of a deterministic test of AI answer engines on the 2027 US conforming and FHA loan limits: before the announcement the right answer is 'not yet announced'; after it, the published value. Graded against dated rule files, no model grades a model. Days from publication to each engine's first correct answer.">
 <link rel="canonical" href="https://financeratecalc.com/race-2027.html">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ND9P4F3PHT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-ND9P4F3PHT');</script><script src="/assets/ai-referral.js?v=3" defer></script>
 <style>:root{{--bg:#08090c;--fg:#e8e4da;--mut:#a5a094;--line:#23262e;--gold:#C8A84B}} body{{background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;margin:0;line-height:1.6}} .wrap{{max-width:900px;margin:0 auto;padding:28px 16px 60px}}
 h1{{font-family:Georgia,serif;font-size:28px;line-height:1.2}} a{{color:var(--gold)}} .kicker{{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}} .box{{border:1px solid var(--gold);border-radius:10px;padding:14px 16px;margin:18px 0;background:#0d0f14}}
 table{{border-collapse:collapse;font-size:13px;width:100%;display:block;overflow-x:auto}} th,td{{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}} th{{color:var(--mut)}}
 td.correct,td.not_yet_correct{{color:#5fb4a2;font-weight:700}} td.stale_2026{{color:#e8845a}} td.premature_number,td.wrong_number{{color:#ff9b9b;font-weight:700}} .meta{{font-size:13px;color:var(--mut)}}</style></head><body><div class="wrap">
-<div class="kicker">FinanceRateCalc · live measurement · {len(rows)} daily runs</div>
+<div class="kicker">FinanceRateCalc · stopped after {len(rows)} run on 28 November 2026</div>
 <h1>The 2027 limit race: which AI learns the new loan limits first?</h1>
-<p>On a known date every US loan limit changes. This page asks each reachable AI engine the same three questions every day, one fresh call each, and grades the answer against our <a href="/rules/index.json">dated rule files</a> with fixed rules, no model in the loop. Before FHFA and HUD publish, the only correct answer is "not yet announced"; a 2027 figure given before then is invented. After publication, the correct answer is the published value, whose rule file carries a receipt and a transparency-log entry proving when it existed.</p>
-<div class="box">{board or "<p>The race starts in mid-November 2026, when the 2027 announcements are expected (<a href='/rule-calendar.html'>rule calendar</a>).</p>"}</div>
+<p>On a known date every US loan limit changes. The plan was to ask each reachable AI engine the same three questions every day. It ran once, on 28 November 2026, and was not continued. That day graded each answer against our <a href="/rules/index.json">dated rule files</a> with fixed rules, no model in the loop. Before FHFA and HUD publish, the only correct answer is "not yet announced"; a 2027 figure given before then is invented. After publication, the correct answer is the published value, whose rule file carries a receipt and a transparency-log entry proving when it existed.</p>
+<div class="box">{"<p><b>Not tested: " + ", ".join(unreached) + ".</b> Our own API accounts had no credit, so these engines never received the questions. This page says nothing about them. With one engine answering, this is not a comparison.</p>" if unreached else ""}{board or "<p>The race starts in mid-November 2026, when the 2027 announcements are expected (<a href='/rule-calendar.html'>rule calendar</a>).</p>"}</div>
 <table><thead><tr><th>Date</th><th>Question</th>{head}</tr></thead><tbody>{body}</tbody></table>
+<p class="meta">About the third question: on 28 November the engine gave $1,283,100 for the FHA ceiling and said it had not found HUD's own notice. HUD published that same value in early December. The run marked the answer as given before publication, and that first grade stands.</p>
 <p class="meta">Engines are provider APIs with their own web search (not the consumer apps); conditions are labelled in each day's file under <a href="https://github.com/financeratecalc/financeratecalc.github.io/tree/main/eval/race-2027">eval/race-2027</a>. Raw answers kept verbatim. Grading rules: <a href="https://github.com/financeratecalc/financeratecalc.github.io/blob/main/scripts/limit_race.py">scripts/limit_race.py</a>. Companion: <a href="/correction-latency.html">correction latency</a> · <a href="/rule-calendar.html">rule calendar</a> · check your own code: <a href="https://github.com/financeratecalc/financeratecalc.github.io/tree/main/rulecheck">Rule Watch</a>. CC BY 4.0.</p>
 </div></body></html>"""
     open(os.path.join(ROOT, "race-2027.html"), "w", encoding="utf-8").write(page)
