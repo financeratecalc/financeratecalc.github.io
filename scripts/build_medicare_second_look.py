@@ -61,17 +61,8 @@ def usd(v, c=False): return f"${v:,.2f}" if c else f"${int(v):,}"
 def dump(x): return json.dumps(x, separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
 
 
-def page():
-    live = bool(CHECKOUT); S = D["scale"]; b = D["bounds"]; pb, pd = D["part_b"], D["part_d"]
-    title = "Is Medicare billing you on a salary you no longer earn?"
-    desc = (f"Your {PY} Medicare premium was set from your {IY} tax return. After retirement, fewer hours, a death or a divorce, Social Security will look again if you ask. "
-            f"See what the {PY} table gives for your numbers, up to {usd((pb[5] + pd[5]) * 12, True)} a year for each person.")
-    def rng(x, i): return (f"{usd(x[i - 1])} to {usd(x[i])}" if i < 4 else f"{usd(x[3])} to under {usd(x[4])}" if i == 4 else f"{usd(x[4])} or more")
-    rows = "".join(f"<tr><td>{rng(b['single'], i)}</td><td>{rng(b['joint'], i)}</td><td>{usd(pb[i], True)}</td><td>{usd(pd[i], True)}</td><td>{usd((pb[i] + pd[i]) * 12, True)}</td></tr>" for i in range(1, 6))
-    sep = b["separate"]
-    events = "".join(f"<li><b>{e(x['form'])}.</b> {e(x['proof'])}</li>" for x in D["events"])
-    lines = "".join(f"<li>{e(x)}</li>" for x in D["rule_lines"])
-    srcs = "".join(f'<a href="{e(s["url"])}">{e(s["name"])}</a>' for s in D["sources"])
+def all_questions():
+    S = D["scale"]; b = D["bounds"]; pb, pd = D["part_b"], D["part_d"]
     F_, L_ = "Form SSA-44 (12-2026)", "CMS fact sheet"
     num = [("much", f"What are the {PY} IRMAA brackets?", [f"{PY} IRMAA brackets", f"Medicare surcharge income limits {PY}", f"IRMAA thresholds {PY} single and married"],
             f"The surcharge starts above {usd(b['single'][0])} for a single filer and {usd(b['joint'][0])} on a joint return, by income on the {IY} return. There are five bands. The first adds {usd(pb[1], True)} a month to Part B and {usd(pd[1], True)} to Part D; the top one, from {usd(b['single'][4])} single or {usd(b['joint'][4])} joint, adds {usd(pb[5], True)} and {usd(pd[5], True)}. The full table is on this page.", [L_, "CMS notice"]),
@@ -89,7 +80,21 @@ def page():
             f"A request based on a life-changing event can be made at any time in the year. If the event was in the last three months of a year, a request made by March 31 of the next year can also correct the earlier year. An appeal of the notice itself, for example when the tax data was wrong, has {R_['reconsideration_days']} days.", ["20 CFR 418.1310", "SSA POMS HI 01140.001"]),
            ("how", "Do spouses file together?", ["does my spouse need a separate SSA-44", "IRMAA appeal married couple both on Medicare"],
             "No. A new determination applies only to the person who asks, so each spouse on Medicare makes a request.", ["SSA POMS HI 01120.001"])]
-    QS = [{"group": g, "q": q, "asked_as": al, "a": a_, "source": so} for g, q, al, a_, so in num] + D["questions"]
+    return [{"group": g, "q": q, "asked_as": al, "a": a_, "source": so} for g, q, al, a_, so in num] + D["questions"]
+
+
+def page():
+    live = bool(CHECKOUT); S = D["scale"]; b = D["bounds"]; pb, pd = D["part_b"], D["part_d"]
+    title = "Is Medicare billing you on a salary you no longer earn?"
+    desc = (f"Your {PY} Medicare premium was set from your {IY} tax return. After retirement, fewer hours, a death or a divorce, Social Security will look again if you ask. "
+            f"See what the {PY} table gives for your numbers, up to {usd((pb[5] + pd[5]) * 12, True)} a year for each person.")
+    def rng(x, i): return (f"{usd(x[i - 1])} to {usd(x[i])}" if i < 4 else f"{usd(x[3])} to under {usd(x[4])}" if i == 4 else f"{usd(x[4])} or more")
+    rows = "".join(f"<tr><td>{rng(b['single'], i)}</td><td>{rng(b['joint'], i)}</td><td>{usd(pb[i], True)}</td><td>{usd(pd[i], True)}</td><td>{usd((pb[i] + pd[i]) * 12, True)}</td></tr>" for i in range(1, 6))
+    sep = b["separate"]
+    events = "".join(f"<li><b>{e(x['form'])}.</b> {e(x['proof'])}</li>" for x in D["events"])
+    lines = "".join(f"<li>{e(x)}</li>" for x in D["rule_lines"])
+    srcs = "".join(f'<a href="{e(s["url"])}">{e(s["name"])}</a>' for s in D["sources"])
+    QS = all_questions()
     names = [x["name"] for x in D["sources"]]
     import re as _re
     def slug(q): return "q-" + _re.sub(r"[^a-z0-9]+", "-", q.lower()).strip("-")[:60]
@@ -120,6 +125,7 @@ def page():
 <title>{e(title)} {PY} IRMAA second look | FinanceRateCalc</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{BASE}/{FILE}">
+<link rel="alternate" type="text/markdown" href="{BASE}/medicare-second-look.md">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{BASE}/{FILE}"><meta property="og:type" content="website">
 <script type="application/ld+json">{dump(ld)}</script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ND9P4F3PHT"></script>
@@ -150,6 +156,73 @@ def page():
 '''
 
 
+def src_url(k): return next(x["url"] for x in D["sources"] if x["name"].startswith(k))
+def band_rows():
+    b = D["bounds"]; pb, pd = D["part_b"], D["part_d"]; out = []
+    for i in range(1, 6):
+        rng = lambda x: (f"over {usd(x[i - 1])} up to {usd(x[i])}" if i < 4 else f"over {usd(x[3])} and under {usd(x[4])}" if i == 4 else f"{usd(x[4])} or more")
+        out.append((i, rng(b["single"]), rng(b["joint"]), pb[i], pd[i], round((pb[i] + pd[i]) * 12, 2)))
+    return out
+
+
+def markdown():
+    b = D["bounds"]; pb, pd = D["part_b"], D["part_d"]; S = D["scale"]; sep = b["separate"]; L = []
+    L += [f"# Medicare income surcharge (IRMAA) for {PY}: the table, and how to ask Social Security to look again", "",
+          f"The {PY} surcharge is set from the {IY} federal tax return (or {IY - 1} if that return was not available). After one of eight life-changing events Social Security makes a new determination from a more recent year, if the person asks. Social Security decides each request.", "",
+          f"Read {D['read']} by FinanceRateCalc from the sources at the end. Interactive page: {BASE}/{FILE} . Data: {BASE}/data/medicare-second-look.json . Licence: CC BY 4.0. Not tax or legal advice.", "",
+          f"## The {PY} table", "", f"Standard Part B premium: {usd(D['standard_part_b'], True)} a month. Monthly surcharge on top of it, by modified adjusted gross income (adjusted gross income plus tax-exempt interest) on the {IY} return:", "",
+          "| Single filer | Joint return | Part B surcharge | Part D surcharge | A year, one person |", "|---|---|---|---|---|"]
+    L += [f"| {a} | {c} | {usd(x, True)} | {usd(y, True)} | {usd(z, True)} |" for _, a, c, x, y, z in band_rows()]
+    L += ["", f"No surcharge at or under {usd(b['single'][0])} (single) or {usd(b['joint'][0])} (joint). Married, filing separately, lived with spouse during the year: over {usd(sep[0])} and under {usd(sep[1])}, {usd(pb[4], True)} and {usd(pd[4], True)} a month; {usd(sep[1])} or more, {usd(pb[5], True)} and {usd(pd[5], True)}.", "",
+          "## The rules", ""] + [f"- {x}" for x in D["rule_lines"]] + ["", f"- {D['not_events']}", "",
+          "## The eight events and the proof each takes", ""] + [f"- **{x['form']}.** {x['proof']}" for x in D["events"]] + ["",
+          "## Ways to ask", ""] + [f"- {x}" for x in D["ways_to_ask"]] + ["", "Form SSA-44 is the usual way and is free; it is not required.", "",
+          "## How many people", "", f"{S['payers_millions']} million people are projected to pay the Part B surcharge in {S['payers_year']} ({S['payers_note']}). {S['requests_per_year']:,} requests a year to look again: {S['requests_note']}.", "",
+          "## Questions and answers", ""]
+    for x in all_questions(): L += [f"### {x['q']}", "", x["a"], "", "Sources: " + "; ".join(f"[{k}]({src_url(k)})" for k in x["source"]), ""]
+    L += ["## Often said, and what the rules say", ""] + [f"- {x['said']} {x['rules']} (" + "; ".join(x["source"]) + ")" for x in D["often_said"]] + ["", "## Sources", ""] + [f"- [{x['name']}]({x['url']})" for x in D["sources"]]
+    return "\n".join(L) + "\n"
+
+
+HF = "data/hf-mirrors/medicare-irmaa-second-look"
+def hf_files():
+    qs = all_questions()
+    card = f"""---
+license: cc-by-4.0
+task_categories:
+- question-answering
+language:
+- en
+tags:
+- medicare
+- irmaa
+- social-security
+- finance
+- sourced-answers
+pretty_name: Medicare IRMAA {PY}, table and second-look rules with sources
+size_categories:
+- n<1K
+---
+
+# Medicare income surcharge (IRMAA) {PY}: the table, the rules for a new determination, and {len(qs)} sourced answers
+
+Medicare sets the {PY} income surcharge from the {IY} tax return. After one of eight life-changing events (stopping work, reducing work, death of a spouse, divorce, marriage, loss of income-producing property, loss of pension, an employer settlement) Social Security makes a new determination from a more recent year, if asked.
+
+**Files.** `irmaa_{PY}_table.json`: thresholds and monthly Part B and Part D amounts by filing status, the events with the proof each takes, the timing rules, the ways to ask, and the sources. `irmaa_second_look_qa.jsonl`: {len(qs)} questions, each with the phrasings people use, an answer, and the official source of the answer. `often_said.jsonl`: {len(D['often_said'])} statements often made that the rules do not support, each with what the rules say.
+
+**Where it comes from.** Transcribed by FinanceRateCalc on {D['read']} from the CMS fact sheet and notice for {PY}, Form SSA-44 (12-2026), 20 CFR part 418 and Social Security's manual. Every answer names its source; links are in the table file. Amounts are for premium year {PY} only.
+
+**Limits.** General information, not tax or legal advice. Social Security decides each request. One premium year, English only. Corrections are logged at {BASE}/corrections.html and this dataset is rebuilt from the same file as the page.
+
+Page with the calculation in the browser: {BASE}/{FILE} . Markdown: {BASE}/medicare-second-look.md . Builder: https://github.com/financeratecalc/financeratecalc.github.io/blob/main/scripts/build_medicare_second_look.py
+"""
+    table = {k: D[k] for k in ("premium_year", "income_year_used", "standard_part_b", "part_b", "part_d", "bounds", "status", "events", "rule_lines", "not_events", "ways_to_ask", "rules", "sources", "read")}
+    return {"README.md": card,
+            f"irmaa_{PY}_table.json": json.dumps(table, indent=1, ensure_ascii=False) + "\n",
+            "irmaa_second_look_qa.jsonl": "".join(json.dumps({"question": x["q"], "also_asked_as": x["asked_as"], "answer": x["a"], "sources": [{"name": k, "url": src_url(k)} for k in x["source"]], "premium_year": PY}, ensure_ascii=False) + "\n" for x in qs),
+            "often_said.jsonl": "".join(json.dumps({"said": x["said"], "what_the_rules_say": x["rules"], "sources": [{"name": k, "url": src_url(k)} for k in x["source"]]}, ensure_ascii=False) + "\n" for x in D["often_said"])}
+
+
 OPENED = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your request is open | FinanceRateCalc</title><meta name="robots" content="noindex">'
           '<script>try{localStorage.setItem("frc-medicare-opened",String(Date.now()))}catch(e){}location.replace("/medicare-second-look.html")</script></head><body><p style="font:14px system-ui;margin:20px"><a href="/">FinanceRateCalc</a></p><p style="font:16px system-ui;margin:20px">Your request is open. '
           '<a href="/medicare-second-look.html">Go to the page</a> and enter your numbers.</p></body></html>\n')
@@ -158,8 +231,8 @@ if __name__ == "__main__":
     import re
     assert not CHECKOUT or re.match(r"https://financeratecalc\.lemonsqueezy\.com/checkout/buy/[0-9a-f-]{36}$", CHECKOUT), "not a store checkout link"
     bad = 0
-    for f, h in [(FILE, page())] + ([(OPEN_FILE, OPENED)] if CHECKOUT else []):
+    for f, h in [(FILE, page()), ("medicare-second-look.md", markdown())] + [(HF + "/" + k, v) for k, v in hf_files().items()] + ([(OPEN_FILE, OPENED)] if CHECKOUT else []):
         p = os.path.join(ROOT, f)
         if "--check" in sys.argv: ok = os.path.exists(p) and open(p, encoding="utf-8").read() == h; bad += not ok; print(f, "ok" if ok else "STALE")
-        else: open(p, "w", encoding="utf-8").write(h); print("wrote", f, len(h))
+        else: os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w", encoding="utf-8").write(h); print("wrote", f, len(h))
     sys.exit(1 if bad else 0)
