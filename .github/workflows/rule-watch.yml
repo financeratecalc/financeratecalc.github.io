@@ -14,7 +14,10 @@ jobs:
       - uses: ./rulecheck
         with:
           fail-on: stale
-          exclude: "eval/*,rulecheck/*,rl-env/*,scripts/*,fixtures/*,examples/*,.github/*,corrections.*,case-files/*,readers/*"
+          # Not scanned: files that hold earlier years' amounts on purpose. rules/ are the dated rule files themselves,
+          # extension/ and assets/check-index.json are the tables the checks read, data/figure-changes.json is the log
+          # of changes, evals/ and integrations/ are test cases. Pages (*.html) are always scanned.
+          exclude: "eval/*,evals/*,integrations/*,rulecheck/*,rules/*,extension/*,assets/check-index.json,data/figure-changes.json,rl-env/*,scripts/*,fixtures/*,examples/*,.github/*,corrections.*,case-files/*,readers/*"
       - name: One page, one value (state and lender pages agree with their receipts)
         run: python3 scripts/check_page_values.py
       - name: No retired product offered anywhere (Zai, Verdict, partner programme)
@@ -169,6 +172,7 @@ jobs:
           python3 scripts/build_rulecheck_constants.py --check
           python3 rulecheck/tests/test_rulecheck.py
           python3 scripts/build_hidden_clock_page.py --check
+          python3 scripts/note_jumbo_2027_limits.py --check
           python3 scripts/build_self_assessment_page.py --check
       - name: Advice pattern raises no false alarm on the site's own rule sentences or on neutral sentences written next to it
         run: node scripts/check_rule_advice_false_positives.mjs

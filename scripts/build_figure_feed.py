@@ -88,7 +88,10 @@ def page(figures, changes):
     style = src[src.index("<style>"):src.index("</style>") + 8].replace("</style>", ".small{font-size:13px;color:#a5a094}td,th{vertical-align:top;text-align:left;padding:6px 8px}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}</style>")
     nav = src[src.index("<nav data-frc-nav"):src.index("</nav>") + 6]
     nxt = sorted({e["effective"] for e in changes["list"] if e["effective"] > changes["generated"]})
-    up = [e for e in changes["list"] if nxt and e["effective"] == nxt[0]]
+    # Once the last announced day has passed, the page shows that day's changes as the latest ones rather than an empty table.
+    past = sorted({e["effective"] for e in changes["list"] if e["effective"] <= changes["generated"]})
+    day = nxt[0] if nxt else (past[-1] if past else "")
+    up = [e for e in changes["list"] if e["effective"] == day]
     rows = "".join(f"<tr><td>{E(e['item'])}</td><td class='n'>{money(e['old'], e['unit'])}</td><td class='n'>{money(e['new'], e['unit'])} <span class='small'>from {E(e['effective'])}</span></td><td><a href=\"{E(e['source_url'] or '')}\">{E(e['source_document'])}</a></td></tr>" for e in sorted(up, key=lambda e: e["item"]))
     return f"""<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -100,9 +103,9 @@ def page(figures, changes):
 <div class="wrap">
 <h1>Official US amount changes</h1>
 <p>A program that keeps the 401(k) limit or the Social Security wage base as a constant is right until the day the amount changes, and wrong from then on unless someone updates it. This feed lists each change in this site&rsquo;s tables before it takes effect: the item, the old and the new amount, the date, and the agency document. It is built from the same rule files as everything else on this site, and no amount on this page is typed.</p>
-<h2>Next change: {E(nxt[0]) if nxt else "none announced"}</h2>
-<p>{len(up)} amounts in our tables change on that day.</p>
-<div style="overflow-x:auto"><table><tr><th>Item</th><th>Until then</th><th>From then</th><th>Agency document</th></tr>{rows}</table></div>
+<h2>{"Next" if nxt else "Latest"} change: {E(day)}</h2>
+<p>{len(up)} amounts in our tables {"change on that day." if nxt else "changed on that day. No later change is in our tables yet."}</p>
+<div style="overflow-x:auto"><table><tr><th>Item</th><th>{"Until then" if nxt else "Before"}</th><th>{"From then" if nxt else "Now"}</th><th>Agency document</th></tr>{rows}</table></div>
 <h2>Use it</h2>
 <p><b>Watch for changes:</b> <a href="/figure-changes.xml">figure-changes.xml</a> (RSS) or <a href="/data/figure-changes.json">data/figure-changes.json</a>, one event per change, newest first.<br>
 <b>Look up the amount on a date:</b> <a href="/data/figures.json">data/figures.json</a> gives every item&rsquo;s values with <code>valid_from</code> and <code>valid_to</code>; take the entry whose dates contain your date. Agents can ask the same with <code>get_rule</code> on the <a href="/mcp-server.html">MCP server</a>.<br>

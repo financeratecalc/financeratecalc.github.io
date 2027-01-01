@@ -6,7 +6,7 @@ unrelated text for a check that reads lines without a model.
 
   python3 scripts/build_rulecheck_constants.py [--check]
 """
-import json, os, sys
+import json, os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); P = os.path.join(R, "rulecheck", "constants.json")
 KW = {"deferral": ["401(k)", "401k", "403(b)", "403b", "elective deferral", "deferral limit", "contribution limit", "thrift savings", "457"],
       "catchup6063": ["catch-up", "catch up", "catchup"],
@@ -45,6 +45,26 @@ def build():
         if c.get("current") and c["rule"] == "frc:rule:fhfa-conforming-loan-limits-2026" and c["value"] in [r["value_until_then"] for r in exp["rows"] if r["family"] == "fhfa-conforming-loan-limits"]:
             r = next(r for r in exp["rows"] if r["family"] == "fhfa-conforming-loan-limits" and r["value_until_then"] == c["value"] and "baseline (most" in r["key"])
             c["replaced_by"] = f"{usd(r['value_from_then'])} (2027, {r['issuer']})"; c["replacement_values"] = [r["value_from_then"]]
+    # From 0.4.1: the 2027 FHA floor and ceiling. The thirteen October entries had no 2027 value ("HUD publishes it in
+    # December"). HUD published on 2026-12-04; the values are read from rules/fha-forward-loan-limits-2027.json and
+    # rules/fhfa-conforming-loan-limits-2027.json, and the 2026 values they replace from the 2026 files. No amount is typed.
+    def rule(n): return json.load(open(os.path.join(R, "rules", n + ".json"), encoding="utf-8"))
+    def one(x): return next(c for c in x["cells"] if c.get("units") == 1 and "floor_usd" in c)
+    def basel(x): return next(c["limit_usd"] for c in x["cells"] if c.get("units") == 1 and c.get("area", "").startswith("baseline (most"))
+    f26, f27, q26, q27 = rule("fha-forward-loan-limits-2026"), rule("fha-forward-loan-limits-2027"), rule("fhfa-conforming-loan-limits-2026"), rule("fhfa-conforming-loan-limits-2027")
+    doc27 = re.search(r"HUD No\. [\d-]+", f27["issuer_of_rule"]).group(0)
+    nxt27 = {int(one(f26)["floor_usd"]): int(one(f27)["floor_usd"]), int(one(f26)["ceiling_usd"]): int(one(f27)["ceiling_usd"]), int(basel(q26)): int(basel(q27))}
+    for c in base:
+        if c.get("current") and c["rule"] == f26["rule_id"] and c["value"] in nxt27:
+            c["replaced_by"] = f"{usd(nxt27[c['value']])} (2027, {doc27})"; c["replacement_values"] = [nxt27[c["value"]]]; c["source_2027"] = f27["source_url"]
+        elif c.get("role_check"):
+            fl, bl = nxt27[int(one(f26)["floor_usd"])], nxt27[int(basel(q26))]
+            c["replaced_by"] = f"2027 limits: FHA floor {usd(fl)}, conforming baseline {usd(bl)}; {usd(c['value'])} remains valid only as the MIP threshold"
+            c["replacement_values"] = [v for v in c["replacement_values"] if v not in (fl, bl)] + [fl, bl]
+        elif not c.get("current") and c["kind"] == "usd":
+            for v in list(c.get("replacement_values", [])):
+                if v in nxt27 and nxt27[v] not in c["replacement_values"]:
+                    c["replacement_values"].append(nxt27[v]); c["replaced_by"] += f"; {usd(nxt27[v])} from 2027-01-01"
     add = []
     for r in exp["rows"]:
         if not r["changes"] or r["unit"] != "USD" or r["key"] not in KW: continue
@@ -82,8 +102,8 @@ def build():
         add.append({"value": c["was_amount"], "kind": "usd_cents", "meaning": f"2026 {c['state']} state minimum wage", "valid_to": "2026-12-31", "current": True,
                     "replaced_by": f"${c['amount']:.2f} (from 2027-01-01, {c['issuer']})", "rule": sw["rule_id"], "keywords": WK,
                     "require": [[c["state"].lower()]], "source": c["source_url"], "replacement_values": [c["amount"]], "from_state_wage": True})
-    d["constants"] = base + add; d["version"] = "0.4.0"; d["generated"] = "2026-12-06"
-    d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA); from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01; from version 0.3.0, the 2025 amounts they replaced; from version 0.4.0, the 2026 state minimum wages of the sixteen states that change theirs on 2027-01-01 (state name and a wage keyword both required); from version 0.3.1, the foreign earned income exclusion; from version 0.3.2, the IRA deduction and Roth IRA income phase-out ranges. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
+    d["constants"] = base + add; d["version"] = "0.4.1"; d["generated"] = "2027-01-01"
+    d["note"] = "Dated US rule constants: mortgage (FHA, conforming, MIP, VA); from version 0.2.0, the retirement, tax and Social Security amounts that stop being current on 2027-01-01; from version 0.3.0, the 2025 amounts they replaced; from version 0.4.0, the 2026 state minimum wages of the sixteen states that change theirs on 2027-01-01 (state name and a wage keyword both required); from version 0.3.1, the foreign earned income exclusion; from version 0.3.2, the IRA deduction and Roth IRA income phase-out ranges. From version 0.4.1, the 2026 FHA floor and ceiling name their 2027 replacements (HUD No. 26-103), and earlier years' entries name the 2027 value beside the 2026 one. 'superseded' values are stale today; 'current' values carry the date after which they become stale and the value that replaces them. Machine-readable by FinanceRateCalc from the public sources named; not an official file of any agency; CC BY 4.0."
     return json.dumps(d, indent=1, ensure_ascii=False) + "\n"
 out = build()
 if "--check" in sys.argv:
