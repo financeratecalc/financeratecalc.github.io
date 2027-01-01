@@ -151,7 +151,7 @@ def page():
 
 
 OPENED = ('<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your request is open | FinanceRateCalc</title><meta name="robots" content="noindex">'
-          '<script>try{localStorage.setItem("frc-medicare-opened",String(Date.now()))}catch(e){}location.replace("/medicare-second-look.html")</script></head><body><p style="font:16px system-ui;margin:20px">Your request is open. '
+          '<script>try{localStorage.setItem("frc-medicare-opened",String(Date.now()))}catch(e){}location.replace("/medicare-second-look.html")</script></head><body><p style="font:14px system-ui;margin:20px"><a href="/">FinanceRateCalc</a></p><p style="font:16px system-ui;margin:20px">Your request is open. '
           '<a href="/medicare-second-look.html">Go to the page</a> and enter your numbers.</p></body></html>\n')
 
 if __name__ == "__main__":
