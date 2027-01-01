@@ -9,6 +9,8 @@ website structured data live in assets/home-head.html; the claim JSON-LD block i
 scripts/build_claim_jsonld.py. --check exits 1 if the committed page (ignoring that injected block) differs.
 """
 import datetime
+import re as _re
+N_TOOLS = len(_re.findall(r'\{ name: "[a-z_]+", title: "[^"]*", annotations:', open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.dirname(__import__("os").path.abspath(__file__))), "worker", "index.js"), encoding="utf-8").read()))  # tools the server lists
 import glob
 import html
 import json
@@ -469,7 +471,7 @@ def main():
 <li><b>I report or research</b><span>The record: <a href="/fha-denial-rates-top-100.html">100 largest FHA lenders</a>, <a href="/fha-denial-rates-by-state.html">every state</a>, <a href="/metro/index.html">metros</a>, <a href="/why-fha-denial-rates-differ.html">why published rates differ</a>, <a href="/methodology.html">method</a>, <a href="/reconciliation.html">how to check us</a>. Writing for publication? <a href="/for-newsrooms.html">Put a receipt next to the number</a>.</li>
 <li><b>I publish statistics</b><span>Put a live receipt next to your own numbers with <a href="/pricing.html">the free badge</a>, or have <a href="/pricing.html">receipts issued for your figures</a>. Want to know how AI systems restate your data? Ask for a <a href="/pricing.html">citation fidelity report</a>.</span></li>
 <li><b>I use an AI assistant</b><span><a href="/connect.html">Add the connector</a> to Claude, ChatGPT, Grok, Le Chat, Manus, Gemini or Perplexity: one address, no account. Answers then carry a receipt you can check.</span></li>
-<li><b>I build agents</b><span><a href="/mcp-server.html">MCP server</a> with {24} tools, <a href="/data-catalog.html">open datasets</a>, <a href="/spec/receipt-1.0.md">the Receipt 1.0 format</a>, <a href="/read-proof.html">a reading proof for any document</a> and <a href="/witness.html">a witness that signs it</a>, <a href="/pricing.html">pricing</a>. Reading is free; the licence is <a href="/license.html">CC BY 4.0</a>.</li>
+<li><b>I build agents</b><span><a href="/mcp-server.html">MCP server</a> with {N_TOOLS} tools, <a href="/data-catalog.html">open datasets</a>, <a href="/spec/receipt-1.0.md">the Receipt 1.0 format</a>, <a href="/read-proof.html">a reading proof for any document</a> and <a href="/witness.html">a witness that signs it</a>, <a href="/pricing.html">pricing</a>. Reading is free; the licence is <a href="/license.html">CC BY 4.0</a>.</li>
 </ul>
 
 <div class="fine">
