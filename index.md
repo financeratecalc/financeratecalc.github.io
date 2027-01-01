@@ -77,11 +77,11 @@ An agency published the figure; we compute nothing. The receipt binds the number
 
 ## We publish our own errors
 
-A receipt is only worth something if the publisher admits when a number changes. The log has 52 dated entries; several were found because an AI system quoted a stale copy of ours exactly.
+A receipt is only worth something if the publisher admits when a number changes. The log has 53 dated entries; several were found because an AI system quoted a stale copy of ours exactly.
 
+- 2027-01-01 Our own error, found 2027-01-01 in an outside review on the day of publication: the Medicare second look page said a new determination…
 - 2027-01-01 Our own error, found 2027-01-01 when Rule Watch failed on this site: its table had no 2027 FHA loan limits, three weeks after we published…
 - 2027-01-01 Our own error, found 2027-01-01 while checking our own pages: two AI engines were listed as “not yet correct” although they were never asked
-- 2026-12-07 Our own error, found 2026-12-07 while checking our own pages by the rule we apply to others: a page presented a bill as money that exists
 
 [Read the corrections log](https://financeratecalc.com/corrections.html) · [feed for machines](https://financeratecalc.com/corrections.json)
 
