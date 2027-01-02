@@ -252,6 +252,18 @@ Step 2 gives the year in which your income already fell. Step 3 is for the year 
 
 Sources: [Form SSA-44 (12-2026)](https://www.ssa.gov/forms/ssa-44.pdf); [SSA POMS HI 01120.005](https://secure.ssa.gov/poms.NSF/LNX/0601120005)
 
+### I am new to Medicare and got a letter saying a surcharge will apply. What can I do?
+
+New enrollees get a notice before the decision. Social Security's manual gives 10 days from receiving it to contact Social Security and ask it to use other information, such as a life-changing event. About 20 days after that first notice the initial determination follows, with appeal rights. If the 10 days have passed, nothing is lost: a new determination can still be asked for at any time in the year.
+
+Sources: [SSA POMS HI 01190.015](https://secure.ssa.gov/poms.nsf/lnx/0601190015); [SSA POMS HI 01101.035](https://secure.ssa.gov/poms.nsf/lnx/0601101035); [20 CFR 418.1310](https://www.ssa.gov/OP_Home/cfr20/418/418-1310.htm)
+
+### I get a Railroad Retirement or civil service annuity, not Social Security. Who decides?
+
+Social Security still makes the determination and sends the notice about the surcharge. A separate notice covers the effect on the annuity payment. The request for a new determination goes to Social Security in the same way.
+
+Sources: [SSA POMS HI 01190.015](https://secure.ssa.gov/poms.nsf/lnx/0601190015)
+
 ## Often said, and what the rules say
 
 - “You must file within 60 days of the notice.” The 60 days are for reconsideration, an appeal of the notice. A request based on a life-changing event can be made at any time in the year. (20 CFR 418.1310; SSA POMS HI 01140.001)
@@ -277,3 +289,5 @@ Sources: [Form SSA-44 (12-2026)](https://www.ssa.gov/forms/ssa-44.pdf); [SSA POM
 - [Form SSA-795, Statement of Claimant or Other Person](https://www.ssa.gov/forms/ssa-795.pdf)
 - [SSA POMS HI 01120.001, overview of new initial determinations](https://secure.ssa.gov/poms.nsf/lnx/0601120001)
 - [20 CFR 418.1235, how long the more recent tax year keeps being used (2012 edition, as read)](https://www.govinfo.gov/content/pkg/CFR-2012-title20-vol2/pdf/CFR-2012-title20-vol2-sec418-1240.pdf)
+- [SSA POMS HI 01190.015, IRMAA notices](https://secure.ssa.gov/poms.nsf/lnx/0601190015)
+- [SSA POMS HI 01101.035, initial IRMAA determination notices](https://secure.ssa.gov/poms.nsf/lnx/0601101035)

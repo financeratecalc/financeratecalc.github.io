@@ -15,11 +15,11 @@ size_categories:
 - n<1K
 ---
 
-# Medicare income surcharge (IRMAA) 2027: the table, the rules for a new determination, and 33 sourced answers
+# Medicare income surcharge (IRMAA) 2027: the table, the rules for a new determination, and 35 sourced answers
 
 Medicare sets the 2027 income surcharge from the 2025 tax return. After one of eight life-changing events (stopping work, reducing work, death of a spouse, divorce, marriage, loss of income-producing property, loss of pension, an employer settlement) Social Security makes a new determination from a more recent year, if asked.
 
-**Files.** `irmaa_2027_table.json`: thresholds and monthly Part B and Part D amounts by filing status, the events with the proof each takes, the timing rules, the ways to ask, and the sources. `irmaa_second_look_qa.jsonl`: 33 questions, each with the phrasings people use, an answer, and the official source of the answer. `often_said.jsonl`: 6 statements often made that the rules do not support, each with what the rules say.
+**Files.** `irmaa_2027_table.json`: thresholds and monthly Part B and Part D amounts by filing status, the events with the proof each takes, the timing rules, the ways to ask, and the sources. `irmaa_second_look_qa.jsonl`: 35 questions, each with the phrasings people use, an answer, and the official source of the answer. `often_said.jsonl`: 6 statements often made that the rules do not support, each with what the rules say.
 
 **Where it comes from.** Transcribed by FinanceRateCalc on 2027-01-01 from the CMS fact sheet and notice for 2027, Form SSA-44 (12-2026), 20 CFR part 418 and Social Security's manual. Every answer names its source; links are in the table file. Amounts are for premium year 2027 only.
 
